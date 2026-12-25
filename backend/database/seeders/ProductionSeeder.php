@@ -22,11 +22,20 @@ class ProductionSeeder extends Seeder
             return;
         }
 
-        $email = env('ADMIN_EMAIL');
-        $password = env('ADMIN_PASSWORD');
+        $email = strtolower(trim((string) env('ADMIN_EMAIL')));
+        $password = (string) env('ADMIN_PASSWORD');
 
-        if (!$email || !$password || strlen($password) < 10) {
-            $this->command?->warn('No admin created: set ADMIN_EMAIL and ADMIN_PASSWORD (10+ characters).');
+        // Say what is wrong, never the values themselves.
+        $problem = match (true) {
+            $email === '' => 'ADMIN_EMAIL is empty',
+            !filter_var($email, FILTER_VALIDATE_EMAIL) => 'ADMIN_EMAIL is not a valid email address',
+            $password === '' => 'ADMIN_PASSWORD is empty',
+            strlen($password) < 10 => 'ADMIN_PASSWORD is shorter than 10 characters',
+            User::whereRaw('LOWER(email) = ?', [$email])->exists() => 'ADMIN_EMAIL already belongs to a customer or shop owner account; use another email',
+            default => null,
+        };
+        if ($problem) {
+            $this->command?->warn("No admin created: {$problem}.");
             return;
         }
 
@@ -39,6 +48,6 @@ class ProductionSeeder extends Seeder
             'is_verified' => true,
         ]);
 
-        $this->command?->info("Admin account created for {$email}.");
+        $this->command?->info('Admin account created.');
     }
 }
