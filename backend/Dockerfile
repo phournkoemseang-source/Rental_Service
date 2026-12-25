@@ -30,8 +30,14 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction
 
 RUN php artisan storage:link
 
+# PHP allows 2 MB per file and 8 MB per request by default, too little for several photos.
+RUN printf 'upload_max_filesize=10M\npost_max_size=60M\nmemory_limit=256M\n' > /usr/local/etc/php/conf.d/uploads.ini
+
+# Errors go to the host's log page; several requests can run at once.
+ENV LOG_CHANNEL=stderr PHP_CLI_SERVER_WORKERS=4
+
 RUN chown -R www-data:www-data storage bootstrap/cache
 USER www-data
 
 EXPOSE 10000
-CMD ["sh", "-c", "php artisan migrate --force --no-interaction && php artisan db:seed --class=ProductionSeeder --force --no-interaction && exec php artisan serve --host=0.0.0.0 --port=$PORT"]
+CMD ["sh", "-c", "php artisan migrate --force --no-interaction && php artisan db:seed --class=ProductionSeeder --force --no-interaction && cd public && exec php -S 0.0.0.0:$PORT ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"]

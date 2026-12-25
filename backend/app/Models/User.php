@@ -12,7 +12,12 @@ use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, Concerns\KeepsPhotos;
+
+    public function photoColumns(): array
+    {
+        return ['img_url', 'profile_picture'];
+    }
 
     public static function hasLastLoginColumn(): bool
     {

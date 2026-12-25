@@ -3,7 +3,6 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { shopApi } from '@/services/api'
 import { useToast } from '@/composables/useToast'
-import { shrinkImage } from '@/utils/shrinkImage'
 import ShopSetup from '@/components/shop/ShopSetup.vue'
 import '@/css/ShopSetup.css'
 
@@ -15,9 +14,7 @@ const shop = ref(null)
 const loading = ref(true)
 const failed = ref(false)
 const setupStep = ref(0)
-const savingPhoto = ref(false)
 const photoBroken = ref(false)
-const photoInput = ref(null)
 
 const photo = computed(() => (photoBroken.value ? '' : shop.value?.img_url_full || ''))
 const place = computed(() => shop.value?.city?.name || shop.value?.location || '')
@@ -34,7 +31,7 @@ const mapSrc = computed(() => {
 })
 
 const items = computed(() => [
-  { key: 'photo', icon: 'fa-camera', done: Boolean(photo.value), value: '', run: () => photoInput.value?.click() },
+  { key: 'photo', icon: 'fa-camera', done: Boolean(photo.value), value: '', run: () => { setupStep.value = 3 } },
   { key: 'phone', icon: 'fa-phone', done: Boolean(shop.value?.phone), value: shop.value?.phone, run: () => { setupStep.value = 1 } },
   { key: 'place', icon: 'fa-location-dot', done: hasPin.value, value: fullAddress.value, run: () => { setupStep.value = 2 } },
   { key: 'qr', icon: 'fa-qrcode', done: Boolean(shop.value?.qr_img_url_full), value: '', run: () => emit('navigate', 'payment-qr') }
@@ -51,30 +48,6 @@ const load = async () => {
     failed.value = true
   } finally {
     loading.value = false
-  }
-}
-
-const onPhoto = async (event) => {
-  const file = event.target.files?.[0]
-  event.target.value = ''
-  if (!file || !shop.value?.id) return
-  savingPhoto.value = true
-  try {
-    const payload = new FormData()
-    payload.append('img_url', await shrinkImage(file))
-    // Without these the server looks the pin up again from the address.
-    if (hasPin.value) {
-      payload.append('latitude', shop.value.latitude)
-      payload.append('longitude', shop.value.longitude)
-    }
-    await shopApi.update(shop.value.id, payload)
-    await load()
-    toast.success(t('shopSetup.photoSaved'))
-    emit('changed')
-  } catch (error) {
-    toast.error(error?.response?.data?.message || t('shopSetup.photoFailed'))
-  } finally {
-    savingPhoto.value = false
   }
 }
 
@@ -106,14 +79,12 @@ onMounted(load)
     </div>
 
     <template v-else>
-      <input ref="photoInput" type="file" accept="image/*" hidden @change="onPhoto" />
-
       <section class="mine-card">
         <div class="mine-photo" :class="{ empty: !photo }">
           <img v-if="photo" :src="photo" :alt="shop.name" @error="photoBroken = true" />
-          <button type="button" :disabled="savingPhoto" @click="photoInput.click()">
+          <button type="button" @click="setupStep = 3">
             <i class="fa-solid fa-camera" aria-hidden="true"></i>
-            {{ savingPhoto ? $t('saving') : photo ? $t('shopSetup.changePhoto') : $t('shopSetup.addPhoto') }}
+            {{ photo ? $t('shopSetup.changePhotos', { count: shop.photos?.length || 1 }) : $t('shopSetup.addPhoto') }}
           </button>
         </div>
         <div class="mine-info">

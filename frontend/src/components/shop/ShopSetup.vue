@@ -5,7 +5,7 @@ import { cityApi, shopApi } from '@/services/api'
 import { extractCoordinatesFromMapUrl } from '@/utils/shopLocation'
 import { isValidPhone } from '@/utils/phone'
 import { provinceName } from '@/utils/provinces'
-import { shrinkImage } from '@/utils/shrinkImage'
+import PhotoPicker from '@/components/shop/PhotoPicker.vue'
 import '@/css/ShopSetup.css'
 
 const props = defineProps({
@@ -42,13 +42,11 @@ const form = reactive({
   map_url: props.shop?.map_url || ''
 })
 
-const errors = reactive({ name: '', phone: '', city: '', location: '', photo: '', save: '' })
+const errors = reactive({ name: '', phone: '', city: '', location: '', save: '' })
 const cities = ref([])
 const locating = ref(false)
 const saving = ref(false)
-const photoFile = ref(null)
-const photoPreview = ref(props.shop?.img_url_full || '')
-const photoInput = ref(null)
+const photos = ref((props.shop?.photos || []).map((path, i) => ({ path, url: props.shop.photos_full[i] })))
 
 const cityName = computed(
   () => cities.value.find((city) => String(city.id) === String(form.city_id))?.name || ''
@@ -88,24 +86,6 @@ const useMyLocation = () => {
     },
     { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
   )
-}
-
-const setPreview = (url) => {
-  if (photoPreview.value.startsWith('blob:')) URL.revokeObjectURL(photoPreview.value)
-  photoPreview.value = url
-}
-
-const onPhoto = async (event) => {
-  const file = event.target.files?.[0]
-  event.target.value = ''
-  if (!file) return
-  errors.photo = ''
-  try {
-    photoFile.value = await shrinkImage(file)
-    setPreview(URL.createObjectURL(photoFile.value))
-  } catch {
-    errors.photo = t('shopSetup.photoFailed')
-  }
 }
 
 const checkStep = (id) => {
@@ -161,7 +141,9 @@ const save = async () => {
   }
   const payload = new FormData()
   Object.entries(fields).forEach(([key, value]) => payload.append(key, value ?? ''))
-  if (photoFile.value) payload.append('img_url', photoFile.value)
+  const added = photos.value.filter((photo) => photo.file)
+  added.forEach((photo) => payload.append('photos[]', photo.file, photo.file.name))
+  payload.append('photo_order', JSON.stringify(photos.value.map((photo) => photo.path || `new:${added.indexOf(photo)}`)))
 
   try {
     const { data } = isEdit.value
@@ -196,7 +178,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey)
-  setPreview('')
+  photos.value.forEach((photo) => photo.file && URL.revokeObjectURL(photo.url))
 })
 </script>
 
@@ -271,15 +253,7 @@ onBeforeUnmount(() => {
         </template>
 
         <template v-else>
-          <input ref="photoInput" type="file" accept="image/*" hidden @change="onPhoto" />
-          <button type="button" class="setup-photo" :class="{ filled: photoPreview }" @click="photoInput.click()">
-            <img v-if="photoPreview" :src="photoPreview" :alt="$t('shopSetup.photoAlt')" />
-            <span>
-              <i class="fa-solid fa-camera" aria-hidden="true"></i>
-              {{ photoPreview ? $t('shopSetup.changePhoto') : $t('shopSetup.addPhoto') }}
-            </span>
-          </button>
-          <p v-if="errors.photo" class="setup-error" role="alert">{{ errors.photo }}</p>
+          <PhotoPicker v-model="photos" />
           <p class="setup-tip">{{ $t('shopSetup.photoTip') }}</p>
         </template>
 
@@ -293,7 +267,7 @@ onBeforeUnmount(() => {
           <template v-if="saving">{{ $t('saving') }}</template>
           <template v-else-if="isEdit">{{ $t('saveChanges') }}</template>
           <template v-else-if="step < 3">{{ $t('shopSetup.next') }}</template>
-          <template v-else>{{ photoPreview ? $t('shopSetup.create') : $t('shopSetup.createNoPhoto') }}</template>
+          <template v-else>{{ photos.length ? $t('shopSetup.create') : $t('shopSetup.createNoPhoto') }}</template>
         </button>
       </footer>
     </form>

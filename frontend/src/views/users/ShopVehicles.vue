@@ -37,6 +37,12 @@ const originCoords = ref(
 )
 
 const shopPhotoBroken = ref(false)
+const shopPhotoIndex = ref(0)
+const shopPhotos = computed(() => shop.value?.photos_full || [])
+const showShopPhoto = (index) => {
+  shopPhotoIndex.value = index
+  shopPhotoBroken.value = false
+}
 
 const getShopImage = () => {
   if (!shop.value) return ''
@@ -507,8 +513,13 @@ const openMap = () => {
       </div>
       <header v-if="shop" class="shop-hero">
         <div class="shop-hero-photo">
-          <img v-if="getShopImage() && !shopPhotoBroken" :src="getShopImage()" :alt="shop.name" @error="shopPhotoBroken = true" />
+          <img v-if="getShopImage() && !shopPhotoBroken" :src="shopPhotos[shopPhotoIndex] || getShopImage()" :alt="shop.name" @error="shopPhotoBroken = true" />
           <span v-else aria-hidden="true">{{ String(shop.name || '?').trim().charAt(0).toUpperCase() }}</span>
+          <div v-if="shopPhotos.length > 1" class="shop-hero-thumbs">
+            <button v-for="(url, index) in shopPhotos" :key="url" type="button" :aria-label="$t('shopSetup.photoNumber', { n: index + 1 })" :aria-pressed="index === shopPhotoIndex" @click="showShopPhoto(index)">
+              <img :src="url" alt="" loading="lazy" />
+            </button>
+          </div>
         </div>
         <div class="shop-hero-info">
           <h1>{{ shop.name }}</h1>

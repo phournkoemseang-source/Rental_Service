@@ -52,6 +52,8 @@ class ShopController extends Controller
                 'img_url' => $shop->img_url,
                 'img_url_full' => $this->buildAbsoluteImageUrl($shop->img_url, $request),
                 'image' => $this->buildAbsoluteImageUrl($shop->img_url, $request),
+                'photos' => $shop->photoPaths(),
+                'photos_full' => array_map(fn ($path) => $this->buildAbsoluteImageUrl($path, $request), $shop->photoPaths()),
                 'qr_img_url' => $shop->qr_img_url,
                 'qr_img_url_full' => $this->buildAbsoluteImageUrl($shop->qr_img_url, $request),
                 'latitude' => $shop->latitude,
@@ -155,6 +157,12 @@ class ShopController extends Controller
             }
         }
 
+        $photos = $this->photosFromRequest($request);
+        if ($photos !== null) {
+            $payload['photos'] = $photos;
+            $payload['img_url'] = $photos[0] ?? null;
+        }
+
         [$urlLat, $urlLng] = $this->extractCoordinatesFromMapUrl($payload['map_url'] ?? null);
         if (!isset($payload['latitude']) && $urlLat !== null) {
             $payload['latitude'] = $urlLat;
@@ -228,6 +236,8 @@ class ShopController extends Controller
             'img_url' => $shop->img_url,
             'img_url_full' => $this->buildAbsoluteImageUrl($shop->img_url, $request),
             'image' => $this->buildAbsoluteImageUrl($shop->img_url, $request),
+            'photos' => $shop->photoPaths(),
+            'photos_full' => array_map(fn ($path) => $this->buildAbsoluteImageUrl($path, $request), $shop->photoPaths()),
             'qr_img_url' => $shop->qr_img_url,
             'qr_img_url_full' => $this->buildAbsoluteImageUrl($shop->qr_img_url, $request),
             'latitude' => $shop->latitude,
@@ -259,6 +269,8 @@ class ShopController extends Controller
             'img_url' => $shop->img_url,
             'img_url_full' => $this->buildAbsoluteImageUrl($shop->img_url, request()),
             'image' => $this->buildAbsoluteImageUrl($shop->img_url, request()),
+            'photos' => $shop->photoPaths(),
+            'photos_full' => array_map(fn ($path) => $this->buildAbsoluteImageUrl($path, request()), $shop->photoPaths()),
             'qr_img_url' => $shop->qr_img_url,
             'qr_img_url_full' => $this->buildAbsoluteImageUrl($shop->qr_img_url, request()),
             'latitude' => $shop->latitude,
@@ -386,6 +398,18 @@ class ShopController extends Controller
             unset($payload['img_url']);
         }
 
+        $oldPhotos = $shop->photoPaths();
+        $photos = $this->photosFromRequest($request, $oldPhotos);
+        if ($photos === null && array_key_exists('img_url', $payload)) {
+            // Only the main photo was changed or removed: keep the others.
+            $others = array_values(array_diff($oldPhotos, [$shop->img_url]));
+            $photos = array_values(array_filter([$payload['img_url'], ...$others]));
+        }
+        if ($photos !== null) {
+            $payload['photos'] = $photos;
+            $payload['img_url'] = $photos[0] ?? null;
+        }
+
         $mapUrlForCoords = array_key_exists('map_url', $payload)
             ? $payload['map_url']
             : $shop->map_url;
@@ -416,6 +440,9 @@ class ShopController extends Controller
         }
 
         $shop->update($payload);
+        foreach ($photos === null ? [] : array_diff($oldPhotos, $photos) as $unused) {
+            $this->deleteStoredImage($unused);
+        }
 
         $fresh = $shop->fresh();
 
@@ -431,6 +458,8 @@ class ShopController extends Controller
             'img_url' => $fresh->img_url,
             'img_url_full' => $this->buildAbsoluteImageUrl($fresh->img_url, $request),
             'image' => $this->buildAbsoluteImageUrl($fresh->img_url, $request),
+            'photos' => $fresh->photoPaths(),
+            'photos_full' => array_map(fn ($path) => $this->buildAbsoluteImageUrl($path, $request), $fresh->photoPaths()),
             'qr_img_url' => $fresh->qr_img_url,
             'qr_img_url_full' => $this->buildAbsoluteImageUrl($fresh->qr_img_url, $request),
             'latitude' => $fresh->latitude,
@@ -495,6 +524,36 @@ class ShopController extends Controller
         }
 
         return filter_var($value, FILTER_VALIDATE_URL) ? $value : null;
+    }
+
+    /**
+     * The shop's photo list, main photo first, or null when no list was sent.
+     * photo_order is JSON such as ["shops/old.jpg", "new:0"]; "new:0" is the first
+     * file in photos[]. Only photos the shop already has can be kept.
+     */
+    private function photosFromRequest(Request $request, array $current = []): ?array
+    {
+        if (!$request->has('photo_order')) {
+            return null;
+        }
+
+        $request->validate([
+            'photo_order' => 'json',
+            'photos' => 'nullable|array|max:8',
+            'photos.*' => 'file|mimes:jpg,jpeg,png,webp,gif|max:5120',
+        ]);
+
+        $files = $request->file('photos', []);
+        $photos = [];
+        foreach (array_slice((array) json_decode($request->input('photo_order'), true), 0, 8) as $item) {
+            if (in_array($item, $current, true)) {
+                $photos[] = $item;
+            } elseif (is_string($item) && preg_match('/^new:(\d+)$/', $item, $m) && isset($files[$m[1]])) {
+                $photos[] = $files[$m[1]]->store('shops', 'public');
+            }
+        }
+
+        return array_values(array_unique($photos));
     }
 
     private function deleteStoredImage(?string $path): void

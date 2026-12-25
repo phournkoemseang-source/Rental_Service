@@ -17,3 +17,18 @@ Route::get('/', function () {
     $frontendUrl = rtrim((string) env('FRONTEND_URL', 'http://localhost:5173'), '/');
     return redirect()->away($frontendUrl);
 });
+
+// Only reached when the photo is not on disk (public/storage serves it otherwise):
+// put it back from the database copy.
+Route::get('/storage/{path}', function (string $path) {
+    abort_if(str_contains($path, '..'), 404);
+    $file = \App\Models\StoredFile::where('path', $path)->first();
+    abort_if(!$file || !str_starts_with($file->mime, 'image/'), 404);
+    \Illuminate\Support\Facades\Storage::disk('public')->put($path, $file->data);
+
+    return response($file->data, 200, [
+        'Content-Type' => $file->mime,
+        'X-Content-Type-Options' => 'nosniff',
+        'Cache-Control' => 'public, max-age=86400',
+    ]);
+})->where('path', '.*')->withoutMiddleware('web');

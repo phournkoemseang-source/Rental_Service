@@ -1671,7 +1671,7 @@
     "createTitle": "Create my shop",
     "step1": "Name & phone",
     "step2": "Location",
-    "step3": "Photo",
+    "step3": "Photos",
     "optional": "(optional)",
     "about": "About your shop",
     "aboutPlaceholder": "For example: Clean motorbikes, open every day from 7 am to 6 pm.",
@@ -1687,11 +1687,9 @@
     "locationFailed": "We could not find your location. Allow location on your phone and try again, or skip this for now.",
     "haveLink": "I have a Google Maps link",
     "addPhoto": "Add a photo of your shop",
-    "changePhoto": "Change photo",
     "photoAlt": "Your shop photo",
     "photoTip": "Tip: stand across the street and take the front of your shop with its sign, in daylight.",
     "photoFailed": "This photo can't be used. Please choose another one.",
-    "photoSaved": "Your shop photo is saved.",
     "next": "Next",
     "create": "Create my shop",
     "createNoPhoto": "Create without a photo",
@@ -1722,6 +1720,16 @@
         "title": "Payment QR",
         "why": "Lets customers pay you by scanning."
       }
-    }
+    },
+    "photoDrop": "Drag your photos here",
+    "photoDropNow": "Drop the photos now",
+    "photoChoose": "Or click to choose. You can add up to 8 photos, or paste one.",
+    "photoMain": "Main photo",
+    "photoMakeMain": "Make main",
+    "photoRemove": "Remove photo",
+    "photoMax": "You can add up to {max} photos.",
+    "photoLinkFailed": "That website doesn't let us copy the photo. Right-click it, choose Copy image, then paste it here.",
+    "photoNumber": "Show photo {n}",
+    "changePhotos": "Edit photos ({count})"
   }
 }

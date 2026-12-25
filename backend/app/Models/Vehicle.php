@@ -14,7 +14,12 @@ use Illuminate\Support\Str;
 
 class Vehicle extends Model
 {
-    use HasFactory;
+    use HasFactory, Concerns\KeepsPhotos;
+
+    public function photoColumns(): array
+    {
+        return ['image_url', 'photos'];
+    }
 
     protected $appends = ['image_url_full', 'photo_urls', 'vehicle_name', 'is_available'];
 

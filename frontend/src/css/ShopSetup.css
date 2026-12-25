@@ -199,30 +199,61 @@
 .setup-map { width: 100%; height: 170px; border: 1px solid var(--ss-line); border-radius: 4px; }
 .setup-more summary { padding: 8px 0; color: var(--ss-link); cursor: pointer; }
 
-.setup-photo {
-  position: relative;
+.picker { display: grid; gap: 16px; }
+
+.picker-drop {
   display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  padding: 0;
-  overflow: hidden;
+  gap: 8px;
+  place-content: center;
+  justify-items: center;
+  min-height: 220px;
+  padding: 20px;
   font: inherit;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--ss-link);
+  text-align: center;
+  color: var(--ss-muted);
   cursor: pointer;
   border: 2px dashed var(--ss-link);
   border-radius: 6px;
   background: var(--ss-tint);
 }
 
-.setup-photo.filled { border: 0; }
-.setup-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.setup-photo span { display: grid; gap: 10px; justify-items: center; }
-.setup-photo span i { font-size: 2.2rem; }
+.picker-drop.small { min-height: 120px; }
+.picker-drop i { font-size: 2rem; color: var(--ss-link); }
+.picker-drop strong { font-size: 1.1rem; color: var(--ss-link); }
+.picker.dragging .picker-drop { border-style: solid; outline: 3px solid #ffd02e; }
 
-.setup-photo.filled span,
+.picker-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.picker-list li { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 4px; background: var(--ss-soft); }
+.picker-list img { width: 100%; height: 100%; object-fit: cover; }
+.picker-list button { font: inherit; cursor: pointer; border: 0; }
+
+.picker-list .picker-main {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  min-height: 34px;
+  padding: 5px 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 24px;
+  color: #fff;
+  border-radius: 4px;
+  background: rgba(20, 22, 27, 0.82);
+}
+
+.picker-list span.picker-main { color: #14161b; background: #ffd02e; }
+
+.picker-list .picker-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 40px;
+  height: 40px;
+  color: #fff;
+  border-radius: 4px;
+  background: rgba(20, 22, 27, 0.82);
+}
+
 .mine-photo:not(.empty) button {
   position: absolute;
   right: 12px;
@@ -237,8 +268,6 @@
   border-radius: 4px;
   background: rgba(20, 22, 27, 0.82);
 }
-
-.setup-photo.filled span i { font-size: 1rem; }
 
 .setup-foot {
   display: flex;

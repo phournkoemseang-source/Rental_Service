@@ -8,7 +8,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Shop extends Model
 {
-    use HasFactory;
+    use HasFactory, Concerns\KeepsPhotos;
+
+    public function photoColumns(): array
+    {
+        return ['img_url', 'photos', 'qr_img_url'];
+    }
+
+    /** All shop photos, main photo first. Older shops only have img_url. */
+    public function photoPaths(): array
+    {
+        return $this->photos ?: array_values(array_filter([$this->img_url]));
+    }
 
     protected $with = ['owner'];
 
@@ -23,6 +34,7 @@ class Shop extends Model
         'location',
         'phone',
         'img_url',
+        'photos',
         'qr_img_url',
         'latitude',
         'longitude',
@@ -32,6 +44,7 @@ class Shop extends Model
     ]; 
 
     protected $casts = [
+        'photos' => 'array',
         'latitude' => 'decimal:7',
         'longitude' => 'decimal:7',
         'total_reviews' => 'integer'
