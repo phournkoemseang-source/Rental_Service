@@ -564,7 +564,7 @@ class ShopController extends Controller
             '/[?&](?:q|query|ll|destination|origin)=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/',
             '/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/',
             '/\/maps\/[^?]*\?[^#]*q=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/',
-            '/\/maps\/place\/[^/]*\/(\d+(?:\.\d+)?),(\d+(?:\.\d+)?),/',
+            '#/maps/place/[^/]*/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)#',
         ];
 
         foreach ($patterns as $pattern) {
