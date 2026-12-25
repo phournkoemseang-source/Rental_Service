@@ -1,4 +1,5 @@
 <script setup>
+import { localDate } from '@/utils/localize'
 import { API_BASE } from '@/services/apiBase'
 import { computed, ref, reactive, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -18,7 +19,7 @@ const toast = useToast()
 const PLACEHOLDER_IMAGE =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#f1f5f9"/><g fill="none" stroke="#94a3b8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><circle cx="130" cy="190" r="38"/><circle cx="270" cy="190" r="38"/><path d="M130 190l45-70h50l45 70M175 120h-25M225 120l20-25h25"/></g></svg>'
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#f1f2f4"/><g fill="none" stroke="#858a96" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><circle cx="130" cy="190" r="38"/><circle cx="270" cy="190" r="38"/><path d="M130 190l45-70h50l45 70M175 120h-25M225 120l20-25h25"/></g></svg>'
   )
 const onImageError = (event) => {
   if (event?.target && event.target.src !== PLACEHOLDER_IMAGE) event.target.src = PLACEHOLDER_IMAGE
@@ -306,7 +307,6 @@ const getPaymentStatusClass = (status) => {
   return 'payment-pill--pending'
 }
 
-const dateLocale = computed(() => (locale.value === 'kh' ? 'km-KH' : 'en-US'))
 
 // Parse "YYYY-MM-DD" as a local date (no UTC shift); full timestamps as-is.
 const toDate = (value) => {
@@ -320,13 +320,13 @@ const toDate = (value) => {
 const formatDate = (dateStr) => {
   const date = toDate(dateStr)
   if (!date) return '—'
-  return date.toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'short', day: 'numeric' })
+  return localDate(date, { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
 const formatShortDate = (dateStr) => {
   const date = toDate(dateStr)
   if (!date) return '—'
-  return date.toLocaleDateString(dateLocale.value, { month: 'short', day: 'numeric' })
+  return localDate(date, { month: 'short', day: 'numeric' })
 }
 
 // "Dec 10 → Dec 12" (end is the drop-off date)
@@ -335,7 +335,7 @@ const formatRange = (booking) => `${formatShortDate(booking?.start_date)} → ${
 const formatDateTime = (value) => {
   const date = toDate(value)
   if (!date) return '—'
-  return date.toLocaleString(dateLocale.value, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+  return localDate(date, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
 const formatCurrency = (value) => {

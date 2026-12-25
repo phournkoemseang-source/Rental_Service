@@ -1,12 +1,5 @@
 <template>
   <section class="admin-page">
-    <header class="page-head">
-      <div>
-        <h1 class="page-title">{{ $t('updateProfile') }}</h1>
-        <p class="page-subtitle">{{ $t('manageYourPersonalInformationAndPublicProfileDetails') }}</p>
-      </div>
-    </header>
-
     <!-- Main Grid -->
         <div class="content-grid">
           <!-- Left Column - Profile Photo Card -->
@@ -16,7 +9,7 @@
                 <img
                   v-if="photoPreview"
                   :src="photoPreview"
-                  alt="Profile photo"
+                  :alt="$t('profilePhoto')"
                   class="profile-photo-img"
                 />
                 <div v-else class="profile-photo-placeholder">
@@ -56,7 +49,7 @@
               </svg>
               <div class="security-info">
                 <span class="security-label">{{ $t('accountSecurity') }}</span>
-                <span class="security-date">Last updated: {{ lastUpdatedLabel }}</span>
+                <span class="security-date">{{ $t('uiLastUpdated', { when: lastUpdatedLabel }) }}</span>
               </div>
             </div>
           </div>
@@ -72,12 +65,12 @@
               <div class="form-grid">
                 <div class="form-group">
                   <label>{{ $t('fullName2') }}</label>
-                  <input type="text" v-model="formData.fullName" placeholder="Enter your full name" />
+                  <input type="text" v-model="formData.fullName" :placeholder="$t('uiEnterYourFullName')" />
                 </div>
                 
                 <div class="form-group">
                   <label>{{ $t('jobTitleRole') }}</label>
-                  <input type="text" v-model="formData.jobTitle" placeholder="Enter your job title" />
+                  <input type="text" v-model="formData.jobTitle" :placeholder="$t('uiEnterYourJobTitle')" />
                 </div>
                 
                 <div class="form-group">
@@ -87,7 +80,7 @@
                       <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
                       <polyline points="22,6 12,13 2,6"/>
                     </svg>
-                    <input type="email" v-model="formData.email" placeholder="Enter your email" />
+                    <input type="email" v-model="formData.email" :placeholder="$t('uiEnterYourEmail')" />
                   </div>
                 </div>
                 
@@ -97,14 +90,14 @@
                     <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
                     </svg>
-                    <input type="tel" v-model="formData.phone" placeholder="Enter your phone number" />
+                    <input type="tel" v-model="formData.phone" :placeholder="$t('uiEnterYourPhoneNumber')" />
                   </div>
                 </div>
               </div>
               
               <div class="form-group full-width">
                 <label>{{ $t('bioDescription') }}</label>
-                <textarea v-model="formData.bio" placeholder="Describe your role and responsibilities..." rows="4"></textarea>
+                <textarea v-model="formData.bio" :placeholder="$t('uiDescribeYourRoleAndResponsibilities')" rows="4"></textarea>
               </div>
               
               <div class="form-actions">
@@ -124,11 +117,15 @@
   </template>
 
 <script setup>
+import { timeAgo } from '@/utils/localize'
 import { API_BASE, API_ORIGIN } from '@/services/apiBase'
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import '@/css/DashboardAdmin.css'
 import '@/css/Update_profile_admin.css'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const router = useRouter();
 
@@ -162,13 +159,10 @@ const resolveImageUrl = (path) => {
 };
 
 const lastUpdatedLabel = computed(() => {
-  if (!lastUpdated.value) return 'Not updated yet';
+  if (!lastUpdated.value) return t('uiNotUpdatedYet');
   const delta = Date.now() - new Date(lastUpdated.value).getTime();
-  if (isNaN(delta)) return 'Not updated yet';
-  const days = Math.floor(delta / 86400000);
-  if (days <= 0) return 'Just now';
-  if (days === 1) return '1 day ago';
-  return `${days} days ago`;
+  if (isNaN(delta)) return t('uiNotUpdatedYet');
+  return timeAgo(lastUpdated.value);
 });
 
 const navigateTo = (path) => {
@@ -205,14 +199,14 @@ const loadProfile = async () => {
         router.push('/login');
         return;
       }
-      throw new Error('Unable to load your profile');
+      throw new Error(t('msgUnableToLoadYourProfile'));
     }
 
     const data = await res.json();
     const user = data.user || {};
 
     if (!user || !user.id) {
-      throw new Error('Unable to identify user. Please refresh the page and try again.');
+      throw new Error(t('msgUnableToIdentifyUserPleaseRefreshThePageAndT'));
     }
 
     userId.value = user.id;
@@ -233,7 +227,7 @@ const loadProfile = async () => {
     
   } catch (error) {
     console.error('Error loading profile:', error);
-    setMessage('error', error.message || 'Failed to load profile. Please refresh the page.');
+    setMessage('error', error.message || t('msgFailedToLoadProfilePleaseRefreshThePage'));
   }
 };
 
@@ -266,7 +260,7 @@ const persistToLocalStorage = (user) => {
 
 const submitForm = async () => {
   if (!userId.value) {
-    setMessage('error', 'Unable to identify user. Please refresh the page and try again.');
+    setMessage('error', t('msgUnableToIdentifyUserPleaseRefreshThePageAndT'));
     return;
   }
   loading.value = true;
@@ -295,7 +289,7 @@ const submitForm = async () => {
     const responseData = await res.json();
     
     if (!res.ok) {
-      throw new Error(responseData.message || 'Failed to save changes');
+      throw new Error(responseData.message || t('msgFailedToSaveChanges'));
     }
 
     const user = responseData.user || {};
@@ -312,7 +306,7 @@ const submitForm = async () => {
     // Force refresh of profile picture in other components
     localStorage.setItem('profile_picture_timestamp', Date.now());
     window.dispatchEvent(new Event('user-updated'));
-    setMessage('success', 'Profile updated successfully.');
+    setMessage('success', t('msgProfileUpdatedSuccessfully'));
     setTimeout(() => router.push('/admin/settings'), 600);
   } catch (error) {
     setMessage('error', error.message);
@@ -337,7 +331,7 @@ const removePhoto = async () => {
 
     if (!res.ok) {
       const data = await res.json();
-      throw new Error(data.message || 'Unable to remove photo');
+      throw new Error(data.message || t('msgUnableToRemovePhoto'));
     }
 
     photoPreview.value = '';
@@ -348,7 +342,7 @@ const removePhoto = async () => {
     persistToLocalStorage({ ...storedUser, profile_picture: '', avatar_url: null, img_url: null });
     window.dispatchEvent(new Event('user-updated'));
     lastUpdated.value = new Date().toISOString();
-    setMessage('success', 'Photo removed.');
+    setMessage('success', t('msgPhotoRemoved'));
   } catch (error) {
     setMessage('error', error.message);
   } finally {

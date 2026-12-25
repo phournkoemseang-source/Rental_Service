@@ -1,4 +1,6 @@
 <script setup>
+import { shrinkImage } from '@/utils/shrinkImage'
+import { localDate } from '@/utils/localize'
 import { ref, computed, onMounted } from 'vue'
 import { useCssModule } from 'vue'
 import { useRouter } from 'vue-router'
@@ -57,7 +59,6 @@ const originalProfile = ref({
     profile_picture: profile.value.profile_picture,
 }) // Store original values
 const avatarPreview = ref(null)
-const MAX_AVATAR_SIZE = 5 * 1024 * 1024
 const profileFile = ref(null)
 const fileInput = ref(null)
 
@@ -122,7 +123,7 @@ const heroJoinedLabel = computed(() => {
     const parsed = new Date(raw)
     if (Number.isNaN(parsed.getTime())) return ''
     return t('joinedOn', {
-        date: parsed.toLocaleString(locale.value === 'kh' ? 'km-KH' : 'en-US', { month: 'long', year: 'numeric' }),
+        date: localDate(parsed, { month: 'long', year: 'numeric' }),
     })
 })
 
@@ -145,19 +146,20 @@ function triggerFileInput() {
 }
 
 
-function handleFileChange(event) {
-    const file = event.target.files[0]
-    if (!file) return
-    if (file.size > MAX_AVATAR_SIZE) {
-        showToast(t('imageTooLarge'), 'danger')
-        event.target.value = ''
+async function handleFileChange(event) {
+    const picked = event.target.files[0]
+    event.target.value = ''
+    if (!picked) return
+    let file
+    try {
+        file = await shrinkImage(picked)
+    } catch {
+        showToast(t('selectValidImageFile'), 'danger')
         return
     }
     const reader = new FileReader()
     reader.onload = e => { avatarPreview.value = e.target.result }
     reader.readAsDataURL(file)
-    // Reset input so the same file can be re-selected
-    event.target.value = ''
     profileFile.value = file
 }
 
@@ -630,16 +632,12 @@ onMounted(fetchProfile)
 <style module>
 /* ─── Page Layout ──────────────────────────────────────────── */
 .page {
-    min-height: 100vh;
-    /* background: #eef1f7; */
-    padding: 32px clamp(16px, 4vw, 48px) 60px;
-    max-width: 80%;
+    max-width: 1280px;
     margin: 0 auto;
+    padding: 20px 20px 72px;
     display: flex;
     flex-direction: column;
-    gap: 24px;
-    margin-top: 20px;
-    margin-bottom: 20px;
+    gap: 32px;
 }
 
 
@@ -684,72 +682,45 @@ onMounted(fetchProfile)
     position: relative;
     overflow: hidden;
     position: relative;
-    box-shadow: 0 15px 35px rgba(15, 23, 42, 0.15);
+    box-shadow: 0 15px 35px rgba(20, 22, 27, 0.15);
 }
 
 .hero-stripes {
-    display: flex;
-    height: 160px;
-    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 55%, #0ea5e9 100%);
-}
-
-.hero-stripe {
-    flex: 1;
-}
-
-.hero-stripe:nth-child(1) {
-    background: transparent;
-}
-
-.hero-stripe:nth-child(2) {
-    background: transparent;
-}
-
-.hero-stripe:nth-child(3) {
-    background: transparent;
-}
-
-.hero-stripe:nth-child(4) {
-    background: transparent;
-}
-
-.hero-stripe:nth-child(5) {
-    background: transparent;
+    height: 128px;
+    background: #1639b8;
+    box-shadow: inset 0 -6px 0 #1639b8, inset 0 -12px 0 #ffd02e, inset 0 -18px 0 #1639b8, inset 0 -22px 0 #ffd02e;
 }
 
 .hero-content {
     background: #fff;
     display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    padding: 12px 24px 70px;
-    position: relative;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 0 0 24px;
+    border-bottom: 2px solid #14161b;
 }
 
 .hero-avatar {
-    width: 145px;
-    height: 145px;
-    min-width: 145px;
-    min-height: 145px;
+    flex: none;
+    width: 128px;
+    height: 128px;
+    margin-top: -48px;
     border-radius: 50%;
     background: #eef1f7;
     display: grid;
     place-items: center;
     font-size: 1.5rem;
     font-weight: 700;
-    color: #0f172a;
-    position: absolute;
-    margin-bottom: 8%;
+    color: #14161b;
+    position: relative;
     cursor: pointer;
     border: 4px solid #fff;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15), 0 10px 25px rgba(15, 23, 42, 0.15);
     overflow: hidden;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .hero-avatar:hover {
-    transform: scale(1.04);
-    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25), 0 14px 30px rgba(15, 23, 42, 0.2);
+    border-color: #ffd02e;
 }
 
 .hero-avatar__img {
@@ -767,12 +738,12 @@ onMounted(fetchProfile)
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: rgba(37, 99, 235, 0.16);
+    background: rgba(22, 57, 184, 0.16);
     display: grid;
     place-items: center;
     opacity: 0;
     transition: opacity 0.2s;
-    color: #2563eb;
+    color: #1639b8;
 }
 
 .hero-avatar:hover .hero-avatar__overlay,
@@ -788,7 +759,7 @@ onMounted(fetchProfile)
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: rgba(15, 23, 42, 0.45);
+    background: rgba(20, 22, 27, 0.45);
     display: grid;
     place-items: center;
     z-index: 2;
@@ -805,21 +776,21 @@ onMounted(fetchProfile)
 
 .hero-text {
     flex: 1;
-    position: relative;
-    top: 60px;
+    min-width: 0;
+    padding-top: 16px;
 }
 
 .hero-name {
     margin: 0;
     font-size: 1.75rem;
     font-weight: 700;
-    color: #0f172a;
+    color: #14161b;
 }
 
 .hero-role {
     margin: 0.1rem 0;
     font-size: 1rem;
-    color: #475569;
+    color: #4c505b;
     font-weight: 600;
 }
 
@@ -828,32 +799,32 @@ onMounted(fetchProfile)
     align-items: center;
     gap: 6px;
     font-size: 0.9rem;
-    color: #64748b;
+    color: #636874;
 }
 
 
 
 .status-btn {
     border: none;
-    background: #2563eb;
+    background: #1639b8;
     color: #fff;
     padding: 10px 18px;
-    border-radius: 999px;
+    border-radius: 4px;
     font-weight: 600;
     display: flex;
     align-items: center;
     gap: 6px;
     cursor: pointer;
-    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    box-shadow: none;
 }
 
 .tab-nav {
     background: #fff;
-    border-radius: 24px;
+    border-radius: 6px;
     padding: 10px;
     display: flex;
     gap: 10px;
-    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 10px 25px rgba(20, 22, 27, 0.08);
     flex-wrap: wrap;
 }
 
@@ -861,22 +832,21 @@ onMounted(fetchProfile)
     border: none;
     background: transparent;
     padding: 10px 20px;
-    border-radius: 12px;
+    border-radius: 4px;
     font-weight: 600;
-    color: #475569;
+    color: #4c505b;
     cursor: pointer;
 }
 
 .tab--active {
-    background: #eff6ff;
-    color: #4338ca;
+    background: #eef1fc;
+    color: #4c505b;
 }
 
 .content-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 24px;
-    margin-top: 60px;
 }
 
 .left-column,
@@ -889,9 +859,9 @@ onMounted(fetchProfile)
 .info-card,
 .activity-card {
     background: #fff;
-    border-radius: 20px;
+    border-radius: 6px;
     padding: 20px;
-    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 12px 30px rgba(20, 22, 27, 0.08);
 }
 
 .card-header {
@@ -902,13 +872,13 @@ onMounted(fetchProfile)
     margin: 0;
     font-size: 1rem;
     font-weight: 700;
-    color: #0f172a;
+    color: #14161b;
 }
 
 .card-subtitle {
     margin: 2px 0 0;
     font-size: 0.85rem;
-    color: #64748b;
+    color: #636874;
 }
 
 
@@ -918,7 +888,8 @@ onMounted(fetchProfile)
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    flex-flow: row wrap;
+    gap: 12px 56px;
 }
 
 .info-list li {
@@ -931,12 +902,12 @@ onMounted(fetchProfile)
     font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #94a3b8;
+    color: #858a96;
 }
 
 .info-value {
     font-size: 1rem;
-    color: #0f172a;
+    color: #14161b;
     font-weight: 600;
 }
 
@@ -947,8 +918,8 @@ onMounted(fetchProfile)
 }
 
 .overview-item {
-    background: #f8fafc;
-    border-radius: 14px;
+    background: #f7f7f9;
+    border-radius: 6px;
     padding: 12px 14px;
 }
 
@@ -956,13 +927,13 @@ onMounted(fetchProfile)
     margin: 0;
     font-size: 1.4rem;
     font-weight: 700;
-    color: #0f172a;
+    color: #14161b;
 }
 
 .overview-label {
     margin: 4px 0 0;
     font-size: 0.8rem;
-    color: #64748b;
+    color: #636874;
 }
 
 .timeline {
@@ -993,18 +964,18 @@ onMounted(fetchProfile)
 .timeline-title {
     margin: 0;
     font-weight: 600;
-    color: #0f172a;
+    color: #14161b;
 }
 
 .timeline-desc {
     margin: 0;
     font-size: 0.85rem;
-    color: #64748b;
+    color: #636874;
 }
 
 .timeline-time {
     font-size: 0.75rem;
-    color: #94a3b8;
+    color: #858a96;
 }
 
 .connections-list {
@@ -1039,21 +1010,21 @@ onMounted(fetchProfile)
 
 .connection-name {
     font-weight: 600;
-    color: #0f172a;
+    color: #14161b;
 }
 
 .connection-info {
     font-size: 0.78rem;
-    color: #64748b;
+    color: #636874;
 }
 
 .connection-action {
     border: none;
-    background: #eff6ff;
-    color: #4338ca;
+    background: #eef1fc;
+    color: #4c505b;
     width: 36px;
     height: 36px;
-    border-radius: 12px;
+    border-radius: 4px;
     display: grid;
     place-items: center;
     cursor: pointer;
@@ -1070,7 +1041,7 @@ onMounted(fetchProfile)
     align-items: center;
     justify-content: space-between;
     padding: 10px 0;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid #d9dbe0;
 }
 
 .team-item:last-child {
@@ -1080,30 +1051,30 @@ onMounted(fetchProfile)
 .team-name {
     margin: 0;
     font-weight: 600;
-    color: #0f172a;
+    color: #14161b;
 }
 
 .team-members {
     margin: 2px 0 0;
     font-size: 0.78rem;
-    color: #64748b;
+    color: #636874;
 }
 
 .badge {
     padding: 4px 10px;
-    border-radius: 999px;
+    border-radius: 4px;
     font-size: 0.75rem;
     font-weight: 600;
 }
 
 .badge--developer {
-    background: #eff6ff;
-    color: #2563eb;
+    background: #eef1fc;
+    color: #1639b8;
 }
 
 .badge--support {
-    background: #e0f2fe;
-    color: #0369a1;
+    background: #dde3f9;
+    color: #0f2a8f;
 }
 
 .badge--designer {
@@ -1124,9 +1095,9 @@ onMounted(fetchProfile)
 
 .form-card {
     background: #fff;
-    border-radius: 20px;
-    padding: 24px;
-    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    border-radius: 6px;
+    padding: 28px;
+    border: 1px solid #d9dbe0;
 }
 
 .form-card__header {
@@ -1135,15 +1106,16 @@ onMounted(fetchProfile)
 
 .form-card__title {
     margin: 0;
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: #0f172a;
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    font-weight: 400;
+    color: #14161b;
 }
 
 .form-card__sub {
     margin: 4px 0 0;
     font-size: 0.85rem;
-    color: #64748b;
+    color: #636874;
 }
 
 .form-card__content {
@@ -1159,33 +1131,33 @@ onMounted(fetchProfile)
     display: block;
     font-size: 0.84rem;
     font-weight: 600;
-    color: #475569;
+    color: #4c505b;
     margin-bottom: 6px;
 }
 
 .field-label--danger {
-    color: #334155;
+    color: #3c4049;
 }
 
 .input-wrap {
     display: flex;
     align-items: center;
     gap: 10px;
-    border-radius: 14px;
+    border-radius: 6px;
     padding: 10px 14px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: #f7f7f9;
+    border: 1px solid #d9dbe0;
 }
 
 .input-wrap:focus-within {
-    border-color: #4338ca;
+    border-color: #4c505b;
     box-shadow: 0 0 0 2px rgba(67, 56, 202, 0.15);
     background: #fff;
 }
 
 
 .input-icon {
-    color: #94a3b8;
+    color: #858a96;
     flex-shrink: 0;
 }
 
@@ -1195,11 +1167,11 @@ onMounted(fetchProfile)
     outline: none;
     background: transparent;
     font-size: 0.95rem;
-    color: #0f172a;
+    color: #14161b;
 }
 
 .input::placeholder {
-    color: #cbd5f5;
+    color: #858a96;
 }
 
 .input--error {
@@ -1214,7 +1186,7 @@ onMounted(fetchProfile)
 
 .field-hint {
     font-size: 0.78rem;
-    color: #64748b;
+    color: #636874;
     margin-top: 6px;
 }
 
@@ -1222,7 +1194,7 @@ onMounted(fetchProfile)
     background: none;
     border: none;
     padding: 6px 0 6px 8px;
-    color: #94a3b8;
+    color: #858a96;
     display: flex;
     align-items: center;
     cursor: pointer;
@@ -1230,7 +1202,7 @@ onMounted(fetchProfile)
 }
 
 .eye-btn:hover {
-    color: #0f172a;
+    color: #14161b;
 }
 
 .strength {
@@ -1249,7 +1221,7 @@ onMounted(fetchProfile)
     width: 32px;
     height: 4px;
     border-radius: 99px;
-    background: #e2e8f0;
+    background: #d9dbe0;
 }
 
 .strength__bar--weak {
@@ -1287,13 +1259,13 @@ onMounted(fetchProfile)
     gap: 8px;
     justify-content: center;
     padding: 12px 20px;
-    border-radius: 999px;
-    background: #2563eb;
+    border-radius: 4px;
+    background: #1639b8;
     color: #fff;
     font-weight: 600;
     border: none;
     cursor: pointer;
-    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.25);
+    box-shadow: none;
     transition: transform 0.15s ease;
 }
 
@@ -1322,14 +1294,14 @@ onMounted(fetchProfile)
     right: 30px;
     background: #fff;
     padding: 14px 18px;
-    border-radius: 14px;
-    box-shadow: 0 25px 50px rgba(15, 23, 42, 0.25);
+    border-radius: 6px;
+    box-shadow: 0 25px 50px rgba(20, 22, 27, 0.25);
     display: flex;
     align-items: center;
     gap: 10px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #d9dbe0;
     font-weight: 600;
-    color: #0f172a;
+    color: #14161b;
 }
 
 .toast--success {
@@ -1343,7 +1315,7 @@ onMounted(fetchProfile)
 }
 
 .toast--info {
-    border-color: #f59e0b;
+    border-color: #c98a00;
     color: #a16207;
 }
 
@@ -1367,6 +1339,7 @@ onMounted(fetchProfile)
     .hero-content {
         flex-direction: column;
         align-items: flex-start;
+        gap: 0;
     }
     .status-btn {
         align-self: stretch;
@@ -1378,9 +1351,9 @@ onMounted(fetchProfile)
 <style>
 /* Back button bar */
 .settings-back-bar {
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 12px clamp(16px, 4vw, 48px) 0;
+  padding: 24px 20px 0;
 }
 
 .btn-back-top {
@@ -1389,9 +1362,9 @@ onMounted(fetchProfile)
   gap: 8px;
   padding: 8px 16px;
   border: none;
-  border-radius: 10px;
+  border-radius: 4px;
   background: #fff;
-  color: #475569;
+  color: #4c505b;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
@@ -1401,8 +1374,8 @@ onMounted(fetchProfile)
 }
 
 .btn-back-top:hover {
-  background: #f8fafc;
-  color: #2563eb;
+  background: #f7f7f9;
+  color: #1639b8;
   transform: translateX(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }

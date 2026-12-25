@@ -1,10 +1,14 @@
 <script setup>
+import { term } from '@/utils/localize'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { vehicleApi } from '../../services/api.js'
 import { useAdminStore } from '../../stores/adminStore.js'
 import { useToast } from '../../composables/useToast.js'
 import ConfirmModal from '../../components/ConfirmModal.vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const admin = useAdminStore()
 const toast = useToast()
@@ -177,7 +181,7 @@ const onImageChange = (event) => {
   const file = event.target.files?.[0]
   if (!file) return
   if (!file.type?.startsWith('image/')) {
-    toast.error('Please select a valid image file.')
+    toast.error(t('msgPleaseSelectAValidImageFile'))
     return
   }
   imageFile.value = file
@@ -210,17 +214,17 @@ const toPayload = () => ({
 const submitCreate = async () => {
   const name = String(form.value.name || '').trim()
   if (!name) {
-    toast.error('Vehicle name is required.')
+    toast.error(t('msgVehicleNameIsRequired'))
     return
   }
 
   try {
     await vehicleApi.create(toPayload())
-    toast.success('Vehicle created successfully.')
+    toast.success(t('msgVehicleCreatedSuccessfully'))
     closeModals()
     await admin.load({ force: true }).catch(() => {})
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to create vehicle.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToCreateVehicle'))
   }
 }
 
@@ -229,17 +233,17 @@ const submitEdit = async () => {
   if (!id) return
   const name = String(form.value.name || '').trim()
   if (!name) {
-    toast.error('Vehicle name is required.')
+    toast.error(t('msgVehicleNameIsRequired'))
     return
   }
 
   try {
     await vehicleApi.update(id, toPayload())
-    toast.success('Vehicle updated successfully.')
+    toast.success(t('msgVehicleUpdatedSuccessfully'))
     closeModals()
     await admin.load({ force: true }).catch(() => {})
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to update vehicle.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToUpdateVehicle'))
   }
 }
 
@@ -259,10 +263,10 @@ const confirmDelete = async () => {
   if (!vehicle?.id) return
   try {
     await vehicleApi.delete(vehicle.id)
-    toast.success('Vehicle deleted.')
+    toast.success(t('vehicleDeletedSuccess'))
     await admin.load({ force: true }).catch(() => {})
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to delete vehicle.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToDeleteVehicle'))
   } finally {
     showDeleteConfirm.value = false
     deleteTarget.value = null
@@ -279,10 +283,6 @@ onMounted(async () => {
 <template>
   <section class="admin-page">
     <header class="page-head">
-      <div>
-        <h1 class="page-title">{{ $t('vehicleManagement') }}</h1>
-        <p class="page-subtitle">{{ $t('manageFleetInventoryAcrossAllShops') }}</p>
-      </div>
       <button type="button" class="btn btn-primary btn-block" @click="openCreate">
         <i class="fa-solid fa-plus" aria-hidden="true"></i>
         <span>{{ $t('addVehicle') }}</span>
@@ -293,7 +293,7 @@ onMounted(async () => {
       <div class="card-head">
         <div>
           <h2 class="card-title">{{ $t('vehicles') }}</h2>
-          <p class="card-subtitle">{{ admin.formatted.fmtNumber(filteredVehicles.length) }} total</p>
+          <p class="card-subtitle">{{ $t('totalCount', { count: filteredVehicles.length }) }}</p>
         </div>
       </div>
 
@@ -316,9 +316,9 @@ onMounted(async () => {
           </thead>
           <tbody>
             <tr v-for="v in pagedVehicles" :key="v.id">
-              <td class="shop-cell">
+              <td :data-label="$t('vehicle3')" class="shop-cell">
                 <span class="shop-icon square" aria-hidden="true">
-                  <img v-if="v.image" class="shop-photo" :src="v.image" :alt="v.name" />
+                  <img v-if="v.image" class="shop-photo" @error="$event.target.style.visibility = 'hidden'" :src="v.image" :alt="v.name" />
                   <i v-else class="fa-solid fa-motorcycle"></i>
                 </span>
                 <div class="shop-meta">
@@ -326,10 +326,10 @@ onMounted(async () => {
                   <div class="shop-id">{{ (v.brand || '—') }} • {{ v.plate || '—' }} • ID: {{ v.id }}</div>
                 </div>
               </td>
-              <td class="muted">{{ v.shop_name }}</td>
-              <td class="num"><strong>${{ Number(v.price || 0).toFixed(0) }}</strong></td>
-              <td><span :class="statusBadgeClass(v.status)">{{ v.status }}</span></td>
-              <td class="actions">
+              <td :data-label="$t('shop2')" class="muted">{{ v.shop_name }}</td>
+              <td :data-label="$t('priceDay')" class="num"><strong>${{ Number(v.price || 0).toFixed(0) }}</strong></td>
+              <td :data-label="$t('status2')"><span :class="statusBadgeClass(v.status)">{{ term(v.status) }}</span></td>
+              <td :data-label="$t('actions2')" class="actions">
                 <button type="button" class="icon-action" :title="$t('view')" :aria-label="$t('view')" @click="openView(v)"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
                 <button type="button" class="icon-action" :title="$t('edit')" :aria-label="$t('edit')" @click="openEdit(v)"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></button>
                 <button type="button" class="icon-action" :title="$t('delete')" :aria-label="$t('delete')" @click="requestDelete(v)"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
@@ -347,8 +347,7 @@ onMounted(async () => {
 
       <div class="table-footer">
         <div class="muted">
-          SHOWING {{ filteredVehicles.length ? (page - 1) * perPage + 1 : 0 }} TO {{ Math.min(page * perPage, filteredVehicles.length) }} OF
-          {{ admin.formatted.fmtNumber(filteredVehicles.length) }} VEHICLES
+          {{ $t('showingRange', { from: filteredVehicles.length ? (page - 1) * perPage + 1 : 0, to: Math.min(page * perPage, filteredVehicles.length), total: filteredVehicles.length }) }}
         </div>
         <div class="pager">
           <button type="button" class="pager-btn" :disabled="page === 1" :aria-label="$t('adminPanel.common.prevPage')" @click="page -= 1">‹</button>
@@ -362,7 +361,7 @@ onMounted(async () => {
       <div class="modal">
         <div class="modal-head">
           <div>
-            <div class="modal-title">{{ showEdit ? 'Edit Vehicle' : 'Create Vehicle' }}</div>
+            <div class="modal-title">{{ showEdit ? $t('editVehicle') : $t('createVehicle') }}</div>
             <div class="modal-sub">{{ $t('updateVehicleInformationAndImage') }}</div>
           </div>
           <button type="button" class="icon-action" :title="$t('adminPanel.common.close')" :aria-label="$t('adminPanel.common.close')" @click="closeModals"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
@@ -372,11 +371,11 @@ onMounted(async () => {
         <div class="modal-body form-grid">
           <label class="field">
             <span class="field-label">{{ $t('vehicleName') }}</span>
-            <input v-model="form.name" type="text" placeholder="e.g. Honda PCX 160" />
+            <input v-model="form.name" type="text" :placeholder="$t('uiEgHondaPCX160')" />
           </label>
           <label class="field">
             <span class="field-label">{{ $t('categoryType') }}</span>
-            <input v-model="form.category" type="text" placeholder="motorbike, car..." />
+            <input v-model="form.category" type="text" :placeholder="$t('uiMotorbikeCar')" />
           </label>
           <label class="field">
             <span class="field-label">{{ $t('brand') }}</span>
@@ -413,13 +412,13 @@ onMounted(async () => {
           </label>
           <label class="field span-2">
             <span class="field-label">{{ $t('shopDescription') }}</span>
-            <textarea v-model="form.description" rows="3" placeholder="Optional notes..."></textarea>
+            <textarea v-model="form.description" rows="3" :placeholder="$t('uiOptionalNotes')"></textarea>
           </label>
           <label class="field span-2">
             <span class="field-label">{{ $t('vehicleImage') }}</span>
             <input type="file" accept="image/*" @change="onImageChange" />
             <div v-if="imagePreview || form.image_url" class="image-preview">
-              <img :src="imagePreview || form.image_url" alt="Vehicle preview" />
+              <img :src="imagePreview || form.image_url" :alt="$t('uiVehiclePreview')" />
             </div>
           </label>
         </div>
@@ -497,7 +496,7 @@ onMounted(async () => {
 
     <ConfirmModal
       v-model="showDeleteConfirm"
-      title="Delete Vehicle"
+      :title="$t('deleteVehicle')"
       :message="deleteVehicleMessage"
       cancel-text="Cancel"
       confirm-text="Yes"
@@ -524,7 +523,7 @@ onMounted(async () => {
   width: 80px;
   height: 80px;
   border-radius: 999px;
-  background: rgba(148, 163, 184, 0.1);
+  background: rgba(133, 138, 150, 0.1);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -552,8 +551,8 @@ onMounted(async () => {
 .vehicle-hero__meta {
   display: flex;
   gap: 0.75rem;
-  font-size: 0.85rem;
-  color: #64748b;
+  font-size: 0.9375rem;
+  color: #636874;
   flex-wrap: wrap;
 }
 
@@ -564,8 +563,8 @@ onMounted(async () => {
   padding: 1rem;
   background: var(--mp-card);
   border: 1px solid var(--mp-border);
-  border-radius: 16px;
-  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.08);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(133, 138, 150, 0.08);
 }
 
 .detail-row {
@@ -575,17 +574,15 @@ onMounted(async () => {
 }
 
 .detail-label {
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #94a3b8;
+  font-size: 0.875rem;
+  color: #858a96;
   font-weight: 600;
 }
 
 .detail-value {
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 600;
-  color: #0f172a;
+  color: #14161b;
 }
 
 .detail-row.span-2 {

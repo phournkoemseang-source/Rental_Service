@@ -1,60 +1,60 @@
 /* Global CSS Variables for Setting_user.vue */
 :root {
-  --color-bg: #f8fafc;
-  --color-primary: #2563eb;
-  --color-primary-light: #dbeafe;
-  --color-primary-mid: #93c5fd;
-  --color-text-primary: #1e293b;
-  --color-text-secondary: #64748b;
+  --color-bg: #f7f7f9;
+  --color-primary: #1639b8;
+  --color-primary-light: #dde3f9;
+  --color-primary-mid: #9db0ec;
+  --color-text-primary: #23262d;
+  --color-text-secondary: #636874;
   --color-card-bg: #ffffff;
-  --color-border: #e2e8f0;
-  --color-border-focus: #2563eb;
-  --color-input-bg: #f8fafc;
-  --color-input-icon: #94a3b8;
-  --color-text-muted: #94a3b8;
+  --color-border: #d9dbe0;
+  --color-border-focus: #1639b8;
+  --color-input-bg: #f7f7f9;
+  --color-input-icon: #858a96;
+  --color-text-muted: #858a96;
   --color-danger: #dc2626;
   --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
-  --blue-900: #1e40af;
-  --blue-700: #1d4ed8;
-  --blue-600: #2563eb;
-  --blue-100: #dbeafe;
-  --blue-050: #eff6ff;
-  --line: #cbd5e1;
-  --ink-800: #1e293b;
-  --ink-600: #475569;
+  --blue-900: #0f2a8f;
+  --blue-700: #0f2a8f;
+  --blue-600: #1639b8;
+  --blue-100: #dde3f9;
+  --blue-050: #eef1fc;
+  --line: #c3c6cd;
+  --ink-800: #23262d;
+  --ink-600: #4c505b;
   --ok: #16a34a;
   --err: #dc2626;
 }
 
 .setting-page {
   /* CSS Variables for Setting_user.vue */
-  --color-bg: #f8fafc;
-  --color-primary: #2563eb;
-  --color-primary-light: #dbeafe;
-  --color-text-primary: #1e293b;
-  --color-text-secondary: #64748b;
+  --color-bg: #f7f7f9;
+  --color-primary: #1639b8;
+  --color-primary-light: #dde3f9;
+  --color-text-primary: #23262d;
+  --color-text-secondary: #636874;
   --color-card-bg: #ffffff;
-  --color-border: #e2e8f0;
+  --color-border: #d9dbe0;
   --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
-  --blue-900: #1e40af;
-  --blue-700: #1d4ed8;
-  --blue-600: #2563eb;
-  --blue-100: #dbeafe;
-  --blue-050: #eff6ff;
-  --line: #cbd5e1;
-  --ink-800: #1e293b;
-  --ink-600: #475569;
+  --blue-900: #0f2a8f;
+  --blue-700: #0f2a8f;
+  --blue-600: #1639b8;
+  --blue-100: #dde3f9;
+  --blue-050: #eef1fc;
+  --line: #c3c6cd;
+  --ink-800: #23262d;
+  --ink-600: #4c505b;
   --ok: #16a34a;
   --err: #dc2626;
   min-height: 100vh;
   padding: 20px;
   background: linear-gradient(180deg, #ffffff, var(--blue-050));
   font-family: var(--font-sans);
-  font-size: 16px;
+  font-size: 1.0625rem;
 }
 
 .frame {
@@ -88,7 +88,7 @@
 
 .section-title {
   margin: 0;
-  color: #0f172a;
+  color: #14161b;
   font-size: 28px;
   font-weight: 700;
   flex: 0 0 auto;
@@ -116,14 +116,14 @@
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid #ffffff;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15), 0 8px 24px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 0 0 3px rgba(22, 57, 184, 0.15), 0 8px 24px rgba(20, 22, 27, 0.12);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
-  background: #f1f5f9;
+  background: #f1f2f4;
 }
 
 .profile-avatar:hover {
   transform: scale(1.03);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25), 0 12px 32px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 0 0 3px rgba(22, 57, 184, 0.25), 0 12px 32px rgba(20, 22, 27, 0.18);
 }
 
  .avatar-actions {
@@ -136,19 +136,19 @@
     padding: 10px 18px;
     border-radius: 12px;
     font-weight: 600;
-    font-size: 14px;
+    font-size: 1rem;
 }
 
 .btn-primary {
-    background: #2563eb;
+    background: #1639b8;
     color: #fff;
     border: 0;
 }
 
 .btn-muted {
-    background: #eff6ff;
+    background: #eef1fc;
     border: none;
-    color: #1e293b;
+    color: #23262d;
 }
 
 .avatar-row {
@@ -160,7 +160,7 @@
 .hint {
   margin: 8px 0 12px;
   color: var(--ink-600);
-  font-size: 1rem;
+  font-size: 1.0625rem;
 }
 
 .form-grid {
@@ -168,9 +168,9 @@
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   padding: 18px;
-  background: #f8fafc;
-  border-radius: 20px;
-  border: 1px solid #e2e8f0;
+  background: #f7f7f9;
+  border-radius: 6px;
+  border: 1px solid #d9dbe0;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.6);
 }
 
@@ -180,7 +180,7 @@
 }
 
 .field span {
-  font-size: 1rem;
+  font-size: 1.0625rem;
   color: var(--ink-600);
   font-weight: 600;
 }
@@ -192,8 +192,8 @@
   gap: 16px;
   padding: 12px 14px;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border: 1px solid #d9dbe0;
+  border-radius: 4px;
   width: 100%;
   max-width: 100%;
 }
@@ -210,14 +210,14 @@
 
 .notify-box strong {
   display: block;
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: var(--ink-800);
   line-height: 1.45;
 }
 
 .notify-box p {
   margin: 2px 0 0;
-  font-size: 0.85rem;
+  font-size: 0.9375rem;
   color: var(--ink-600);
   line-height: 1.55;
   word-break: break-word;
@@ -241,7 +241,7 @@
   inset: 0;
   cursor: pointer;
   border-radius: 999px;
-  background: #cbd5e1;
+  background: #c3c6cd;
   transition: 0.2s ease;
 }
 
@@ -258,7 +258,7 @@
 }
 
 .switch input:checked + .slider {
-  background: #1d4ed8;
+  background: #0f2a8f;
 }
 
 .switch input:checked + .slider::before {
@@ -306,7 +306,7 @@
   top: 50%;
   transform: translateY(-50%);
   color: #16a34a;
-  font-size: 0.85rem;
+  font-size: 0.9375rem;
   font-weight: 700;
 }
 
@@ -314,10 +314,10 @@
 .setting-page select,
 .setting-page textarea {
   width: 100%;
-  border: 1px solid #e2e8f0;
-  border-radius: 9px;
+  border: 1px solid #d9dbe0;
+  border-radius: 4px;
   padding: 10px 11px;
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: var(--ink-800);
   background: #fff;
   outline: none;
@@ -326,8 +326,8 @@
 .setting-page input:focus,
 .setting-page select:focus,
 .setting-page textarea:focus {
-  border-color: #1d4ed8;
-  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.2);
+  border-color: #0f2a8f;
+  box-shadow: 0 0 0 3px rgba(15, 42, 143, 0.2);
 }
 
 .setting-page textarea {
@@ -339,16 +339,16 @@
 }
 
 .btn {
-  border-radius: 8px;
+  border-radius: 4px;
   padding: 10px 14px;
-  font-size: 0.9rem;
+  font-size: 1rem;
   border: none;
   cursor: pointer;
   font-weight: 700;
 }
 
 .btn-primary {
-  background: #1d4ed8;
+  background: #0f2a8f;
   color: #fff;
 }
 
@@ -358,21 +358,21 @@
 }
 
 .btn-muted {
-  background: #eff6ff;
+  background: #eef1fc;
   color: var(--ink-600);
 }
 
 .btn-logout {
-  border: 1px solid #cbd5e1;
+  border: 1px solid #c3c6cd;
   background: #ffffff;
   color: var(--ink-600);
 }
 
 .feedback {
   margin: 10px 0 0;
-  border-radius: 8px;
+  border-radius: 4px;
   padding: 9px 10px;
-  font-size: 1rem;
+  font-size: 1.0625rem;
 }
 
 
@@ -398,7 +398,7 @@
 .confirm-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.35);
+  background: rgba(20, 22, 27, 0.35);
   display: grid;
   place-items: center;
   z-index: 1000;
@@ -407,14 +407,14 @@
 .confirm-modal {
   width: min(92vw, 420px);
   background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border: 1px solid #d9dbe0;
+  border-radius: 4px;
   padding: 18px;
 }
 
 .confirm-title {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 700;
   color: var(--ink-800);
 }
@@ -422,7 +422,7 @@
 .confirm-text {
   margin: 8px 0 0;
   color: var(--ink-600);
-  font-size: 0.85rem;
+  font-size: 0.9375rem;
 }
 
 .confirm-actions {
@@ -470,10 +470,10 @@
   bottom: 20px;
   right: 20px;
   padding: 14px 20px;
-  border-radius: 12px;
-  color: #0f172a;
+  border-radius: 4px;
+  color: #14161b;
   font-weight: 500;
-  font-size: 14px;
+  font-size: 1rem;
   z-index: 9999;
   animation: slideInToast 0.3s ease;
   min-width: 220px;
@@ -532,11 +532,11 @@
   justify-content: center;
   gap: 6px;
   padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--color-border, #e2e8f0);
-  background: var(--color-input-bg, #f8fafc);
-  color: var(--color-primary, #2563eb);
-  font-size: 0.85rem;
+  border-radius: 4px;
+  border: 1px solid var(--color-border, #d9dbe0);
+  background: var(--color-input-bg, #f7f7f9);
+  color: var(--color-primary, #1639b8);
+  font-size: 0.9375rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -544,9 +544,9 @@
 }
 
 .gps-btn:hover:not(:disabled) {
-  background: var(--color-primary-light, #dbeafe);
-  border-color: var(--color-primary, #2563eb);
-  color: var(--blue-700, #1d4ed8);
+  background: var(--color-primary-light, #dde3f9);
+  border-color: var(--color-primary, #1639b8);
+  color: var(--blue-700, #0f2a8f);
 }
 
 .gps-btn:disabled {

@@ -18,7 +18,7 @@
       @click="switchLang(lang.code)"
     >
       <span class="lang-switcher__flag" aria-hidden="true" v-html="lang.flag"></span>
-      <span v-if="variant === 'pill'" class="lang-switcher__label">{{ lang.code === 'en' ? 'EN' : 'KH' }}</span>
+      <span v-if="variant === 'pill'" class="lang-switcher__label">{{ lang.code === 'en' ? 'EN' : 'ខ្មែរ' }}</span>
       <span v-else class="lang-switcher__label">{{ lang.code === 'en' ? t('english') : t('khmer') }}</span>
     </button>
   </div>
@@ -40,12 +40,23 @@ defineProps({
 const { t, locale } = useI18n()
 const currentLang = computed(() => locale.value)
 
-// Inline SVG flags (no external assets needed, render reliably on all platforms)
+// Inline SVG flags, drawn to stay readable at small sizes.
+const stripes = [0, 2, 4, 6, 8, 10, 12]
+  .map((n) => `<path d="M0 ${((n * 40) / 13).toFixed(2)}h60v3.08H0z"/>`)
+  .join('')
+const star = (x, y) =>
+  `<path d="M${x} ${y - 2.3}l.68 1.55 1.68.16-1.27 1.12.37 1.65L${x} ${y + 1.3}l-1.46.88.37-1.65-1.27-1.12 1.68-.16z"/>`
+const stars = [4, 9.5, 15]
+  .map((y, row) => (row % 2 ? [7.5, 13, 18.5] : [4.7, 10.2, 15.7, 21.2]).map((x) => star(x, y + 1)).join(''))
+  .join('')
 const US_FLAG =
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><g fill="#b22234"><rect width="3" height="0.1538"/><rect y="0.3077" width="3" height="0.1538"/><rect y="0.6154" width="3" height="0.1538"/><rect y="0.9231" width="3" height="0.1538"/><rect y="1.2308" width="3" height="0.1538"/><rect y="1.5385" width="3" height="0.1538"/><rect y="1.8462" width="3" height="0.1538"/></g><rect width="1.26" height="1.077" fill="#3c3b6e"/></svg>'
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40"><path fill="#fff" d="M0 0h60v40H0z"/><g fill="#c8102e">${stripes}</g><path fill="#0a3161" d="M0 0h26v21.54H0z"/><g fill="#fff">${stars}</g></svg>`
 
+// Cambodia: blue, red, blue bands with Angkor Wat in white.
+const tower = (x, top, w) =>
+  `<path d="M${x} ${top}c${w * 0.2} 1.6 ${w * 0.5} 3 ${w * 0.5} 5.6V25h${-w}v${top + 5.6 - 25}c0-2.6 ${w * 0.3}-4 ${w * 0.5}-5.6z"/>`
 const KH_FLAG =
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#e00025"/><rect width="3" height="0.5" fill="#032ea1"/><rect y="1.5" width="3" height="0.5" fill="#032ea1"/><path fill="#fff" d="M1.15.55h.7v.9h-.7z"/><path fill="#fff" d="M1.02.65h.28v.72h-.28zM1.7.65h.28v.72H1.7z"/></svg>'
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40"><path fill="#032ea1" d="M0 0h60v40H0z"/><path fill="#e00025" d="M0 10h60v20H0z"/><g fill="#fff">${tower(30, 10.4, 8.4)}${tower(20.5, 13, 7)}${tower(39.5, 13, 7)}${tower(13, 17, 4.4)}${tower(47, 17, 4.4)}<path d="M10 21h40v4H10zM8.5 25h43v1.6h-43zM7 26.6h46V29H7z"/></g><path fill="#e00025" d="M28.9 20.6h2.2V25h-2.2zM19.7 21.6h1.6V25h-1.6zM38.7 21.6h1.6V25h-1.6z"/></svg>`
 
 const languages = [
   { code: 'en', label: 'English', flag: US_FLAG },
@@ -67,59 +78,69 @@ const switchLang = (code) => {
 
 .lang-switcher {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  gap: 3px;
-  padding: 3px;
-  border-radius: 10px;
-  background: rgba(148, 163, 184, 0.14);
-  border: 1px solid rgba(148, 163, 184, 0.25);
+  gap: 2px;
 }
 
 .lang-switcher__btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 9px;
-  border: none;
-  border-radius: 8px;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
   background: transparent;
   cursor: pointer;
   font-family: inherit;
-  font-weight: 700;
-  font-size: 0.75rem;
-  letter-spacing: 0.03em;
-  color: #7c8ba1;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: #636874;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .lang-switcher__btn:hover {
-  color: #334155;
+  color: #14161b;
 }
 
-.lang-switcher__btn:active {
-  transform: scale(0.94);
+.lang-switcher__btn:focus-visible {
+  outline: 2px solid #1639b8;
+  outline-offset: 1px;
 }
 
 .lang-switcher__btn--active {
-  background: #ffffff;
-  color: #2563eb;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+  background: #eef1fc;
+  color: #0f2a8f;
 }
 
 .lang-switcher__flag {
   display: inline-flex;
-  width: 18px;
-  height: 12px;
-  border-radius: 2px;
+  flex: none;
+  width: 27px;
+  height: 18px;
   overflow: hidden;
-  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.1);
-  flex-shrink: 0;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(20, 22, 27, 0.18);
 }
 
 .lang-switcher__flag :deep(svg) {
+  display: block;
   width: 100%;
   height: 100%;
-  display: block;
+}
+
+/* Phones: the flags alone are clear, and there is little room. */
+@media (max-width: 640px) {
+  .lang-switcher--pill .lang-switcher__btn {
+    padding: 0 7px;
+  }
+
+  .lang-switcher--pill .lang-switcher__label {
+    display: none;
+  }
 }
 
 /* ── Wide variant (settings pages) ─────────────── */
@@ -137,39 +158,39 @@ const switchLang = (code) => {
   justify-content: center;
   padding: 9px 12px;
   border-radius: 10px;
-  border: 1px solid #d5e7eb;
+  border: 1px solid #d9dbe0;
   background: #ffffff;
   font-size: 0.9rem;
-  color: #475569;
+  color: #4c505b;
 }
 
 .lang-switcher--wide .lang-switcher__btn:hover {
-  background: #eef5f7;
-  color: #1d4ed8;
+  background: #eef1fc;
+  color: #0f2a8f;
 }
 
 .lang-switcher--wide .lang-switcher__btn--active {
-  background: #2054e4;
-  border-color: #1d4ed8;
+  background: #1639b8;
+  border-color: #0f2a8f;
   color: #ffffff;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+  box-shadow: none;
 }
 
 .lang-switcher--wide .lang-switcher__flag {
-  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.14);
+  box-shadow: 0 0 0 1px rgba(20, 22, 27, 0.14);
 }
 
 :root[data-theme='dark'] .lang-switcher--wide .lang-switcher__btn,
 .dark-theme .lang-switcher--wide .lang-switcher__btn {
-  background: #1e293b;
-  border-color: #334155;
-  color: #cbd5e1;
+  background: #23262d;
+  border-color: #3c4049;
+  color: #c3c6cd;
 }
 
 :root[data-theme='dark'] .lang-switcher--wide .lang-switcher__btn--active,
 .dark-theme .lang-switcher--wide .lang-switcher__btn--active {
-  background: #1d4ed8;
-  border-color: #2563eb;
+  background: #0f2a8f;
+  border-color: #1639b8;
   color: #ffffff;
 }
 
@@ -190,8 +211,8 @@ const switchLang = (code) => {
   padding: 4px 8px;
   border-radius: 6px;
   background: transparent;
-  font-size: 0.92rem;
-  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.95rem;
+  color: #c6c9d1;
 }
 
 .lang-switcher--list .lang-switcher__btn:hover {
@@ -199,7 +220,8 @@ const switchLang = (code) => {
 }
 
 .lang-switcher--list .lang-switcher__btn--active {
-  color: #60a5fa;
+  color: #ffd02e;
+  background: transparent;
   box-shadow: none;
 }
 </style>

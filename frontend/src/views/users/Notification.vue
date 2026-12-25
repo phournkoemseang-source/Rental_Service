@@ -127,6 +127,7 @@
 </template>
 
 <script setup>
+import { localDate, timeAgo } from '@/utils/localize'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -258,25 +259,12 @@ watch(filteredNotifications, () => {
   }
 })
 
-const formatRelativeTime = (timestamp) => {
-  if (!timestamp) return ''
-  const now = Date.now()
-  const target = new Date(timestamp).getTime()
-  const diffMs = now - target
-  const minutes = Math.floor(diffMs / 60000)
-  if (minutes < 1) return t('justNow')
-  if (minutes < 60) return t('minutesAgo', { n: minutes })
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return t('hoursAgo', { n: hours })
-  const days = Math.floor(hours / 24)
-  if (days < 7) return t('daysAgo', { n: days })
-  return new Date(timestamp).toLocaleDateString(locale.value === 'kh' ? 'km-KH' : 'en-US', { month: 'short', day: 'numeric' })
-}
+const formatRelativeTime = timeAgo
 
 const formatFullDate = (timestamp) => {
   if (!timestamp) return ''
   const value = new Date(timestamp)
-  return value.toLocaleString(locale.value === 'kh' ? 'km-KH' : 'en-US', {
+  return localDate(value, {
     dateStyle: 'medium',
     timeStyle: 'short'
   })
@@ -289,7 +277,7 @@ const formatFullDate = (timestamp) => {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #f4f7fb;
+  background: #fff;
   overflow: hidden;
 }
 
@@ -301,10 +289,6 @@ const formatFullDate = (timestamp) => {
 .notification-shell {
   max-width: 960px;
   margin: 0 auto;
-  background: #ffffff;
-  border-radius: 16px;
-  padding: 24px;
-  border: 1px solid #e2e8f0;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -322,15 +306,14 @@ const formatFullDate = (timestamp) => {
   font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #64748b;
+  color: #636874;
   font-weight: 600;
 }
 
 .notification-shell__header h1 {
   margin: 6px 0 0;
-  font-size: 1.25rem;
-  color: #0f172a;
-  font-weight: 700;
+  font-size: 2.2rem;
+  color: #14161b;
 }
 
 .notification-shell__filters {
@@ -339,11 +322,11 @@ const formatFullDate = (timestamp) => {
 }
 
 .filter-pill {
-  border-radius: 999px;
-  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  border: 1px solid #c3c6cd;
   padding: 6px 14px;
   background: #fff;
-  color: #475569;
+  color: #4c505b;
   font-weight: 600;
   font-size: 0.78rem;
   cursor: pointer;
@@ -353,7 +336,7 @@ const formatFullDate = (timestamp) => {
 }
 
 .filter-pill.active {
-  background: #2563eb;
+  background: #1639b8;
   color: #fff;
   border-color: transparent;
 }
@@ -371,9 +354,9 @@ const formatFullDate = (timestamp) => {
 
 .notification-list__state {
   padding: 12px;
-  border-radius: 12px;
-  background: #f8fafc;
-  color: #475569;
+  border-radius: 4px;
+  background: #f7f7f9;
+  color: #4c505b;
   font-size: 0.82rem;
   text-align: center;
 }
@@ -388,35 +371,31 @@ const formatFullDate = (timestamp) => {
   grid-template-columns: 44px 1fr 10px;
   gap: 10px;
   padding: 12px 14px;
-  border-radius: 12px;
-  background: #f8fafc;
+  border-radius: 4px;
+  background: #fff;
   align-items: center;
   position: relative;
   min-width: 0;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d9dbe0;
 }
 
 .notification-row.unread {
-  background: #eff6ff;
-  border-color: #bfdbfe;
+  background: #eef1fc;
+  border-color: #bcc8f2;
 }
 
 .notification-row__avatar {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: 50%;
   object-fit: cover;
 }
 
 .notification-row__content {
-  background: #fff;
-  border-radius: 12px;
-  padding: 12px;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  border: 1px solid #f1f5f9;
 }
 
 .notification-row__heading {
@@ -427,7 +406,7 @@ const formatFullDate = (timestamp) => {
   margin: 0;
   font-size: 0.88rem;
   font-weight: 600;
-  color: #0f172a;
+  color: #14161b;
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -437,13 +416,13 @@ const formatFullDate = (timestamp) => {
 }
 
 .notification-row__name {
-  color: #2563eb;
+  color: #1639b8;
   font-weight: 700;
 }
 
 .notification-row__message {
   margin: 0;
-  color: #475569;
+  color: #4c505b;
   font-size: 0.8rem;
   line-height: 1.4;
   word-break: break-word;
@@ -456,14 +435,14 @@ const formatFullDate = (timestamp) => {
   justify-content: space-between;
   gap: 6px;
   font-size: 0.72rem;
-  color: #94a3b8;
+  color: #858a96;
   align-items: center;
 }
 
 .link-btn {
   background: none;
   border: none;
-  color: #2563eb;
+  color: #1639b8;
   font-weight: 600;
   font-size: 0.72rem;
   cursor: pointer;
@@ -473,7 +452,7 @@ const formatFullDate = (timestamp) => {
 .notification-detail-dialog {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(20, 22, 27, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -483,10 +462,10 @@ const formatFullDate = (timestamp) => {
 
 .notification-detail-dialog__panel {
   background: #fff;
-  border-radius: 16px;
+  border-radius: 6px;
   width: min(520px, 100%);
   padding: 1.25rem;
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+  box-shadow: 0 20px 50px rgba(20, 22, 27, 0.35);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -503,26 +482,26 @@ const formatFullDate = (timestamp) => {
   margin: 0;
   font-size: 1.1rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #14161b;
 }
 
 .notification-detail-dialog__subtitle {
   margin: 0.25rem 0 0;
   font-size: 0.8rem;
-  color: #64748b;
+  color: #636874;
 }
 
 .notification-detail-dialog__meta {
   display: flex;
   gap: 1rem;
   font-size: 0.8rem;
-  color: #475569;
+  color: #4c505b;
 }
 
 .notification-detail-dialog__body {
   margin: 0;
   line-height: 1.5;
-  color: #0f172a;
+  color: #14161b;
   white-space: pre-wrap;
   font-size: 0.88rem;
 }
@@ -530,7 +509,7 @@ const formatFullDate = (timestamp) => {
 .notification-detail-dialog__close {
   border: none;
   background: transparent;
-  color: #64748b;
+  color: #636874;
   font-size: 1rem;
   padding: 0;
   cursor: pointer;
@@ -544,12 +523,12 @@ const formatFullDate = (timestamp) => {
 }
 
 .notification-row__dot.unread {
-  background: #2563eb;
+  background: #1639b8;
 }
 
 .notification-list__empty {
   text-align: center;
-  color: #94a3b8;
+  color: #858a96;
   margin: 12px 0;
   font-size: 0.82rem;
 }
@@ -562,7 +541,7 @@ const formatFullDate = (timestamp) => {
 .mark-read,
 .view-all {
   flex: 1;
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 10px 0;
   font-weight: 600;
   font-size: 0.82rem;
@@ -572,8 +551,8 @@ const formatFullDate = (timestamp) => {
 
 .mark-read {
   background: #fff;
-  border: 1px solid #cbd5e1;
-  color: #2563eb;
+  border: 1px solid #c3c6cd;
+  color: #1639b8;
 }
 
 .mark-read:disabled {
@@ -582,7 +561,7 @@ const formatFullDate = (timestamp) => {
 }
 
 .view-all {
-  background: #2563eb;
+  background: #1639b8;
   color: #fff;
   text-align: center;
   text-decoration: none;
@@ -590,7 +569,7 @@ const formatFullDate = (timestamp) => {
 
 .notification-shell__meta {
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: #858a96;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -639,10 +618,10 @@ const formatFullDate = (timestamp) => {
   gap: 6px;
   margin-left: 10px;
   padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid #2563eb;
+  border-radius: 4px;
+  border: 1px solid #1639b8;
   background: #ffffff;
-  color: #2563eb;
+  color: #1639b8;
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
@@ -650,7 +629,7 @@ const formatFullDate = (timestamp) => {
 }
 
 .mark-all-btn:hover:not(:disabled) {
-  background: #eff6ff;
+  background: #eef1fc;
 }
 
 .mark-all-btn:disabled {
@@ -662,12 +641,12 @@ const formatFullDate = (timestamp) => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #eff6ff;
-  color: #2563eb;
+  background: #eef1fc;
+  color: #1639b8;
 }
 
 .notification-row:focus-visible {
-  outline: 3px solid #93c5fd;
+  outline: 3px solid #9db0ec;
   outline-offset: 2px;
 }
 </style>

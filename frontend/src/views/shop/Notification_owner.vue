@@ -96,6 +96,7 @@
 </template>
 
 <script setup>
+import { timeAgo } from '@/utils/localize'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useNotifications } from '@/composables/useNotifications'
@@ -245,21 +246,7 @@ const unreadCountDisplay = computed(() => {
   return count > 9 ? '9+' : String(count)
 })
 
-const formatRelativeTime = (timestamp) => {
-  const date = timestamp ? new Date(timestamp) : null
-  if (!date || Number.isNaN(date.getTime())) return ''
-  const lang = String(locale.value || 'en').startsWith('kh') ? 'km' : locale.value
-  const seconds = Math.round((date.getTime() - Date.now()) / 1000)
-  if (Math.abs(seconds) >= 7 * 86400) {
-    return date.toLocaleDateString(lang, { month: 'short', day: 'numeric', year: 'numeric' })
-  }
-  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' })
-  const units = [['day', 86400], ['hour', 3600], ['minute', 60]]
-  for (const [unit, size] of units) {
-    if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit)
-  }
-  return rtf.format(0, 'minute')
-}
+const formatRelativeTime = timeAgo
 </script>
 
 <style scoped>
@@ -268,16 +255,16 @@ const formatRelativeTime = (timestamp) => {
 }
 
 .notification-card:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #1639b8;
   outline-offset: 2px;
 }
 
 .owner-notifications {
   min-height: 100vh;
   padding: 24px 20px;
-  background: #f8fafc;
-  color: #0f172a;
-  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #f7f7f9;
+  color: #14161b;
+  font-family: var(--font-sans);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -292,10 +279,8 @@ const formatRelativeTime = (timestamp) => {
 
 .owner-notifications__eyebrow {
   margin: 0;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #64748b;
+  font-size: 0.875rem;
+  color: #636874;
   font-weight: 600;
 }
 
@@ -308,8 +293,8 @@ const formatRelativeTime = (timestamp) => {
 .owner-notifications__subhead {
   margin: 0;
   max-width: 520px;
-  color: #475569;
-  font-size: 0.82rem;
+  color: #4c505b;
+  font-size: 0.9375rem;
   line-height: 1.45;
 }
 
@@ -325,17 +310,15 @@ const formatRelativeTime = (timestamp) => {
   align-items: center;
   justify-content: center;
   padding: 6px 14px;
-  border-radius: 10px;
-  background: #2563eb;
+  border-radius: 4px;
+  background: #1639b8;
   color: #fff;
   font-weight: 700;
-  font-size: 0.8rem;
+  font-size: 0.9375rem;
 }
 
 .owner-notifications__unread-pill .unread-label {
-  font-size: 0.65rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  font-size: 0.875rem;
   margin: 0;
 }
 
@@ -351,21 +334,21 @@ const formatRelativeTime = (timestamp) => {
 }
 
 .tab-pill {
-  border-radius: 999px;
+  border-radius: 4px;
   border: 1px solid transparent;
-  background: #f1f5f9;
+  background: #f1f2f4;
   padding: 6px 14px;
   font-weight: 600;
-  font-size: 0.78rem;
-  color: #475569;
+  font-size: 0.9375rem;
+  color: #4c505b;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .tab-pill.active {
   background: #ffffff;
-  color: #1d4ed8;
-  border-color: #bfdbfe;
+  color: #0f2a8f;
+  border-color: #bcc8f2;
 }
 
 .notification-list {
@@ -378,9 +361,9 @@ const formatRelativeTime = (timestamp) => {
   align-self: center;
   border: none;
   background: transparent;
-  color: #2563eb;
+  color: #1639b8;
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.9375rem;
   cursor: pointer;
   padding: 6px 10px;
 }
@@ -392,7 +375,7 @@ const formatRelativeTime = (timestamp) => {
 .reply-modal {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(20, 22, 27, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -403,8 +386,8 @@ const formatRelativeTime = (timestamp) => {
 .reply-modal__panel {
   width: min(520px, 100%);
   background: #ffffff;
-  border-radius: 14px;
-  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.3);
+  border-radius: 6px;
+  box-shadow: 0 20px 45px rgba(20, 22, 27, 0.3);
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -420,14 +403,14 @@ const formatRelativeTime = (timestamp) => {
 
 .reply-modal__title {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 700;
 }
 
 .reply-modal__subtitle {
   margin: 0;
-  color: #64748b;
-  font-size: 0.8rem;
+  color: #636874;
+  font-size: 0.9375rem;
 }
 
 .reply-modal__body label {
@@ -438,12 +421,12 @@ const formatRelativeTime = (timestamp) => {
 
 .reply-modal__body input,
 .reply-modal__body textarea {
-  border-radius: 10px;
-  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  border: 1px solid #c3c6cd;
   padding: 9px 12px;
   font-family: inherit;
-  font-size: 0.88rem;
-  background: #f8fafc;
+  font-size: 1rem;
+  background: #f7f7f9;
   resize: vertical;
 }
 
@@ -454,13 +437,13 @@ const formatRelativeTime = (timestamp) => {
 }
 
 .empty-state {
-  border-radius: 12px;
+  border-radius: 4px;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d9dbe0;
   padding: 28px;
   text-align: center;
-  font-size: 0.82rem;
-  color: #475569;
+  font-size: 0.9375rem;
+  color: #4c505b;
   font-weight: 600;
 }
 
@@ -471,9 +454,9 @@ const formatRelativeTime = (timestamp) => {
 
 .notification-card {
   background: #ffffff;
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 16px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d9dbe0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -481,8 +464,8 @@ const formatRelativeTime = (timestamp) => {
 }
 
 .notification-card.unread {
-  border-color: #bfdbfe;
-  background: #f8fafc;
+  border-color: #bcc8f2;
+  background: #f7f7f9;
 }
 
 .notification-card__top {
@@ -505,12 +488,12 @@ const formatRelativeTime = (timestamp) => {
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  background: #eff6ff;
+  background: #eef1fc;
   display: grid;
   place-items: center;
   font-weight: 700;
-  color: #1e3a8a;
-  font-size: 1rem;
+  color: #0f2a8f;
+  font-size: 1.0625rem;
   flex-shrink: 0;
 }
 
@@ -524,8 +507,8 @@ const formatRelativeTime = (timestamp) => {
 .notification-card__title {
   margin: 0;
   font-weight: 600;
-  font-size: 0.88rem;
-  color: #0f172a;
+  font-size: 1rem;
+  color: #14161b;
   line-height: 1.35;
   word-break: break-word;
   overflow-wrap: anywhere;
@@ -533,28 +516,28 @@ const formatRelativeTime = (timestamp) => {
 
 .notification-card__subtitle {
   margin: 3px 0 0;
-  color: #475569;
-  font-size: 0.78rem;
+  color: #4c505b;
+  font-size: 0.9375rem;
   line-height: 1.4;
   word-break: break-word;
   overflow-wrap: anywhere;
 }
 
 .toggle-read {
-  border-radius: 999px;
-  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  border: 1px solid #c3c6cd;
   background: #ffffff;
   padding: 4px 12px;
   font-weight: 600;
-  font-size: 0.72rem;
-  color: #1d4ed8;
+  font-size: 0.875rem;
+  color: #0f2a8f;
   cursor: pointer;
   align-self: flex-start;
   transition: border-color 0.15s ease;
 }
 
 .toggle-read:hover {
-  border-color: #2563eb;
+  border-color: #1639b8;
 }
 
 .notification-card__meta {
@@ -563,22 +546,22 @@ const formatRelativeTime = (timestamp) => {
   justify-content: space-between;
   gap: 6px;
   align-items: center;
-  color: #94a3b8;
-  font-size: 0.75rem;
+  color: #858a96;
+  font-size: 0.875rem;
 }
 
 .notification-card__duration {
-  color: #0f172a;
+  color: #14161b;
   font-weight: 600;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
 }
 
 .action-btn {
-  border-radius: 10px;
+  border-radius: 4px;
   border: none;
   padding: 8px 14px;
   font-weight: 600;
-  font-size: 0.82rem;
+  font-size: 0.9375rem;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
   min-width: 120px;
@@ -591,9 +574,9 @@ const formatRelativeTime = (timestamp) => {
 }
 
 .action-btn.secondary {
-  background: #eff6ff;
-  color: #1d4ed8;
-  border: 1px solid #bfdbfe;
+  background: #eef1fc;
+  color: #0f2a8f;
+  border: 1px solid #bcc8f2;
 }
 
 .action-btn:hover {
@@ -607,13 +590,13 @@ const formatRelativeTime = (timestamp) => {
 }
 
 .ghost-btn {
-  border-radius: 999px;
-  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  border: 1px solid #c3c6cd;
   background: #ffffff;
   padding: 8px 22px;
   font-weight: 600;
-  font-size: 0.82rem;
-  color: #0f172a;
+  font-size: 0.9375rem;
+  color: #14161b;
   cursor: pointer;
   transition: border-color 0.15s ease;
 }
@@ -624,27 +607,27 @@ const formatRelativeTime = (timestamp) => {
 }
 
 .ghost-btn:not(:disabled):hover {
-  border-color: #2563eb;
+  border-color: #1639b8;
 }
 
 /* ─── Icon Button (for reply modal close) ────────────────────── */
 .icon-btn {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  border: 1px solid #d9dbe0;
   background: #fff;
-  color: #64748b;
+  color: #636874;
   display: grid;
   place-items: center;
   cursor: pointer;
   transition: all 0.15s ease;
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
 
 .icon-btn:hover {
-  border-color: #2563eb;
-  color: #2563eb;
+  border-color: #1639b8;
+  color: #1639b8;
 }
 
 /* ─── Screen Reader Only ─────────────────────────────────────── */

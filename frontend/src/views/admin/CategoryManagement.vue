@@ -1,4 +1,5 @@
 <script setup>
+import { localDate, term } from '@/utils/localize'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -85,21 +86,21 @@ const closeModals = () => {
 const formatDate = (value) => {
   if (!value) return '—'
   const d = new Date(value)
-  return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString('en-US', {
+  return Number.isNaN(d.getTime()) ? value : localDate(d, {
     month: 'short', day: 'numeric', year: 'numeric'
   })
 }
 
 const submitCreate = async () => {
   const name = String(form.value.name || '').trim()
-  if (!name) { toast.error('Category name is required.'); return }
+  if (!name) { toast.error(t('msgCategoryNameIsRequired')); return }
   try {
     await categoryApi.create({ ...form.value, name })
-    toast.success('Category created successfully.')
+    toast.success(t('msgCategoryCreatedSuccessfully'))
     closeModals()
     await load()
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to create category.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToCreateCategory'))
   }
 }
 
@@ -107,14 +108,14 @@ const submitEdit = async () => {
   const id = form.value.id
   if (!id) return
   const name = String(form.value.name || '').trim()
-  if (!name) { toast.error('Category name is required.'); return }
+  if (!name) { toast.error(t('msgCategoryNameIsRequired')); return }
   try {
     await categoryApi.update(id, { ...form.value, name })
-    toast.success('Category updated successfully.')
+    toast.success(t('msgCategoryUpdatedSuccessfully'))
     closeModals()
     await load()
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to update category.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToUpdateCategory'))
   }
 }
 
@@ -134,10 +135,10 @@ const confirmDelete = async () => {
   }
   try {
     await categoryApi.delete(c.id)
-    toast.success('Category deleted.')
+    toast.success(t('msgCategoryDeleted'))
     await load()
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to delete category.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToDeleteCategory'))
   } finally {
     showDeleteConfirm.value = false
     deleteTarget.value = null
@@ -151,10 +152,6 @@ onMounted(load)
 <template>
   <section class="admin-page">
     <header class="page-head">
-      <div>
-        <h1 class="page-title">{{ $t('categoryManagement2') }}</h1>
-        <p class="page-subtitle">{{ $t('manageVehicleCategoriesUsedAcrossTheSystem') }}</p>
-      </div>
       <button type="button" class="btn btn-primary btn-block" @click="openCreate">
         <i class="fa-solid fa-plus" aria-hidden="true"></i>
         <span>{{ $t('addCategory') }}</span>
@@ -165,7 +162,7 @@ onMounted(load)
       <div class="card-head">
         <div>
           <h2 class="card-title">{{ $t('categories') }}</h2>
-          <p class="card-subtitle">{{ filtered.length }} total</p>
+          <p class="card-subtitle">{{ $t('totalCount', { count: filtered.length }) }}</p>
         </div>
       </div>
 
@@ -186,15 +183,15 @@ onMounted(load)
           </thead>
           <tbody>
             <tr v-for="c in paged" :key="c.id">
-              <td class="shop-cell">
+              <td :data-label="$t('category2')" class="shop-cell">
                 <span class="shop-icon square" aria-hidden="true"><i class="fa-solid fa-tags"></i></span>
                 <div class="shop-meta">
                   <div class="shop-name">{{ c.name }}</div>
                   <div class="shop-id">ID: {{ c.id }}</div>
                 </div>
               </td>
-              <td><span :class="String(c.status || 'active').toLowerCase() === 'active' ? 'badge badge-green' : 'badge badge-red'">{{ String(c.status || 'active').toUpperCase() }}</span></td>
-              <td class="actions">
+              <td :data-label="$t('status2')"><span :class="String(c.status || 'active').toLowerCase() === 'active' ? 'badge badge-green' : 'badge badge-red'">{{ term(String(c.status || 'active').toUpperCase()) }}</span></td>
+              <td :data-label="$t('actions2')" class="actions">
                 <button type="button" class="icon-action" :title="$t('view')" :aria-label="$t('view')" @click="openView(c)"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
                 <button type="button" class="icon-action" :title="$t('edit')" :aria-label="$t('edit')" @click="openEdit(c)"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></button>
                 <button type="button" class="icon-action" :title="$t('delete')" :aria-label="$t('delete')" @click="requestDelete(c)"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
@@ -209,7 +206,7 @@ onMounted(load)
 
       <div class="table-footer">
         <div class="muted">
-          SHOWING {{ filtered.length ? (page - 1) * perPage + 1 : 0 }} TO {{ Math.min(page * perPage, filtered.length) }} OF {{ filtered.length }} CATEGORIES
+          {{ $t('showingRange', { from: filtered.length ? (page - 1) * perPage + 1 : 0, to: Math.min(page * perPage, filtered.length), total: filtered.length }) }}
         </div>
         <div class="pager">
           <button type="button" class="pager-btn" :disabled="page === 1" :aria-label="$t('adminPanel.common.prevPage')" @click="page -= 1">‹</button>
@@ -223,7 +220,7 @@ onMounted(load)
       <div class="modal">
         <div class="modal-head">
           <div>
-            <div class="modal-title">{{ showEdit ? 'Edit Category' : 'Create Category' }}</div>
+            <div class="modal-title">{{ showEdit ? $t('uiEditCategory') : $t('createCategory') }}</div>
             <div class="modal-sub">{{ $t('nameAndOptionalDescription') }}</div>
           </div>
           <button type="button" class="icon-action" :title="$t('adminPanel.common.close')" :aria-label="$t('adminPanel.common.close')" @click="closeModals"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
@@ -232,11 +229,11 @@ onMounted(load)
         <div class="modal-body form-grid">
           <label class="field span-2">
             <span class="field-label">{{ $t('name') }}</span>
-            <input v-model="form.name" type="text" placeholder="e.g. Motorbike" />
+            <input v-model="form.name" type="text" :placeholder="$t('uiEgMotorbike')" />
           </label>
           <label class="field span-2">
             <span class="field-label">{{ $t('shopDescription') }}</span>
-            <textarea v-model="form.description" rows="3" placeholder="Optional"></textarea>
+            <textarea v-model="form.description" rows="3" :placeholder="$t('uiOptional')"></textarea>
           </label>
           <label class="field">
             <span class="field-label">{{ $t('status') }}</span>
@@ -272,7 +269,7 @@ onMounted(load)
           </div>
           <div class="detail-card">
             <span class="detail-label">{{ $t('status') }}</span>
-            <strong>{{ String(selected?.status || 'active').toUpperCase() }}</strong>
+            <strong>{{ term(String(selected?.status || 'active').toUpperCase()) }}</strong>
           </div>
           <div class="detail-card span-full">
             <span class="detail-label">{{ $t('shopDescription') }}</span>
@@ -292,7 +289,7 @@ onMounted(load)
 
     <ConfirmModal
       v-model="showDeleteConfirm"
-      title="Delete Category"
+      :title="$t('uiDeleteCategory')"
       :message="deleteMessage"
       cancel-text="Cancel"
       confirm-text="Yes"
@@ -314,17 +311,15 @@ onMounted(load)
 }
 
 .detail-card {
-  border-radius: 12px;
+  border-radius: 4px;
   border: 1px solid var(--mp-border);
-  background: #f8fafc;
+  background: #f7f7f9;
   padding: 14px;
 }
 
 .detail-label {
-  font-size: 0.7rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #64748b;
+  font-size: 0.875rem;
+  color: #636874;
   margin-bottom: 4px;
   display: block;
 }

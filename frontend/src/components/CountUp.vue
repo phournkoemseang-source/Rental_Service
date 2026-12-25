@@ -37,7 +37,9 @@ watch(() => props.value, (newValue) => {
     // Using easeOutCubic for smooth animation
     const easeProgress = 1 - Math.pow(1 - progress, 3)
     
-    count.value = start + (change * easeProgress)
+    const next = start + (change * easeProgress)
+    // Whole-number totals should never show decimals while they count up.
+    count.value = Number.isInteger(target) ? Math.round(next) : next
     
     if (progress < 1) {
       requestAnimationFrame(animateCount)

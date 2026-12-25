@@ -1,10 +1,11 @@
 <script setup>
+import { term } from '@/utils/localize'
+import { whatsappNumber } from '@/utils/phone'
 import { API_ORIGIN } from '@/services/apiBase'
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import api, { vehicleApi, shopApi, ratingApi } from '@/services/api'
-import { userService } from '../../services/database.js'
 import { readStoredLocation } from '@/utils/locationAccess'
 import { extractCoordinatesFromMapUrl, haversineDistanceKm } from '@/utils/shopLocation'
 import CommonFooter from '../../components/CommonFooter.vue'
@@ -35,12 +36,7 @@ const originCoords = ref(
   initialLocation ? { lat: Number(initialLocation.lat), lng: Number(initialLocation.lng) } : null
 )
 
-const currentUser = computed(() => userService.getCurrentUser())
-
-const isOwnerRole = computed(() => {
-  const role = String(currentUser.value?.role || '').toLowerCase()
-  return role === 'shop_owner' || role === 'owner'
-})
+const shopPhotoBroken = ref(false)
 
 const getShopImage = () => {
   if (!shop.value) return ''
@@ -392,6 +388,7 @@ onBeforeUnmount(() => {
 watch(shopId, (next, prev) => {
   if (!next || next === prev) return
   selectedCategory.value = 'all'
+  shopPhotoBroken.value = false
   fetchVehicles()
   fetchShop()
 })
@@ -508,46 +505,32 @@ const openMap = () => {
           <span>{{ $t('backToShops') }}</span>
         </button>
       </div>
+      <header v-if="shop" class="shop-hero">
+        <div class="shop-hero-photo">
+          <img v-if="getShopImage() && !shopPhotoBroken" :src="getShopImage()" :alt="shop.name" @error="shopPhotoBroken = true" />
+          <span v-else aria-hidden="true">{{ String(shop.name || '?').trim().charAt(0).toUpperCase() }}</span>
+        </div>
+        <div class="shop-hero-info">
+          <h1>{{ shop.name }}</h1>
+          <p v-if="shop.address || shop.location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ shop.address || shop.location }}</p>
+          <p v-if="shop.description" class="shop-hero-about">{{ shop.description }}</p>
+          <template v-if="shop.phone">
+            <p class="shop-hero-phone"><i class="fa-solid fa-phone" aria-hidden="true"></i> {{ shop.phone }}</p>
+            <div class="shop-hero-actions">
+              <a :href="`tel:${shop.phone}`" class="shop-call"><i class="fa-solid fa-phone" aria-hidden="true"></i> {{ $t('callShop') }}</a>
+              <a :href="`https://wa.me/${whatsappNumber(shop.phone)}`" target="_blank" rel="noopener" class="shop-chat"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+            </div>
+          </template>
+        </div>
+      </header>
+
       <div class="page-header">
-        <h1>{{ $t('availableVehicles') }}</h1>
-        <p>{{ $t('browseVehiclesFromThisShop') }}</p>
+        <h2>{{ $t('availableVehicles') }}</h2>
       </div>
 
       <div v-if="shopError" class="status-box error shop-error-box">
         <span>{{ shopError }}</span>
         <button type="button" class="retry-btn" @click="fetchShop">{{ $t('retry') }}</button>
-      </div>
-
-      <div v-if="isOwnerRole" class="owner-shop-card">
-        <div class="owner-top-row">
-          <div class="owner-avatar">
-            <img v-if="getShopImage()" :src="getShopImage()" :alt="shop?.name || ''" />
-            <div v-else class="owner-avatar-placeholder">
-              {{ shop?.name?.slice(0, 1) || 'S' }}
-            </div>
-          </div>
-          <span class="owner-status" :class="shop?.status === 'active' ? 'is-active' : 'is-inactive'">
-            {{ shop?.status ? shop.status.charAt(0).toUpperCase() + shop.status.slice(1) : '—' }}
-          </span>
-        </div>
-        <div class="owner-info-grid">
-          <div class="owner-info-card">
-            <p>{{ $t('shopName3') }}</p>
-            <strong>{{ shop?.name || '—' }}</strong>
-          </div>
-          <div class="owner-info-card">
-            <p>{{ $t('owner') }}</p>
-            <strong>{{ shop?.owner_name || shop?.owner?.name || '—' }}</strong>
-          </div>
-          <div class="owner-info-card">
-            <p>{{ $t('shopPhone') }}</p>
-            <strong>{{ shop?.phone || '—' }}</strong>
-          </div>
-          <div class="owner-info-card">
-            <p>{{ $t('address') }}</p>
-            <strong>{{ shop?.address || '—' }}</strong>
-          </div>
-        </div>
       </div>
 
       <div class="filters-row" v-if="vehicles.length">
@@ -565,7 +548,7 @@ const openMap = () => {
           </button>
         </div>
         <p class="results-text">
-          {{ $t('vehiclesFoundIn', { count: filteredVehicles.length, shop: shop?.name || '' }) }}
+          {{ $t('vehiclesFoundIn', { count: filteredVehicles.length, shop: shop?.name || '' }, filteredVehicles.length) }}
         </p>
       </div>
 
@@ -598,7 +581,7 @@ const openMap = () => {
           
           <div class="vehicle-card-content">
             <h3>{{ vehicle.name }}</h3>
-            <p class="vehicle-type">{{ [vehicle.type, [vehicle.brand, vehicle.model].filter(Boolean).join(' ')].filter(Boolean).join(' · ') }}</p>
+            <p class="vehicle-type">{{ [term(vehicle.type), [vehicle.brand, vehicle.model].filter(Boolean).join(' ')].filter(Boolean).join(' · ') }}</p>
             
             <div class="vehicle-details">
               <div class="detail-item" v-if="vehicle.plate_number">
@@ -607,11 +590,11 @@ const openMap = () => {
               </div>
               <div class="detail-item" v-if="vehicle.fuel_type">
                 <i class="fa-solid fa-gas-pump"></i>
-                <span>{{ vehicle.fuel_type }}</span>
+                <span>{{ term(vehicle.fuel_type) }}</span>
               </div>
               <div class="detail-item" v-if="vehicle.transmission">
                 <i class="fa-solid fa-gear"></i>
-                <span>{{ vehicle.transmission }}</span>
+                <span>{{ term(vehicle.transmission) }}</span>
               </div>
               <div class="detail-item available-stock" v-if="vehicle.total_vehicles">
                 <i class="fa-solid fa-car"></i>
@@ -704,21 +687,21 @@ const openMap = () => {
   border: none;
   font-size: 1.25rem;
   cursor: pointer;
-  color: #1e293b;
+  color: #23262d;
   padding: 0.5rem;
-  border-radius: 8px;
+  border-radius: 4px;
   transition: background-color 0.2s;
 }
 
 .back-btn:hover {
-  background-color: #f1f5f9;
+  background-color: #f1f2f4;
 }
 
 .brand-icon {
   width: 40px;
   height: 40px;
-  background: #2563eb;
-  border-radius: 10px;
+  background: #1639b8;
+  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -729,7 +712,7 @@ const openMap = () => {
 .brand span {
   font-weight: 700;
   font-size: 1.25rem;
-  color: #1e293b;
+  color: #23262d;
 }
 
 .top-actions {
@@ -741,14 +724,14 @@ const openMap = () => {
 
 .user-display-name {
   font-weight: 500;
-  color: #1e293b;
+  color: #23262d;
 }
 
 .avatar {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #2563eb;
+  background: #1639b8;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -767,8 +750,9 @@ const openMap = () => {
 
 
 .vehicles-content {
-  padding: 2rem;
-  max-width: 1400px;
+  box-sizing: border-box;
+  padding: 24px 20px 72px;
+  max-width: 1280px;
   margin: 0 auto;
 }
 
@@ -777,22 +761,21 @@ const openMap = () => {
 }
 
 .page-header h1 {
-  font-size: 1.75rem;
-  color: #1e293b;
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  color: #23262d;
   margin-bottom: 0.5rem;
 }
 
 .page-header p {
-  color: #64748b;
+  color: #636874;
 }
 
 .owner-shop-card {
   margin-bottom: 2rem;
-  background: linear-gradient(180deg, #fafbff 0%, #f4f7ff 100%);
-  border-radius: 26px;
+  background: #fafbff;
+  border-radius: 6px;
   padding: 28px 32px;
-  box-shadow: 0 30px 60px rgba(15, 23, 42, 0.15);
-  border: 1px solid rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(20, 22, 27, 0.08);
 }
 
 .owner-top-row {
@@ -808,8 +791,7 @@ const openMap = () => {
   border-radius: 50%;
   padding: 6px;
   background: #fff;
-  border: 4px solid rgba(37, 99, 235, 0.25);
-  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.2);
+  border: 4px solid rgba(22, 57, 184, 0.25);
 }
 
 .owner-avatar img {
@@ -828,9 +810,9 @@ const openMap = () => {
   align-items: center;
   justify-content: center;
   font-size: 2rem;
-  color: #2563eb;
+  color: #1639b8;
   font-weight: 700;
-  background: radial-gradient(circle, #e0eeff 0%, #cdd8f6 70%);
+  background: #dde3f9;
 }
 
 .owner-actions {
@@ -844,7 +826,7 @@ const openMap = () => {
 .owner-btn {
   flex: 1;
   padding: 0.85rem 1rem;
-  border-radius: 28px;
+  border-radius: 6px;
   border: none;
   font-weight: 600;
   font-size: 0.95rem;
@@ -852,22 +834,22 @@ const openMap = () => {
 }
 
 .primary-btn {
-  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  background: #1639b8;
   color: #fff;
-  box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+  box-shadow: none;
 }
 
 .secondary-btn {
-  background: #e2e8f0;
-  color: #1e293b;
-  border: 1px solid #cfd7ea;
+  background: #d9dbe0;
+  color: #23262d;
+  border: 1px solid #d9dbe0;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .owner-status {
   margin-left: auto;
   padding: 0.5rem 1.25rem;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 0.85rem;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -892,9 +874,9 @@ const openMap = () => {
 
 .owner-info-card {
   background: #fff;
-  border-radius: 18px;
+  border-radius: 6px;
   padding: 12px 16px;
-  border: 1px solid #e0e6f6;
+  border: 1px solid #d9dbe0;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
@@ -902,14 +884,14 @@ const openMap = () => {
   margin: 0;
   font-size: 0.75rem;
   letter-spacing: 0.08em;
-  color: #64748b;
+  color: #636874;
 }
 
 .owner-info-card strong {
   display: block;
   margin-top: 6px;
   font-size: 1.05rem;
-  color: #0f172a;
+  color: #14161b;
   font-weight: 600;
 }
 
@@ -930,29 +912,29 @@ const openMap = () => {
 
 .chip {
   padding: 0.55rem 1rem;
-  border-radius: 999px;
-  border: 1px solid #d8dee7;
+  border-radius: 4px;
+  border: 1px solid #d9dbe0;
   background: white;
-  color: #334155;
+  color: #3c4049;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .chip:hover {
-  border-color: #2563eb;
-  color: #2563eb;
+  border-color: #1639b8;
+  color: #1639b8;
 }
 
 .chip.active {
-  background: #2563eb;
+  background: #1639b8;
   color: #ffffff;
-  border-color: #2563eb;
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.15);
+  border-color: #1639b8;
+  box-shadow: none;
 }
 
 .results-text {
-  color: #475569;
+  color: #4c505b;
   font-weight: 600;
 }
 
@@ -960,8 +942,8 @@ const openMap = () => {
   text-align: center;
   padding: 3rem;
   background: white;
-  border-radius: 12px;
-  color: #64748b;
+  border-radius: 4px;
+  color: #636874;
   font-size: 1.1rem;
 }
 
@@ -983,16 +965,16 @@ const openMap = () => {
 .map {
   position: relative;
   padding: 14px;
-  border-radius: 14px;
+  border-radius: 6px;
   background: #fff;
-  border: 1px solid #d8dee7;
+  border: 1px solid #d9dbe0;
 }
 
 .map-frame {
   width: 100%;
   height: 340px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 4px;
 }
 
 .map-toolbar {
@@ -1014,17 +996,17 @@ const openMap = () => {
 .map-locate-btn,
 .open-map-btn {
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: #ffffff;
-  border: 1px solid #d8dee7;
-  color: #1d4ed8;
+  border: 1px solid #d9dbe0;
+  color: #0f2a8f;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .map-mode-btn.active {
-  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  background: #1639b8;
   color: #fff;
   border-color: transparent;
 }
@@ -1040,9 +1022,9 @@ const openMap = () => {
   align-items: center;
   gap: 6px;
   padding: 8px 12px;
-  border-radius: 999px;
-  background: #eff6ff;
-  color: #0f172a;
+  border-radius: 4px;
+  background: #eef1fc;
+  color: #14161b;
   font-size: 0.85rem;
 }
 
@@ -1054,21 +1036,20 @@ const openMap = () => {
 
 .vehicle-card {
   background: white;
-  border-radius: 12px;
+  border-radius: 4px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  transition: transform 0.2s, box-shadow 0.2s;
+  border: 1px solid #d9dbe0;
+  transition: border-color 0.2s;
 }
 
 .vehicle-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  border-color: #14161b;
 }
 
 .vehicle-card-image {
   position: relative;
   height: 200px;
-  background: #f8fafc;
+  background: #f7f7f9;
 }
 
 .vehicle-card-image img {
@@ -1093,7 +1074,7 @@ const openMap = () => {
   top: 12px;
   right: 12px;
   padding: 0.25rem 0.75rem;
-  border-radius: 20px;
+  border-radius: 6px;
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -1119,13 +1100,13 @@ const openMap = () => {
 }
 
 .vehicle-card-content h3 {
-  font-size: 1.1rem;
-  color: #1e293b;
+  font-size: 1.35rem;
+  color: #23262d;
   margin-bottom: 0.25rem;
 }
 
 .vehicle-type {
-  color: #64748b;
+  color: #636874;
   font-size: 0.875rem;
   margin-bottom: 1rem;
 }
@@ -1142,10 +1123,10 @@ const openMap = () => {
   align-items: center;
   gap: 0.375rem;
   font-size: 0.8rem;
-  color: #64748b;
-  background: #f1f5f9;
+  color: #636874;
+  background: #f1f2f4;
   padding: 0.25rem 0.5rem;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
 .detail-item.available-stock {
@@ -1159,17 +1140,17 @@ const openMap = () => {
   align-items: center;
   gap: 4px;
   margin-bottom: 0.75rem;
-  color: #16a34a;
+  color: #14161b;
   font-weight: 600;
 }
 
 .vehicle-rating i {
-  color: #f59e0b;
+  color: #c98a00;
 }
 
 .vehicle-rating small {
   font-size: 0.75rem;
-  color: #475569;
+  color: #4c505b;
 }
 
 .detail-item i {
@@ -1186,8 +1167,8 @@ const openMap = () => {
   gap: 0.5rem;
   margin-bottom: 1rem;
   padding: 0.5rem;
-  background: #f8fafc;
-  border-radius: 8px;
+  background: #f7f7f9;
+  border-radius: 4px;
 }
 
 .fee-item {
@@ -1195,31 +1176,32 @@ const openMap = () => {
   align-items: center;
   gap: 0.25rem;
   font-size: 0.8rem;
-  color: #64748b;
+  color: #636874;
 }
 
 .fee-item i {
-  color: #1d4ed8;
+  color: #0f2a8f;
 }
 
 .price-amount {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #2563eb;
+  color: #14161b;
 }
 
 .price-period {
   font-size: 0.875rem;
-  color: #64748b;
+  color: #636874;
 }
 
 .view-details-btn {
   width: 100%;
   padding: 0.75rem;
-  background: #2563eb;;
+  font-size: 1rem;
+  background: #1639b8;
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: 4px;
   font-weight: 600;
   cursor: pointer;
   transition: opacity 0.2s;
@@ -1230,7 +1212,7 @@ const openMap = () => {
 }
 
 .view-details-btn:disabled {
-  background: #94a3b8;
+  background: #858a96;
   cursor: not-allowed;
   opacity: 0.7;
 }
@@ -1258,10 +1240,10 @@ const openMap = () => {
 }
 
 .retry-btn {
-  border: 1px solid #2563eb;
+  border: 1px solid #1639b8;
   background: #ffffff;
-  color: #2563eb;
-  border-radius: 8px;
+  color: #1639b8;
+  border-radius: 4px;
   padding: 6px 14px;
   font-weight: 600;
   cursor: pointer;
@@ -1269,6 +1251,6 @@ const openMap = () => {
 }
 
 .retry-btn:hover {
-  background: #eff6ff;
+  background: #eef1fc;
 }
 </style>

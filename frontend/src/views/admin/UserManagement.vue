@@ -1,4 +1,5 @@
 <script setup>
+import { localDate, term } from '@/utils/localize'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -168,11 +169,11 @@ const statusClass = (user) => statusBadgeClass(statusText(user))
 
 const roleLabel = (value) => {
   const role = String(value || '').trim().toUpperCase()
-  if (!role) return 'All Roles'
-  if (role === 'SHOP_STAFF') return 'Shop Staff'
-  if (role === 'SHOP_OWNER') return 'Shop Owner'
-  if (role === 'CUSTOMER') return 'Customer'
-  if (role === 'ADMIN') return 'Admin'
+  if (!role) return term('All Roles')
+  if (role === 'SHOP_STAFF') return term('Shop Staff')
+  if (role === 'SHOP_OWNER') return term('Shop Owner')
+  if (role === 'CUSTOMER') return term('Customer')
+  if (role === 'ADMIN') return term('Admin')
   return role.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (m) => m.toUpperCase())
 }
 
@@ -303,7 +304,7 @@ const formatUserDate = (value) => {
   if (!value) return '—'
   const parsed = new Date(value)
   if (Number.isNaN(parsed.getTime())) return '—'
-  return parsed.toLocaleString('en-US', {
+  return localDate(parsed, {
     dateStyle: 'medium',
     timeStyle: 'short'
   })
@@ -320,7 +321,7 @@ const registrationSeries = computed(() => {
   })
   const buckets = days.map((d) => ({
     key: d.toISOString().slice(0, 10),
-    label: d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase(),
+    label: localDate(d, { weekday: 'short' }),
     value: 0,
   }))
   const index = new Map(buckets.map((b, i) => [b.key, i]))
@@ -348,9 +349,9 @@ const roleDistribution = computed(() => {
   const total = counts.CUSTOMER + counts['SHOP STAFF'] + counts.ADMIN
   const pct = (n) => (total ? Math.round((n / total) * 100) : 0)
   return [
-    { key: 'customers', label: 'CUSTOMERS', value: pct(counts.CUSTOMER), bar: 'bar-cyan' },
-    { key: 'staff', label: 'SHOP STAFF', value: pct(counts['SHOP STAFF']), bar: 'bar-green' },
-    { key: 'admins', label: 'ADMINS', value: pct(counts.ADMIN), bar: 'bar-blue' },
+    { key: 'customers', label: 'Customers', value: pct(counts.CUSTOMER), bar: 'bar-cyan' },
+    { key: 'staff', label: 'Shop staff', value: pct(counts['SHOP STAFF']), bar: 'bar-green' },
+    { key: 'admins', label: 'Admins', value: pct(counts.ADMIN), bar: 'bar-blue' },
   ]
 })
 
@@ -377,7 +378,7 @@ const submitCreate = async () => {
   const name = String(createForm.value.name || '').trim()
   const email = String(createForm.value.email || '').trim()
   if (!name || !email) {
-    toast.error('Name and email are required.')
+    toast.error(t('msgNameAndEmailAreRequired'))
     return
   }
 
@@ -385,7 +386,7 @@ const submitCreate = async () => {
     isCreating.value = true
     const password = String(createForm.value.password || '')
     if (!password) {
-      toast.error('Password is required to create a user.')
+      toast.error(t('msgPasswordIsRequiredToCreateAUser'))
       return
     }
     await admin.addUser({
@@ -395,13 +396,13 @@ const submitCreate = async () => {
       role: createForm.value.role || 'customer',
       password,
     })
-    toast.success('User created successfully.')
+    toast.success(t('msgUserCreatedSuccessfully'))
     
     closeCreate()
     page.value = 1
     triggerAnimation()
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to create user.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToCreateUser'))
   } finally {
     isCreating.value = false
   }
@@ -488,7 +489,7 @@ const submitEdit = async () => {
   if (!id) return
   const name = String(editForm.value.name || '').trim()
   if (!name) {
-    toast.error('Name is required.')
+    toast.error(t('msgNameIsRequired'))
     return
   }
 
@@ -500,12 +501,12 @@ const submitEdit = async () => {
       role: editForm.value.role || 'customer',
       is_verified: Boolean(editForm.value.is_verified),
     })
-    toast.success('User updated successfully.')
+    toast.success(t('msgUserUpdatedSuccessfully'))
 
     closeEdit()
     triggerAnimation()
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to update user.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToUpdateUser'))
   } finally {
     isUpdating.value = false
   }
@@ -525,7 +526,7 @@ const confirmDelete = async () => {
   const user = deleteTarget.value
   if (!user?.id) return
   if (isSelf(user)) {
-    toast.warning('You cannot delete your own account.')
+    toast.warning(t('msgYouCannotDeleteYourOwnAccount'))
     showDeleteConfirm.value = false
     deleteTarget.value = null
     return
@@ -535,9 +536,9 @@ const confirmDelete = async () => {
   try {
     deletingUserId.value = user.id
     await admin.deleteUser(user.id)
-    toast.success('User deleted.')
+    toast.success(t('msgUserDeleted'))
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to delete user.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToDeleteUser'))
   } finally {
     deletingUserId.value = null
     showDeleteConfirm.value = false
@@ -559,10 +560,6 @@ watch(
 <template>
   <section class="admin-page" @click="closeFilterMenus">
     <header class="page-head">
-      <div>
-        <h1 class="page-title">{{ $t('userManagement') }}</h1>
-        <p class="page-subtitle">{{ $t('managePlatformParticipantsMonitorActivityAndRegulateAccess') }}</p>
-      </div>
       <div class="head-actions">
         <button type="button" class="btn btn-primary" @click="openCreate">
           <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
@@ -618,7 +615,7 @@ watch(
             :class="{ 'is-active': showOnlyMe }"
             @click="showOnlyMe = !showOnlyMe"
           >
-            {{ showOnlyMe ? 'Showing: My Account' : 'My Account' }}
+            {{ showOnlyMe ? $t('uiShowingMyAccount') : $t('uiMyAccount') }}
           </button>
           <div class="filter-dropdown" @click.stop>
             <button type="button" class="btn btn-chip" :aria-expanded="showRoleMenu" @click="toggleRoleMenu">
@@ -677,7 +674,7 @@ watch(
               <td colspan="6" class="admin-state-loading">{{ $t('adminPanel.users.noUsers') }}</td>
             </tr>
             <tr v-for="user in pagedUsers" :key="user.id">
-              <td class="shop-cell">
+              <td :data-label="$t('userDetails')" class="shop-cell">
                 <span class="user-bubble" aria-hidden="true">
                   <img
                     v-if="shouldShowAvatar(user)"
@@ -696,11 +693,11 @@ watch(
                   <div class="shop-id">ID: {{ user.id }}</div>
                 </div>
               </td>
-              <td class="muted">{{ user.email }}</td>
-              <td>{{ String(user.created_at || '').slice(0, 10) }}</td>
-              <td><span :class="roleBadgeClass(user.role)">{{ String(user.role || '').toUpperCase() }}</span></td>
-              <td><span :class="statusClass(user)">{{ statusLabel(statusText(user)) }}</span></td>
-              <td class="actions">
+              <td :data-label="$t('email2')" class="muted">{{ user.email }}</td>
+              <td :data-label="$t('dateJoined')">{{ String(user.created_at || '').slice(0, 10) }}</td>
+              <td :data-label="$t('role2')"><span :class="roleBadgeClass(user.role)">{{ term(String(user.role || '').replace(/_/g, ' ').toUpperCase()) }}</span></td>
+              <td :data-label="$t('status2')"><span :class="statusClass(user)">{{ statusLabel(statusText(user)) }}</span></td>
+              <td :data-label="$t('actions2')" class="actions">
                 <button v-if="canViewProfile(user)" type="button" class="icon-action" :title="$t('view')" :aria-label="$t('view')" @click="openView(user)"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
                 <button v-if="!isAdminRole(user)" type="button" class="icon-action" :title="$t('edit')" :aria-label="$t('edit')" :disabled="isUpdating || togglingUserId === user.id || deletingUserId === user.id" @click="openEdit(user)"><i
                     class="fa-regular fa-pen-to-square" aria-hidden="true"></i></button>
@@ -725,8 +722,7 @@ watch(
 
       <div class="table-footer">
         <div class="muted">
-          SHOWING {{ (page - 1) * perPage + 1 }} TO {{ Math.min(page * perPage, filteredUsers.length) }} OF
-          {{ admin.formatted.fmtNumber(filteredUsers.length) }} USERS
+          {{ $t('showingRange', { from: filteredUsers.length ? (page - 1) * perPage + 1 : 0, to: Math.min(page * perPage, filteredUsers.length), total: filteredUsers.length }) }}
         </div>
         <div class="pager">
           <button type="button" class="pager-btn" :aria-label="$t('adminPanel.common.prevPage')" :disabled="page === 1" @click="page -= 1">‹</button>
@@ -828,7 +824,7 @@ watch(
         <div class="fleet-list">
           <div v-for="row in roleDistribution" :key="row.key" class="fleet-row">
             <div class="fleet-left">
-              <span class="fleet-name muted">{{ row.label }}</span>
+              <span class="fleet-name muted">{{ term(row.label) }}</span>
             </div>
             <div class="fleet-right">
               <div class="fleet-bar">
@@ -884,7 +880,7 @@ watch(
         <div class="modal-actions">
           <button type="button" class="btn btn-ghost" :disabled="isCreating" @click="closeCreate">{{ $t('cancel') }}</button>
           <button type="button" class="btn btn-primary" :disabled="isCreating" @click="submitCreate">
-            {{ isCreating ? 'Creating...' : 'Create' }}
+            {{ isCreating ? $t('uiCreating') : $t('uiCreate') }}
           </button>
         </div>
       </div>
@@ -932,13 +928,13 @@ watch(
         <div class="modal-actions">
           <button type="button" class="btn btn-ghost" :disabled="isUpdating" @click="closeEdit">{{ $t('cancel') }}</button>
           <button type="button" class="btn btn-primary" :disabled="isUpdating" @click="submitEdit">
-            {{ isUpdating ? 'Saving...' : 'Save Changes' }}
+            {{ isUpdating ? $t('saving') : $t('saveChanges') }}
           </button>
         </div>
       </div>
     </div>
 
-    <ConfirmModal v-model="showDeleteConfirm" title="Delete User" :message="deleteMessage" cancel-text="Cancel"
+    <ConfirmModal v-model="showDeleteConfirm" :title="$t('uiDeleteUser')" :message="deleteMessage" cancel-text="Cancel"
       confirm-text="Yes" variant="danger" @confirm="confirmDelete" />
 
     <ConfirmModal v-model="showBlockConfirm" :title="$t('adminPanel.users.blockConfirmTitle')" :message="blockMessage"
@@ -964,11 +960,11 @@ watch(
   width: 64px;
   height: 64px;
   border-radius: 999px;
-  background: rgba(37, 99, 235, 0.12);
+  background: rgba(22, 57, 184, 0.12);
   display: grid;
   place-items: center;
   font-weight: 700;
-  color: #1d4ed8;
+  color: #0f2a8f;
   overflow: hidden;
 }
 
@@ -995,8 +991,8 @@ watch(
 .user-details__meta {
   display: flex;
   gap: 0.75rem;
-  color: #64748b;
-  font-size: 0.85rem;
+  color: #636874;
+  font-size: 0.9375rem;
   flex-wrap: wrap;
 }
 
@@ -1006,9 +1002,9 @@ watch(
   gap: 0.75rem;
   background: var(--mp-card);
   border: 1px solid var(--mp-border);
-  border-radius: 16px;
+  border-radius: 6px;
   padding: 1rem;
-  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(133, 138, 150, 0.08);
 }
 
 .detail-row {
@@ -1018,17 +1014,15 @@ watch(
 }
 
 .detail-label {
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #94a3b8;
+  font-size: 0.875rem;
+  color: #858a96;
   font-weight: 600;
 }
 
 .detail-value {
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 600;
-  color: #0f172a;
+  color: #14161b;
 }
 
 .detail-value--badge {
@@ -1036,7 +1030,7 @@ watch(
   gap: 0.35rem;
   align-items: center;
   padding: 0.15rem 0.6rem;
-  border-radius: 999px;
+  border-radius: 4px;
 }
 
 /* User Detail View Styles */
@@ -1057,7 +1051,7 @@ watch(
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  background: #1639b8;
   color: white;
   display: flex;
   align-items: center;
@@ -1076,7 +1070,7 @@ watch(
 
 .user-email {
   margin: 0 0 8px 0;
-  font-size: 14px;
+  font-size: 1rem;
   color: var(--mp-muted);
 }
 
@@ -1093,15 +1087,13 @@ watch(
 }
 
 .detail-item label {
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--mp-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
 .detail-item span {
-  font-size: 14px;
+  font-size: 1rem;
   color: var(--mp-text);
   font-weight: 500;
 }

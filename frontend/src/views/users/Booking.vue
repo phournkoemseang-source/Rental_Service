@@ -238,6 +238,7 @@
 
 
 <script setup>
+import { localDate, term } from '@/utils/localize'
 import { computed, ref, watch } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
@@ -288,7 +289,7 @@ const firstQuery = (value) => (Array.isArray(value) ? value[0] : value);
 const PLACEHOLDER_IMAGE =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#f1f5f9"/><g fill="none" stroke="#94a3b8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><circle cx="130" cy="190" r="38"/><circle cx="270" cy="190" r="38"/><path d="M130 190l45-70h50l45 70M175 120h-25M225 120l20-25h25"/></g></svg>'
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#f1f2f4"/><g fill="none" stroke="#858a96" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><circle cx="130" cy="190" r="38"/><circle cx="270" cy="190" r="38"/><path d="M130 190l45-70h50l45 70M175 120h-25M225 120l20-25h25"/></g></svg>'
   );
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || `${window.location.origin}/api`;
@@ -365,7 +366,7 @@ const rental = ref({
   dailyRate: 0,
 });
 
-const vehicleTag = computed(() => (vehicle.value?.type ? String(vehicle.value.type).toUpperCase() : ""));
+const vehicleTag = computed(() => (vehicle.value?.type ? term(String(vehicle.value.type).toUpperCase()) : ""));
 const vehicleImage = computed(() => getVehicleImage(vehicle.value));
 
 // The shop's own payment QR (uploaded by the owner in Settings), or "" if none.
@@ -617,7 +618,7 @@ const validatePhone = () => {
 const formatShortDate = (ymd) => {
   const date = parseYmd(ymd);
   if (!date) return ymd || "";
-  return date.toLocaleDateString(locale.value === "kh" ? "km-KH" : "en-US", { month: "short", day: "numeric" });
+  return localDate(date, { month: "short", day: "numeric" });
 };
 
 const createBooking = async () => {
@@ -724,7 +725,7 @@ const handlePayment = async () => {
       dailyRate,
       days,
       period: `${formatShortDate(rental.value.startDate)} → ${formatShortDate(rental.value.endDate)}`,
-      createdAt: new Date().toLocaleString(locale.value === "kh" ? "km-KH" : "en-US", {
+      createdAt: localDate(new Date(), {
         year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
       }),
     };
@@ -876,7 +877,7 @@ watch(() => [rental.value.startDate, rental.value.endDate], () => {
   min-width: 0;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #94a3b8;
+  color: #858a96;
 }
 
 .checkout-steps li:not(:last-child)::after {
@@ -885,11 +886,11 @@ watch(() => [rental.value.startDate, rental.value.endDate], () => {
   height: 2px;
   min-width: 12px;
   border-radius: 2px;
-  background: #e2e8f0;
+  background: #d9dbe0;
 }
 
 .checkout-steps li.is-done:not(:last-child)::after {
-  background: #2563eb;
+  background: #1639b8;
 }
 
 .checkout-steps__dot {
@@ -900,27 +901,27 @@ watch(() => [rental.value.startDate, rental.value.endDate], () => {
   height: 28px;
   font-size: 0.8rem;
   font-weight: 800;
-  color: #94a3b8;
-  border: 2px solid #e2e8f0;
+  color: #858a96;
+  border: 2px solid #d9dbe0;
   border-radius: 50%;
   background: #fff;
 }
 
 .checkout-steps li.is-done,
 .checkout-steps li.is-current {
-  color: #0f172a;
+  color: #14161b;
 }
 
 .checkout-steps li.is-done .checkout-steps__dot {
   color: #fff;
-  border-color: #2563eb;
-  background: #2563eb;
+  border-color: #1639b8;
+  background: #1639b8;
 }
 
 .checkout-steps li.is-current .checkout-steps__dot {
-  color: #2563eb;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 4px #dbeafe;
+  color: #1639b8;
+  border-color: #1639b8;
+  box-shadow: 0 0 0 4px #dde3f9;
 }
 
 @media (max-width: 480px) {
@@ -928,9 +929,30 @@ watch(() => [rental.value.startDate, rental.value.endDate], () => {
     display: none;
   }
 
+  .checkout-steps li.is-current {
+    flex: none;
+  }
+
   .checkout-steps li.is-current > span:last-child {
     display: inline;
     white-space: nowrap;
+  }
+
+  .date-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .date-arrow {
+    display: none;
+  }
+}
+
+/* The phone header already has a back button. */
+@media (max-width: 767px) {
+  .booking-back-bar {
+    display: none;
   }
 }
 
@@ -941,7 +963,7 @@ watch(() => [rental.value.startDate, rental.value.endDate], () => {
   gap: 12px;
   padding: 32px 20px;
   text-align: center;
-  color: #334155;
+  color: #3c4049;
 }
 
 .checkout-state > i {
@@ -978,18 +1000,18 @@ watch(() => [rental.value.startDate, rental.value.endDate], () => {
 
 .qr-amount {
   margin: 0 0 10px;
-  color: #334155;
+  color: #3c4049;
   font-size: 0.95rem;
 }
 
 .qr-amount strong {
-  color: #0f172a;
+  color: #14161b;
 }
 
 .success-note {
   margin: 6px auto 0;
   max-width: 380px;
-  color: #475569;
+  color: #4c505b;
   font-size: 0.92rem;
   line-height: 1.5;
   text-align: center;

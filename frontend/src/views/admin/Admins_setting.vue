@@ -1,24 +1,18 @@
 <template>
   <div class="main-content">
     <section class="admin-page">
-      <header class="page-head">
-        <div>
-          <h1 class="page-title">{{ $t('AdminSettings') }}</h1>
-        </div>
-      </header>
-
       <!-- Main Grid -->
       <div class="content-grid">
         <!-- Profile Summary Card -->
         <div class="card profile-card">
           <div class="profile-avatar-large">
-            <img v-if="profileAvatarUrl" :src="profileAvatarUrl" alt="Profile photo">
+            <img v-if="profileAvatarUrl" :src="profileAvatarUrl" :alt="$t('profilePhoto')">
             <span v-else>{{ profileInitials }}</span>
           </div>
           <h3 class="profile-name">{{ userProfile.name || '—' }}</h3>
           <p class="profile-email">{{ userProfile.email || '—' }}</p>
           <p class="profile-meta">
-            {{ userProfile.jobTitle || userProfile.role || '—' }}
+            {{ userProfile.jobTitle || term(userProfile.role) || '—' }}
             <span v-if="userProfile.phone"> · {{ userProfile.phone }}</span>
           </p>
           <p class="profile-bio" v-if="userProfile.bio">{{ userProfile.bio }}</p>
@@ -91,6 +85,7 @@
 </template>
 
 <script setup>
+import { localDate, term } from '@/utils/localize'
 import { API_BASE, API_ORIGIN } from '@/services/apiBase'
 import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
 import { useRouter } from 'vue-router'
@@ -185,7 +180,7 @@ const lastLoginIp = ref('')
 const formatCambodiaDateTime = (value) => {
   const d = new Date(value)
   if (Number.isNaN(d.getTime())) return ''
-  return d.toLocaleString('en-US', {
+  return localDate(d, {
     timeZone: CAMBODIA_TIMEZONE,
     year: 'numeric',
     month: 'short',

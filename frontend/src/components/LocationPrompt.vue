@@ -59,7 +59,7 @@ defineEmits(['confirm', 'close'])
   position: fixed;
   inset: 0;
   z-index: 100000;
-  background: radial-gradient(circle at 50% 0%, rgba(15, 23, 42, 0.32), rgba(2, 6, 23, 0.72));
+  background: radial-gradient(circle at 50% 0%, rgba(20, 22, 27, 0.32), rgba(20, 22, 27, 0.72));
   backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
@@ -69,11 +69,11 @@ defineEmits(['confirm', 'close'])
 
 .location-popup-card {
   width: min(470px, 100%);
-  border-radius: 20px;
+  border-radius: 6px;
   padding: 24px 22px 20px;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  box-shadow: 0 24px 42px rgba(2, 6, 23, 0.34);
+  background: #ffffff;
+  border: 1px solid rgba(133, 138, 150, 0.35);
+  box-shadow: 0 24px 42px rgba(20, 22, 27, 0.34);
   display: grid;
   justify-items: center;
   text-align: center;
@@ -83,12 +83,12 @@ defineEmits(['confirm', 'close'])
 .status-icon {
   width: 78px;
   height: 78px;
-  border-radius: 999px;
+  border-radius: 4px;
   display: grid;
   place-items: center;
-  background: #eff6ff;
-  color: #2563eb;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 12px 20px rgba(37, 99, 235, 0.14);
+  background: #eef1fc;
+  color: #1639b8;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 12px 20px rgba(22, 57, 184, 0.14);
   position: relative;
 }
 
@@ -97,7 +97,7 @@ defineEmits(['confirm', 'close'])
   position: absolute;
   inset: 6px;
   border-radius: 999px;
-  border: 1px solid rgba(37, 99, 235, 0.18);
+  border: 1px solid rgba(22, 57, 184, 0.18);
 }
 
 .cross-line {
@@ -123,7 +123,7 @@ defineEmits(['confirm', 'close'])
 
 h2 {
   margin: 4px 0 0;
-  color: #1e293b;
+  color: #23262d;
   font-size: 1.75rem;
   font-weight: 800;
   line-height: 1.15;
@@ -131,7 +131,7 @@ h2 {
 
 .subtitle {
   margin: 0;
-  color: #64748b;
+  color: #636874;
   font-size: 1.02rem;
   line-height: 1.35;
   font-weight: 500;
@@ -140,7 +140,7 @@ h2 {
 
 .detail-text {
   margin: 0;
-  color: #94a3b8;
+  color: #858a96;
   font-size: 0.94rem;
   line-height: 1.5;
   max-width: 390px;
@@ -152,7 +152,7 @@ h2 {
   color: #991b1b;
   background: #fee2e2;
   border: 1px solid #fecaca;
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 10px 12px;
   font-size: 0.86rem;
 }
@@ -169,7 +169,7 @@ h2 {
 .cancel-btn,
 .allow-btn {
   height: 54px;
-  border-radius: 14px;
+  border-radius: 6px;
   border: 1px solid transparent;
   font-size: 1rem;
   font-weight: 700;
@@ -183,23 +183,23 @@ h2 {
 }
 
 .cancel-btn {
-  color: #334155;
+  color: #3c4049;
   background: #ffffff;
-  border-color: #cbd5e1;
+  border-color: #c3c6cd;
 }
 
 .cancel-btn:hover:not(:disabled) {
-  background: #f8fafc;
+  background: #f7f7f9;
 }
 
 .allow-btn {
   color: #ffffff;
-  background: #2563eb;
-  box-shadow: 0 10px 18px rgba(37, 99, 235, 0.24);
+  background: #1639b8;
+  box-shadow: none;
 }
 
 .allow-btn:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: #0f2a8f;
 }
 
 .cancel-btn i,
@@ -222,15 +222,15 @@ h2 {
 }
 
 .is-loading .status-icon {
-  color: #2563eb;
-  background: #eff6ff;
+  color: #1639b8;
+  background: #eef1fc;
 }
 
 @media (max-width: 640px) {
   .location-popup-card {
     width: min(380px, 100%);
     padding: 20px 14px 16px;
-    border-radius: 18px;
+    border-radius: 6px;
   }
 
   .status-icon {

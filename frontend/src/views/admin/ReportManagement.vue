@@ -1,4 +1,5 @@
 <script setup>
+import { shortMonths, term } from '@/utils/localize'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -10,8 +11,8 @@ const { t } = useI18n()
 const LAST_PAYOUT_KEY = 'chong_choul_last_payout_date'
 
 const ALL_CATEGORIES = 'All categories'
-const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const distributionColors = ['#0ea5e9', '#2563eb', '#16a34a', '#d97706', '#94a3b8']
+const monthNames = shortMonths()
+const distributionColors = ['#1639b8', '#1639b8', '#16a34a', '#d97706', '#858a96']
 const statusColors = { Ready: '#16a34a', Review: '#d97706', 'On Hold': '#dc2626' }
 
 const selectedCategory = ref(ALL_CATEGORIES)
@@ -24,7 +25,6 @@ const hoveredBarIndex = ref(null)
 const hoveredDonutName = ref('')
 
 const isFinancialRoute = computed(() => route.path.startsWith('/admin/financials'))
-const pageTitle = computed(() => (isFinancialRoute.value ? t('financialManagement') : t('reportManagement')))
 
 const money0 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 const money2 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -103,13 +103,13 @@ const bookings = computed(() => {
 
 const visibleCategoryOrder = ['Motorbike Rental', 'Car Rental', 'Bicycle', 'Other']
 const categoryColors = {
-  'Motorbike Rental': '#2563eb',
-  'Car Rental': '#0ea5e9',
+  'Motorbike Rental': '#1639b8',
+  'Car Rental': '#1639b8',
   Bicycle: '#16a34a',
-  Other: '#94a3b8'
+  Other: '#858a96'
 }
 const spinnerColors = {
-  [ALL_CATEGORIES]: '#1d4ed8',
+  [ALL_CATEGORIES]: '#0f2a8f',
   ...categoryColors
 }
 
@@ -157,7 +157,7 @@ const monthlyBookings = computed(() => {
 const monthlyCategoryData = computed(() => {
   const rows = monthlyBookings.value
   const grouped = new Map()
-  visibleCategoryOrder.forEach((name) => grouped.set(name, { name, amount: 0, rows: [], color: spinnerColors[name] || categoryColors[name] || '#2563eb' }))
+  visibleCategoryOrder.forEach((name) => grouped.set(name, { name, amount: 0, rows: [], color: spinnerColors[name] || categoryColors[name] || '#1639b8' }))
   rows.forEach((row) => {
     if (!grouped.has(row._category)) return
     const item = grouped.get(row._category)
@@ -271,7 +271,7 @@ const selectedShare = computed(() => {
   return Math.round((target.amount / totalAmount) * 100)
 })
 
-const selectedCategoryTitle = computed(() => selectedCategory.value === ALL_CATEGORIES ? 'All categories' : selectedCategory.value)
+const selectedCategoryTitle = computed(() => selectedCategory.value === ALL_CATEGORIES ? term('All categories') : term(selectedCategory.value))
 const totalNetAmount = computed(() => {
   return Math.round(bookings.value.reduce((sum, row) => sum + row._net, 0))
 })
@@ -294,7 +294,7 @@ const categoryMetrics = computed(() => {
       name: ALL_CATEGORIES,
       amount: allAmount,
       shopsCount: allShops.size,
-      color: '#2563eb'
+      color: '#1639b8'
     },
     ...items
   ]
@@ -316,7 +316,7 @@ const categoryCircleFilters = computed(() => {
       name,
       short: shortName(name),
       amount: Math.round(item?.amount || 0),
-      color: item?.color || spinnerColors[name] || categoryColors[name] || '#2563eb'
+      color: item?.color || spinnerColors[name] || categoryColors[name] || '#1639b8'
     }
   })
 })
@@ -411,10 +411,6 @@ onMounted(async () => {
 
 <template>
   <section class="report-page">
-    <header class="report-head">
-      <h1>{{ pageTitle }}</h1>
-    </header>
-
     <div v-if="admin.loadError" class="admin-state-banner" role="alert">
       <span>{{ $t('adminPanel.common.loadFailed', { error: admin.loadError }) }}</span>
       <button type="button" class="btn btn-ghost" :disabled="admin.isLoading" @click="retryLoad">{{ $t('adminPanel.common.retry') }}</button>
@@ -441,7 +437,7 @@ onMounted(async () => {
           @click="selectCategory(item.name)"
           @dblclick="showCategoryDetail(item.name)"
         >
-          <div class="metric-title"><span class="metric-dot" :style="{ backgroundColor: item.color }"></span>{{ item.name }}</div>
+          <div class="metric-title"><span class="metric-dot" :style="{ backgroundColor: item.color }"></span>{{ term(item.name) }}</div>
           <div class="metric-main">{{ item.shopsCount }}</div>
           <div class="metric-sub">
             <strong>{{ money0.format(item.amount) }}</strong>
@@ -488,12 +484,12 @@ onMounted(async () => {
         </div>
         <svg class="chart-svg earnings-svg" viewBox="0 0 760 320" @mouseleave="hideBarTooltip">
           <line v-for="n in 5" :key="`by-${n}`" x1="56" :y1="18 + (n - 1) * 62.5" x2="740" :y2="18 + (n - 1) * 62.5"
-            stroke="#e2e8f0" stroke-dasharray="4 4" />
+            stroke="#d9dbe0" stroke-dasharray="4 4" />
           <text v-for="n in 5" :key="`bl-${n}`" x="48" :y="24 + (5 - n) * 62.5" class="axis-label" text-anchor="end">{{
             money0.format((barMax / 4) * (n - 1)) }}</text>
           <g v-for="(row, idx) in earningsSeries" :key="row.label" @mouseenter="showBarTooltip(idx)">
             <rect :x="72 + idx * 113" :y="268 - ((row.earnings / barMax) * 250)" width="18"
-              :height="(row.earnings / barMax) * 250" fill="#2563eb" class="bar-shape"
+              :height="(row.earnings / barMax) * 250" fill="#1639b8" class="bar-shape"
               :style="{ animationDelay: `${chartReady ? idx * 80 : 0}ms`, transformOrigin: `${72 + idx * 113 + 9}px 268px` }"
               @click="showPeriodDetail(row, 'Total Earnings')" />
             <rect :x="95 + idx * 113" :y="268 - ((row.commission / barMax) * 250)" width="18"
@@ -527,7 +523,7 @@ onMounted(async () => {
         </div>
         <div class="donut-wrap" @mouseleave="hideDonutTooltip">
           <svg class="chart-svg" viewBox="0 0 220 220">
-            <circle cx="110" cy="110" r="72" fill="none" stroke="#e2e8f0" stroke-width="16" />
+            <circle cx="110" cy="110" r="72" fill="none" stroke="#d9dbe0" stroke-width="16" />
             <g transform="rotate(-90 110 110)">
               <circle v-for="segment in distributionSegments" :key="segment.name" cx="110" cy="110" r="72" fill="none"
                 :stroke="segment.color" stroke-width="16" stroke-linecap="round" class="donut-segment"
@@ -538,11 +534,11 @@ onMounted(async () => {
             </g>
           </svg>
           <div v-if="donutTooltipData" class="donut-tooltip" :style="{ color: donutTooltipData.color }">
-            {{ donutTooltipData.name }} : {{ money0.format(donutTooltipData.amount) }}
+            {{ term(donutTooltipData.name) }} : {{ money0.format(donutTooltipData.amount) }}
           </div>
           <div class="donut-center">
             <div class="donut-value">{{ selectedShare }}%</div>
-            <div class="donut-label">{{ selectedCategory === ALL_CATEGORIES ? 'All categories' : 'Selected' }}</div>
+            <div class="donut-label">{{ selectedCategory === ALL_CATEGORIES ? $t('uiAllCategories') : $t('uiSelected') }}</div>
             <div class="donut-month">{{ monthContext.label }}</div>
           </div>
           <div class="circle-filter-row">
@@ -556,7 +552,7 @@ onMounted(async () => {
               @mouseenter="showDonutTooltip(item.name)"
               @click="selectCategoryAndDetail(item.name)"
             >
-              <span class="circle-filter-core" :style="{ borderColor: item.color, color: item.color }">{{ item.short }}</span>
+              <span class="circle-filter-core" :style="{ borderColor: item.color, color: item.color }">{{ term(item.short) }}</span>
             </button>
           </div>
         </div>
@@ -572,7 +568,7 @@ onMounted(async () => {
             @click="selectCategory(item.name)"
           >
             <span class="dot" :style="{ backgroundColor: item.color }"></span>
-            {{ item.name === ALL_CATEGORIES ? item.name : `${item.name} (${item.amount})` }}
+            {{ item.name === ALL_CATEGORIES ? term(item.name) : `${term(item.name)} (${item.amount})` }}
           </button>
         </div>
       </article>
@@ -582,16 +578,16 @@ onMounted(async () => {
         </div>
         <svg class="chart-svg" viewBox="0 0 760 300">
           <line v-for="n in 5" :key="`ly-${n}`" x1="56" :y1="18 + (n - 1) * 58.5" x2="740" :y2="18 + (n - 1) * 58.5"
-            stroke="#e2e8f0" stroke-dasharray="4 4" />
+            stroke="#d9dbe0" stroke-dasharray="4 4" />
           <text v-for="n in 5" :key="`ll-${n}`" x="48" :y="24 + (5 - n) * 58.5" class="axis-label" text-anchor="end">{{
             money0.format((trendMax / 4) * (n - 1)) }}</text>
           <path
             :d="`M 56 252 ${trendSeries.map((point, idx) => `L ${56 + idx * 97.7} ${252 - ((point.amount / trendMax) * 234)}`).join(' ')}`"
-            fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" class="line-main"
+            fill="none" stroke="#1639b8" stroke-width="3" stroke-linecap="round" class="line-main"
             :style="{ strokeDasharray: 1800, strokeDashoffset: chartReady ? 0 : 1800 }" />
           <path
             :d="`M 56 252 ${trendSeries.map((point, idx) => `L ${56 + idx * 97.7} ${252 - ((point.amount / trendMax) * 234)}`).join(' ')} L 740 252 Z`"
-            fill="rgba(37, 99, 235, 0.15)" class="line-area" />
+            fill="rgba(22, 57, 184, 0.15)" class="line-area" />
           <g v-for="(point, idx) in trendSeries" :key="point.label">
             <circle :cx="56 + idx * 97.7" :cy="252 - ((point.amount / trendMax) * 234)" r="5" class="line-point"
               :style="{ animationDelay: `${idx * 100}ms` }" @click="showTrendDetail(point)" />
@@ -606,7 +602,7 @@ onMounted(async () => {
         </div>
         <div class="status-wrap">
           <svg class="chart-svg" viewBox="0 0 190 190">
-            <circle cx="95" cy="95" r="56" fill="none" stroke="#e2e8f0" stroke-width="16" />
+            <circle cx="95" cy="95" r="56" fill="none" stroke="#d9dbe0" stroke-width="16" />
             <g transform="rotate(-90 95 95)">
               <circle v-for="segment in statusSegments" :key="segment.status" cx="95" cy="95" r="56" fill="none"
                 :stroke="segment.color" stroke-width="16" stroke-linecap="round" class="status-segment"
@@ -654,8 +650,8 @@ onMounted(async () => {
               <tbody>
                 <tr v-for="row in detailRows" :key="`${row.id}-${row.date}-${row.shop}`">
                   <td>{{ row.shop }}</td>
-                  <td>{{ row.category }}</td>
-                  <td>{{ row.status }}</td>
+                  <td>{{ term(row.category) }}</td>
+                  <td>{{ term(row.status) }}</td>
                   <td>{{ row.date }}</td>
                   <td>{{ money2.format(row.gross) }}</td>
                   <td>{{ money2.format(row.commission) }}</td>
@@ -678,39 +674,39 @@ onMounted(async () => {
   gap: 8px;
   padding: 40px 20px;
   text-align: center;
-  color: #64748b;
+  color: #636874;
 }
 
 .report-empty i {
   font-size: 1.75rem;
-  color: #94a3b8;
+  color: #858a96;
 }
 
 .report-empty h2 {
   margin: 0;
-  font-size: 1.05rem;
-  color: #0f172a;
+  font-size: 1.0625rem;
+  color: #14161b;
 }
 
 .report-empty p {
   margin: 0;
   max-width: 420px;
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
 
 .report-page {
-  --bg: #f8fafc;
+  --bg: #f7f7f9;
   --card: #fff;
-  --stroke: #e2e8f0;
-  --text: #0f172a;
-  --muted: #64748b;
-  --primary: #2563eb;
+  --stroke: #d9dbe0;
+  --text: #14161b;
+  --muted: #636874;
+  --primary: #1639b8;
   --success: #16a34a;
   --warning: #d97706;
-  --radius: 16px;
+  --radius: 6px;
   font-family: var(--font-sans);
   color: var(--text);
-  background: radial-gradient(circle at 20% -20%, #dbeafe 0%, transparent 45%), var(--bg);
+  background: transparent;
   padding-bottom: .5rem
 }
 
@@ -738,16 +734,16 @@ onMounted(async () => {
 .category-overview-head h2 {
   margin: 0;
   font-size: 1.2rem;
-  color: #1e293b;
+  color: #23262d;
 }
 
 .active-filter {
-  color: #64748b;
-  font-size: .9rem;
+  color: #636874;
+  font-size: 1rem;
 }
 
 .active-filter strong {
-  color: #1e293b;
+  color: #23262d;
 }
 
 .category-metric-grid {
@@ -757,9 +753,9 @@ onMounted(async () => {
 }
 
 .metric-card {
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  border-radius: 14px;
+  border: 1px solid #d9dbe0;
+  background: #f7f7f9;
+  border-radius: 6px;
   text-align: left;
   padding: .72rem .8rem;
   cursor: pointer;
@@ -771,25 +767,23 @@ onMounted(async () => {
 }
 
 .metric-card.active {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  border-color: #2563eb;
+  background: #1639b8;
+  border-color: #1639b8;
   color: #fff;
-  box-shadow: 0 14px 26px rgba(37, 99, 235, 0.24);
+  box-shadow: none;
 }
 
 .metric-title {
-  text-transform: uppercase;
-  letter-spacing: .2em;
-  font-size: .78rem;
+  font-size: 0.9375rem;
   font-weight: 700;
-  color: #64748b;
+  color: #636874;
   display: inline-flex;
   align-items: center;
   gap: .4rem;
 }
 
 .metric-card.active .metric-title {
-  color: #dbeafe;
+  color: #dde3f9;
 }
 
 .metric-dot {
@@ -811,12 +805,12 @@ onMounted(async () => {
   justify-content: flex-end;
   align-items: center;
   gap: .5rem;
-  color: #64748b;
-  font-size: .88rem;
+  color: #636874;
+  font-size: 1rem;
 }
 
 .metric-sub strong {
-  color: #1e293b;
+  color: #23262d;
 }
 
 .metric-card.active .metric-sub,
@@ -836,7 +830,7 @@ onMounted(async () => {
 }
 
 .kpi-card.pending {
-  background: linear-gradient(180deg, rgba(253, 242, 242, 0.95), #fff);
+  background: #fff;
 }
 
 .kpi-top {
@@ -845,21 +839,19 @@ onMounted(async () => {
   align-items: center;
 }
 .kpi-label {
-  color: #64748b;
-  text-transform: uppercase;
-  letter-spacing: .14em;
-  font-size: .76rem;
+  color: #636874;
+  font-size: 0.9375rem;
   font-weight: 700;
 }
 
 .kpi-icon {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 4px;
   display: grid;
   place-items: center;
-  background: #eff6ff;
-  color: #2563eb;
+  background: #eef1fc;
+  color: #1639b8;
   font-weight: 800;
 }
 
@@ -868,12 +860,12 @@ onMounted(async () => {
   font-size: 2.3rem;
   line-height: 1;
   font-weight: 700;
-  color: #1e293b;
+  color: #23262d;
 }
 
 .kpi-value small {
-  font-size: 1rem;
-  color: #94a3b8;
+  font-size: 1.0625rem;
+  color: #858a96;
   margin-left: .2rem;
 }
 
@@ -911,7 +903,7 @@ onMounted(async () => {
 .card-head h2 {
   margin: 0;
   font-size: 1.1rem;
-  color: #1e293b
+  color: #23262d
 }
 
 .chart-svg {
@@ -921,7 +913,7 @@ onMounted(async () => {
 
 .axis-label {
   font-size: 12px;
-  fill: #64748b;
+  fill: #636874;
   font-weight: 500
 }
 
@@ -949,14 +941,14 @@ onMounted(async () => {
 }
 
 .bar-tooltip rect {
-  fill: rgba(15, 23, 42, 0.92);
-  stroke: rgba(148, 163, 184, 0.25);
+  fill: rgba(20, 22, 27, 0.92);
+  stroke: rgba(133, 138, 150, 0.25);
   stroke-width: 1;
   filter: drop-shadow(0 10px 22px rgba(2, 8, 23, 0.34));
 }
 
 .tooltip-title {
-  fill: #e2e8f0;
+  fill: #d9dbe0;
   font-size: 12.5px;
   font-weight: 700;
 }
@@ -974,7 +966,7 @@ onMounted(async () => {
 }
 
 .tooltip-earnings {
-  fill: #2563eb;
+  fill: #1639b8;
   font-size: 12px;
   font-weight: 700;
 }
@@ -989,11 +981,11 @@ onMounted(async () => {
 
 .legend-chip {
   border: none;
-  background: #eff6ff;
-  color: #1e293b;
+  background: #eef1fc;
+  color: #23262d;
   font-weight: 600;
-  font-size: .8rem;
-  border-radius: 999px;
+  font-size: 0.9375rem;
+  border-radius: 4px;
   padding: .32rem .66rem;
   display: inline-flex;
   align-items: center;
@@ -1046,18 +1038,18 @@ onMounted(async () => {
 }
 
 .circle-filter-btn.active .circle-filter-core {
-  background: #eff6ff;
-  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.26);
+  background: #eef1fc;
+  box-shadow: none;
 }
 
 .circle-filter-core {
   width: 44px;
   height: 44px;
-  border-radius: 999px;
-  border: 2px solid #2563eb;
+  border-radius: 4px;
+  border: 2px solid #1639b8;
   display: grid;
   place-items: center;
-  font-size: .64rem;
+  font-size: 0.875rem;
   letter-spacing: .08em;
   font-weight: 800;
   background: #fff;
@@ -1065,7 +1057,8 @@ onMounted(async () => {
 
 .donut-center {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
+  aspect-ratio: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1080,26 +1073,24 @@ onMounted(async () => {
 
 .donut-label {
   color: var(--muted);
-  font-size: .78rem
+  font-size: 0.9375rem
 }
 
 .donut-month {
   margin-top: .2rem;
-  color: #94a3b8;
-  font-size: .68rem;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  color: #858a96;
+  font-size: 0.875rem;
 }
 .donut-tooltip {
   position: absolute;
   left: 50%;
   bottom: 8px;
   transform: translateX(-50%);
-  background: rgba(15, 23, 42, 0.92);
-  border: 1px solid rgba(148, 163, 184, 0.26);
-  border-radius: 10px;
+  background: rgba(20, 22, 27, 0.92);
+  border: 1px solid rgba(133, 138, 150, 0.26);
+  border-radius: 4px;
   padding: .45rem .65rem;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 700;
   box-shadow: 0 14px 26px rgba(2, 8, 23, 0.3);
   animation: tooltip-pop 170ms ease;
@@ -1127,8 +1118,8 @@ onMounted(async () => {
   background: var(--primary);
   color: #fff;
   padding: .5rem .66rem;
-  border-radius: 999px;
-  font-size: .83rem;
+  border-radius: 4px;
+  font-size: 0.9375rem;
   font-weight: 600;
   display: inline-flex;
   gap: .42rem;
@@ -1139,18 +1130,18 @@ onMounted(async () => {
 }
 
 .category-chip.muted {
-  color: #334155;
-  background: #e2e8f0
+  color: #3c4049;
+  background: #d9dbe0
 }
 
 .category-chip.all {
-  color: #334155;
+  color: #3c4049;
 }
 
 .category-chip.active {
-  box-shadow: 0 8px 18px rgba(37, 99, 235, .24);
+  box-shadow: none;
   transform: translateY(-1px);
-  border-color: rgba(37, 99, 235, .35)
+  border-color: rgba(22, 57, 184, .35)
 }
 
 .line-main {
@@ -1164,7 +1155,7 @@ onMounted(async () => {
 }
 
 .line-point {
-  fill: #2563eb;
+  fill: #1639b8;
   stroke: #fff;
   stroke-width: 2;
   cursor: pointer;
@@ -1173,7 +1164,7 @@ onMounted(async () => {
 }
 
 .line-point:hover {
-  fill: #1d4ed8
+  fill: #0f2a8f
 }
 
 .status-wrap {
@@ -1203,7 +1194,7 @@ onMounted(async () => {
   align-items: center;
   column-gap: .6rem;
   padding: .34rem .2rem;
-  color: #1e293b;
+  color: #23262d;
   cursor: pointer;
   font-weight: 500
 }
@@ -1231,8 +1222,8 @@ onMounted(async () => {
   width: min(980px, 100%);
   max-height: 85vh;
   overflow: hidden;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  border: 1px solid #d9dbe0;
   background: #fff;
   box-shadow: 0 20px 48px rgba(7, 19, 34, .28)
 }
@@ -1242,7 +1233,7 @@ onMounted(async () => {
   justify-content: space-between;
   align-items: flex-start;
   gap: .75rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #d9dbe0;
   padding: .9rem 1rem
 }
 
@@ -1253,24 +1244,24 @@ onMounted(async () => {
 
 .detail-head p {
   margin: .2rem 0 0;
-  color: #64748b;
-  font-size: .9rem
+  color: #636874;
+  font-size: 1rem
 }
 
 .close-btn {
   border: none;
-  background: #f1f5f9;
-  color: #334155;
+  background: #f1f2f4;
+  color: #3c4049;
   font-weight: 700;
   width: 32px;
   height: 32px;
-  border-radius: 9px;
+  border-radius: 4px;
   cursor: pointer
 }
 
 .detail-empty {
   padding: 1rem;
-  color: #64748b
+  color: #636874
 }
 
 .detail-table-wrap {
@@ -1281,12 +1272,12 @@ onMounted(async () => {
 .detail-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: .9rem
+  font-size: 1rem
 }
 
 .detail-table th,
 .detail-table td {
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f1f2f4;
   padding: .62rem .7rem;
   text-align: left;
   white-space: nowrap
@@ -1295,13 +1286,13 @@ onMounted(async () => {
 .detail-table th {
   position: sticky;
   top: 0;
-  background: #f8fafc;
+  background: #f7f7f9;
   z-index: 1;
-  color: #334155
+  color: #3c4049
 }
 
 .detail-table tbody tr:hover {
-  background: #f8fafc
+  background: #f7f7f9
 }
 
 .modal-fade-enter-active,
@@ -1402,7 +1393,7 @@ onMounted(async () => {
   }
 
   .card-head h2 {
-    font-size: 1rem
+    font-size: 1.0625rem
   }
 
   .category-list {

@@ -3,20 +3,20 @@
  * Imported by views/shop/DashboardLayout.vue. All rules are scoped under
  * `.page.dark-theme` (the layout root when dark mode is on), so light mode is untouched.
  *
- * Slate palette: bg #0f172a · surface #1e293b · raised #273449 · border #334155
- *                text #e2e8f0 · muted #94a3b8 · primary #3b82f6 (dark mode only, for contrast)
+ * Slate palette: bg #14161b · surface #23262d · raised #23262d · border #3c4049
+ *                text #d9dbe0 · muted #858a96 · primary #2a50d6 (dark mode only, for contrast)
  */
 
 .page.dark-theme {
-  --sd-bg: #0f172a;
-  --sd-surface: #1e293b;
-  --sd-raised: #273449;
-  --sd-border: #334155;
-  --sd-text: #e2e8f0;
-  --sd-strong: #f8fafc;
-  --sd-muted: #94a3b8;
-  --sd-primary: #3b82f6;
-  --sd-primary-soft: rgba(59, 130, 246, 0.16);
+  --sd-bg: #14161b;
+  --sd-surface: #23262d;
+  --sd-raised: #23262d;
+  --sd-border: #3c4049;
+  --sd-text: #d9dbe0;
+  --sd-strong: #f7f7f9;
+  --sd-muted: #858a96;
+  --sd-primary: #2a50d6;
+  --sd-primary-soft: rgba(42, 80, 214, 0.16);
   color-scheme: dark;
 }
 
@@ -137,7 +137,7 @@
 
 .page.dark-theme .main .notification-card.unread {
   background: var(--sd-raised);
-  border-color: rgba(59, 130, 246, 0.45);
+  border-color: rgba(42, 80, 214, 0.45);
 }
 
 .page.dark-theme .main .stat-card:hover,
@@ -166,7 +166,7 @@
 
 .page.dark-theme .main .payments-shell .payments-table tbody tr:hover,
 .page.dark-theme .main .coupons-table tbody tr:hover {
-  background: rgba(59, 130, 246, 0.08);
+  background: rgba(42, 80, 214, 0.08);
 }
 
 /* Payments page uses CSS variables — remap them */
@@ -176,8 +176,8 @@
   --payments-border: var(--sd-border);
   --payments-text: var(--sd-text);
   --payments-muted: var(--sd-muted);
-  --payments-blue: #93c5fd;
-  --payments-blue-soft: rgba(59, 130, 246, 0.16);
+  --payments-blue: #9db0ec;
+  --payments-blue-soft: rgba(42, 80, 214, 0.16);
   --payments-green: #4ade80;
   --payments-green-soft: rgba(22, 163, 74, 0.18);
   --payments-amber: #fbbf24;
@@ -190,7 +190,7 @@
 .page.dark-theme .main .payments-shell .hero-chip,
 .page.dark-theme .main .payments-shell .panel-pill {
   background: var(--sd-primary-soft);
-  color: #93c5fd;
+  color: #9db0ec;
 }
 
 /* ── Form controls inside sections & modals ── */
@@ -213,7 +213,7 @@
 
 .page.dark-theme .main input[readonly],
 .page.dark-theme .main textarea[readonly] {
-  background: #172033;
+  background: #17191e;
   color: var(--sd-muted);
 }
 
@@ -222,14 +222,14 @@
 .page.dark-theme .add-vehicle-overlay input::placeholder,
 .page.dark-theme .modal-overlay input::placeholder,
 .page.dark-theme .modal-overlay textarea::placeholder {
-  color: #64748b;
+  color: #636874;
 }
 
 .page.dark-theme .main input:focus,
 .page.dark-theme .main select:focus,
 .page.dark-theme .main textarea:focus {
   border-color: var(--sd-primary);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+  box-shadow: 0 0 0 3px rgba(42, 80, 214, 0.2);
 }
 
 .page.dark-theme .main .slider {
@@ -292,8 +292,8 @@
 .page.dark-theme .main .action-card-icon--blue,
 .page.dark-theme .main .stat-icon--purple,
 .page.dark-theme .main .action-card-icon--purple {
-  background: rgba(59, 130, 246, 0.16);
-  color: #93c5fd;
+  background: rgba(42, 80, 214, 0.16);
+  color: #9db0ec;
 }
 
 .page.dark-theme .main .stat-icon--green,
@@ -320,7 +320,7 @@
 
 .page.dark-theme .main .settings-note {
   background: var(--sd-primary-soft);
-  border-color: rgba(59, 130, 246, 0.35);
+  border-color: rgba(42, 80, 214, 0.35);
 }
 
 .page.dark-theme .dashboard-error-banner {
@@ -534,8 +534,8 @@
 }
 
 .page.dark-theme .price-value {
-  background: rgba(37, 99, 235, 0.18);
-  color: #bfdbfe;
+  background: rgba(22, 57, 184, 0.18);
+  color: #bcc8f2;
 }
 
 /* ── Getting-started guide (ShopDashboard) + page descriptions + vehicle form steps ── */
@@ -574,7 +574,7 @@
 .page.dark-theme .main .guide-count,
 .page.dark-theme .main .guide-step-tag {
   background: var(--sd-primary-soft);
-  color: #93c5fd;
+  color: #9db0ec;
 }
 
 .page.dark-theme .main .guide-step-tag--done {
@@ -600,13 +600,13 @@
 
 .page.dark-theme .main .guide-step-mark {
   background: var(--sd-surface);
-  border-color: #475569;
+  border-color: #4c505b;
   color: var(--sd-muted);
 }
 
 .page.dark-theme .main .guide-step.is-next .guide-step-mark {
   border-color: var(--sd-primary);
-  color: #93c5fd;
+  color: #9db0ec;
 }
 
 .page.dark-theme .main .guide-step.is-done .guide-step-mark {
@@ -617,12 +617,12 @@
 
 .page.dark-theme .main .guide-step-icon {
   background: var(--sd-primary-soft);
-  color: #93c5fd;
+  color: #9db0ec;
 }
 
 .page.dark-theme .main .guide-step.is-done .guide-step-icon {
   background: var(--sd-raised);
-  color: #64748b;
+  color: #636874;
 }
 
 .page.dark-theme .main .guide-btn--primary {
@@ -631,13 +631,13 @@
 }
 
 .page.dark-theme .main .guide-btn--primary:hover:not(:disabled) {
-  background: #2563eb;
+  background: #1639b8;
 }
 
 .page.dark-theme .main .guide-btn--ghost {
   background: transparent;
   border-color: var(--sd-border);
-  color: #93c5fd;
+  color: #9db0ec;
 }
 
 .page.dark-theme .main .guide-btn--ghost:hover:not(:disabled) {
@@ -646,12 +646,12 @@
 
 .page.dark-theme .main .guide-banner {
   background: var(--sd-surface);
-  border-color: rgba(59, 130, 246, 0.35);
+  border-color: rgba(42, 80, 214, 0.35);
 }
 
 .page.dark-theme .main .guide-banner-icon {
   background: var(--sd-primary-soft);
-  color: #93c5fd;
+  color: #9db0ec;
 }
 
 .page.dark-theme .main .guide-banner--warn {
@@ -670,4 +670,36 @@
 .page.dark-theme .main .guide-banner--done .guide-banner-icon {
   background: rgba(22, 163, 74, 0.18);
   color: #4ade80;
+}
+
+/* ── Text that used fixed dark colours ── */
+.page.dark-theme .main .page-title,
+.page.dark-theme .main .cell.vehicle-name div,
+.page.dark-theme .main .comment-icon,
+.page.dark-theme .main .comment-label,
+.page.dark-theme .main .rating-score {
+  color: var(--sd-text);
+}
+
+.page.dark-theme .main .feedback-table-row:not(.header)::after {
+  background: var(--sd-border);
+}
+
+.page.dark-theme .main .activity-item {
+  border-color: var(--sd-border);
+}
+
+.page.dark-theme .main .feedback-table-row.header .cell.rating {
+  color: var(--sd-muted);
+}
+
+.page.dark-theme .add-vehicle-overlay .store-btn {
+  background: var(--sd-primary);
+  color: #fff;
+}
+
+@media (max-width: 768px) {
+  .page.dark-theme .main .vehicle-table td:nth-child(2),
+  .page.dark-theme .main .vehicle-table td:nth-child(2) span,
+  .page.dark-theme .main .vehicle-table td:nth-child(6) { color: var(--sd-strong); }
 }

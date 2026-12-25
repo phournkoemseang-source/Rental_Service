@@ -1,8 +1,9 @@
 <script setup>
+import { localDate, term } from '@/utils/localize'
 // Neutral placeholder for vehicles without a photo (or whose photo fails to load).
 const VEHICLE_PLACEHOLDER =
   'data:image/svg+xml;utf8,' +
-  encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 110"><rect width="160" height="110" fill="#f1f5f9"/><path d="M48 68h64l-8-18a6 6 0 0 0-5.5-4h-37a6 6 0 0 0-5.5 4z" fill="#cbd5e1"/><circle cx="60" cy="72" r="7" fill="#94a3b8"/><circle cx="100" cy="72" r="7" fill="#94a3b8"/></svg>')
+  encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 110"><rect width="160" height="110" fill="#f1f2f4"/><path d="M48 68h64l-8-18a6 6 0 0 0-5.5-4h-37a6 6 0 0 0-5.5 4z" fill="#c3c6cd"/><circle cx="60" cy="72" r="7" fill="#858a96"/><circle cx="100" cy="72" r="7" fill="#858a96"/></svg>')
 const useVehiclePlaceholder = (event) => {
   if (event?.target && event.target.src !== VEHICLE_PLACEHOLDER) event.target.src = VEHICLE_PLACEHOLDER
 }
@@ -393,7 +394,7 @@ const getPaymentStatusLabel = (status, method) => {
 const formatDate = (dateStr) => {
   if (!dateStr) return 'N/A'
   const d = new Date(dateStr)
-  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+  return localDate(d, { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
 const formatCurrency = (value) => {
@@ -412,11 +413,6 @@ const formatDays = (days) => t('daysCount', Number(days) || 0)
 <template>
   <div class="bookings-page">
     <section class="bookings-panel">
-      <div class="panel-head">
-        <h1>{{ $t('shopBookings') }}</h1>
-        <p>{{ $t('shopBookingsDesc') }}</p>
-      </div>
-
       <div class="controls-row">
         <div class="tabs-row">
           <button class="tab-btn" :class="{ active: activeTab === 'all' }" @click="activeTab = 'all'">{{ $t('allBookings') }}</button>
@@ -687,10 +683,10 @@ const formatDays = (days) => t('daysCount', Number(days) || 0)
           <div class="booking-detail-specs">
             <span>{{ $t('name3') }}<strong>{{ detailVehicleData?.name || 'N/A' }}</strong></span>
             <span>{{ $t('brand2') }}<strong>{{ detailVehicleData?.brand || 'N/A' }}</strong></span>
-            <span>{{ $t('fuel2') }}<strong>{{ detailVehicleData?.fuel_type || 'N/A' }}</strong></span>
-            <span>{{ $t('transmission2') }}<strong>{{ detailVehicleData?.transmission || 'N/A' }}</strong></span>
+            <span>{{ $t('fuel2') }}<strong>{{ term(detailVehicleData?.fuel_type) || 'N/A' }}</strong></span>
+            <span>{{ $t('transmission2') }}<strong>{{ term(detailVehicleData?.transmission) || 'N/A' }}</strong></span>
             <span>{{ $t('plate2') }}<strong>{{ detailVehicleData?.plate || 'N/A' }}</strong></span>
-            <span>{{ $t('status3') }}<strong>{{ detailVehicleData?.status || 'N/A' }}</strong></span>
+            <span>{{ $t('status3') }}<strong>{{ term(detailVehicleData?.status) || 'N/A' }}</strong></span>
             <span v-if="detailVehicleData?.total_vehicles">{{ $t('total2') }}<strong>{{ detailVehicleData.total_vehicles }}</strong></span>
             <span v-if="detailVehicleData?.rider_details">{{ $t('rider') }}<strong>{{ detailVehicleData.rider_details }}</strong></span>
             <span v-if="detailVehicleData?.insurance_fee">{{ $t('insurance2') }}<strong>${{ detailVehicleData.insurance_fee }}</strong></span>

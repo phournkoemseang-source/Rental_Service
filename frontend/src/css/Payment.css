@@ -1,11 +1,11 @@
 .payments-shell {
-  --payments-bg: #eef4fb;
+  --payments-bg: #eef1fc;
   --payments-panel: rgba(255, 255, 255, 0.9);
-  --payments-border: rgba(148, 163, 184, 0.2);
-  --payments-text: #0f172a;
-  --payments-muted: #64748b;
-  --payments-blue: #1d4ed8;
-  --payments-blue-soft: #dbeafe;
+  --payments-border: rgba(133, 138, 150, 0.2);
+  --payments-text: #14161b;
+  --payments-muted: #636874;
+  --payments-blue: #0f2a8f;
+  --payments-blue-soft: #dde3f9;
   --payments-green: #15803d;
   --payments-green-soft: #dcfce7;
   --payments-amber: #b45309;
@@ -15,7 +15,7 @@
   max-width: 1320px;
   margin: 0 auto;
   padding: 20px;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  font-family: var(--font-sans);
   color: var(--payments-text);
 }
 
@@ -26,11 +26,10 @@
   margin-bottom: 16px;
   padding: 22px;
   border: 1px solid var(--payments-border);
-  border-radius: 24px;
+  border-radius: 6px;
   background:
-    radial-gradient(circle at top right, rgba(29, 78, 216, 0.18), transparent 28%),
-    linear-gradient(135deg, #ffffff, #f8fbff 45%, #eef6ff);
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    #ffffff;
+  box-shadow: 0 18px 40px rgba(20, 22, 27, 0.08);
 }
 
 .payments-shell .hero-kicker {
@@ -38,13 +37,11 @@
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  border-radius: 999px;
-  background: rgba(29, 78, 216, 0.1);
+  border-radius: 4px;
+  background: rgba(15, 42, 143, 0.1);
   color: var(--payments-blue);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .payments-shell .hero-copy h1 {
@@ -57,7 +54,7 @@
   max-width: 680px;
   margin: 0;
   color: var(--payments-muted);
-  font-size: 0.88rem;
+  font-size: 1rem;
   line-height: 1.5;
 }
 
@@ -72,22 +69,20 @@
   justify-content: center;
   gap: 4px;
   padding: 14px 16px;
-  border-radius: 18px;
-  border: 1px solid rgba(59, 130, 246, 0.14);
+  border-radius: 6px;
+  border: 1px solid rgba(42, 80, 214, 0.14);
   background: rgba(255, 255, 255, 0.82);
   backdrop-filter: blur(10px);
 }
 
 .payments-shell .hero-chip--accent {
-  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  background: #1639b8;
   color: #ffffff;
 }
 
 .payments-shell .hero-chip-label {
-  font-size: 0.7rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--payments-muted);
 }
 
@@ -96,7 +91,7 @@
 }
 
 .payments-shell .hero-chip strong {
-  font-size: 1rem;
+  font-size: 1.0625rem;
 }
 
 .payments-shell .stats-grid {
@@ -112,39 +107,39 @@
   align-items: center;
   gap: 14px;
   padding: 18px;
-  border-radius: 20px;
+  border-radius: 6px;
   border: 1px solid var(--payments-border);
   background: var(--payments-panel);
-  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 16px 32px rgba(20, 22, 27, 0.05);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   text-align: center;
 }
 
 .payments-shell .stat-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 22px 40px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 22px 40px rgba(20, 22, 27, 0.08);
 }
 
 .payments-shell .stat-card--green {
-  background: linear-gradient(180deg, #ffffff, #f3fff7);
+  background: #ffffff;
 }
 
 .payments-shell .stat-card--blue {
-  background: linear-gradient(180deg, #ffffff, #f2f8ff);
+  background: #ffffff;
 }
 
 .payments-shell .stat-card--amber {
-  background: linear-gradient(180deg, #ffffff, #fff8ef);
+  background: #ffffff;
 }
 
 .payments-shell .stat-card--slate {
-  background: linear-gradient(180deg, #ffffff, #f8fafc);
+  background: #ffffff;
 }
 
 .payments-shell .stat-icon {
   width: 46px;
   height: 46px;
-  border-radius: 14px;
+  border-radius: 6px;
   display: grid;
   place-items: center;
   flex: 0 0 46px;
@@ -166,8 +161,8 @@
 }
 
 .payments-shell .stat-card--slate .stat-icon {
-  background: #e2e8f0;
-  color: #334155;
+  background: #d9dbe0;
+  color: #3c4049;
 }
 
 .payments-shell .stat-icon svg {
@@ -184,10 +179,8 @@
 }
 
 .payments-shell .stat-label {
-  font-size: 0.8rem;
+  font-size: 0.9375rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--payments-muted);
 }
 
@@ -198,7 +191,7 @@
 
 .payments-shell .stat-note {
   color: var(--payments-muted);
-  font-size: 0.82rem;
+  font-size: 0.9375rem;
   line-height: 1.35;
 }
 
@@ -214,44 +207,42 @@
   flex-direction: column;
   gap: 4px;
   padding: 14px 16px;
-  border-radius: 16px;
+  border-radius: 6px;
   border: 1px solid var(--payments-border);
   background: rgba(255, 255, 255, 0.82);
 }
 
 .payments-shell .status-card-label {
   color: var(--payments-muted);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .payments-shell .status-card strong {
-  font-size: 1.05rem;
+  font-size: 1.0625rem;
 }
 
 .payments-shell .status-card--confirmed {
-  background: linear-gradient(180deg, #f5fbff, #eaf6ff);
+  background: #eef1fc;
 }
 
 .payments-shell .status-card--pending {
-  background: linear-gradient(180deg, #fff9f0, #fff2dd);
+  background: #fffbeb;
 }
 
 .payments-shell .status-card--revenue {
-  background: linear-gradient(180deg, #f5fff8, #e8fff0);
+  background: #f5fff8;
 }
 
 .payments-shell .status-card--activity {
-  background: linear-gradient(180deg, #f8fafc, #eef2f7);
+  background: #f7f7f9;
 }
 
 .payments-shell .payments-panel {
   border: 1px solid var(--payments-border);
-  border-radius: 24px;
+  border-radius: 6px;
   background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 18px 40px rgba(20, 22, 27, 0.06);
   overflow: hidden;
 }
 
@@ -261,9 +252,7 @@
   gap: 14px;
   padding: 18px 20px 14px;
   border-bottom: 1px solid rgba(226, 232, 240, 0.9);
-  background:
-    linear-gradient(180deg, rgba(248, 251, 255, 0.95), rgba(255, 255, 255, 0.92)),
-    radial-gradient(circle at top right, rgba(59, 130, 246, 0.08), transparent 28%);
+  background: transparent;
 }
 
 .payments-shell .panel-head-copy {
@@ -278,12 +267,10 @@
   width: fit-content;
   padding: 7px 11px;
   border-radius: 999px;
-  background: #eaf3ff;
+  background: #eef1fc;
   color: var(--payments-blue);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .payments-shell .panel-title-row {
@@ -304,18 +291,18 @@
   color: var(--payments-muted);
   line-height: 1.4;
   max-width: 560px;
-  font-size: 0.88rem;
+  font-size: 1rem;
 }
 
 .payments-shell .panel-pill {
   display: inline-flex;
   align-items: center;
   padding: 7px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(59, 130, 246, 0.16);
+  border-radius: 4px;
+  border: 1px solid rgba(42, 80, 214, 0.16);
   background: rgba(255, 255, 255, 0.92);
-  color: #1e40af;
-  font-size: 0.8rem;
+  color: #0f2a8f;
+  font-size: 0.9375rem;
   font-weight: 700;
 }
 
@@ -326,8 +313,8 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   padding: 8px;
-  border-radius: 16px;
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 6px;
+  border: 1px solid rgba(133, 138, 150, 0.16);
   background: rgba(255, 255, 255, 0.8);
 }
 
@@ -342,11 +329,9 @@
 }
 
 .payments-shell .filter-caption {
-  color: #64748b;
-  font-size: 0.72rem;
+  color: #636874;
+  font-size: 0.875rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .payments-shell .filter-control-shell {
@@ -357,11 +342,11 @@
 .payments-shell .date-input,
 .payments-shell .clear-btn {
   min-height: 40px;
-  border-radius: 12px;
-  border: 1px solid #dbe5f0;
+  border-radius: 4px;
+  border: 1px solid #d9dbe0;
   background: #ffffff;
-  color: #334155;
-  font-size: 0.85rem;
+  color: #3c4049;
+  font-size: 0.9375rem;
   transition: box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
 }
 
@@ -373,19 +358,19 @@
 .payments-shell .filter-select {
   min-width: 168px;
   cursor: pointer;
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 8px 18px rgba(20, 22, 27, 0.04);
 }
 
 .payments-shell .filter-select:hover,
 .payments-shell .date-input:hover {
-  border-color: rgba(59, 130, 246, 0.35);
+  border-color: rgba(42, 80, 214, 0.35);
 }
 
 .payments-shell .filter-select:focus,
 .payments-shell .date-input:focus {
   outline: none;
-  border-color: #93c5fd;
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+  border-color: #9db0ec;
+  box-shadow: 0 0 0 4px rgba(42, 80, 214, 0.12);
 }
 
 .payments-shell .date-filters {
@@ -394,14 +379,14 @@
   gap: 8px;
   flex-wrap: wrap;
   padding: 4px;
-  border-radius: 14px;
+  border-radius: 6px;
   background: rgba(248, 250, 252, 0.9);
   border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 8px 18px rgba(20, 22, 27, 0.04);
 }
 
 .payments-shell .date-separator {
-  color: #94a3b8;
+  color: #858a96;
   font-weight: 700;
   padding: 0 2px;
 }
@@ -414,8 +399,8 @@
 }
 
 .payments-shell .clear-btn:hover {
-  background: #eff6ff;
-  border-color: #93c5fd;
+  background: #eef1fc;
+  border-color: #9db0ec;
   color: var(--payments-blue);
 }
 
@@ -430,7 +415,7 @@
   gap: 10px;
   padding: 12px 20px;
   border-bottom: 1px solid rgba(226, 232, 240, 0.8);
-  background: linear-gradient(180deg, #fbfdff, #f8fbff);
+  background: #ffffff;
 }
 
 .payments-shell .results-count {
@@ -438,15 +423,15 @@
   align-items: center;
   gap: 8px;
   padding: 7px 11px;
-  border-radius: 999px;
-  background: #eaf3ff;
+  border-radius: 4px;
+  background: #eef1fc;
   color: var(--payments-blue);
   font-weight: 800;
 }
 
 .payments-shell .results-meta {
   color: var(--payments-muted);
-  font-size: 0.85rem;
+  font-size: 0.9375rem;
 }
 
 .payments-shell .results-actions {
@@ -458,25 +443,25 @@
 }
 
 .payments-shell .payments-status-filter {
-  border: 1px solid #cbd5e1;
-  border-radius: 999px;
+  border: 1px solid #c3c6cd;
+  border-radius: 4px;
   background: #ffffff;
-  color: #0f172a;
+  color: #14161b;
   padding: 7px 14px;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 0.9375rem;
   cursor: pointer;
 }
 
 .payments-shell .payments-status-filter:focus {
   outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  border-color: #1639b8;
+  box-shadow: 0 0 0 3px rgba(22, 57, 184, 0.15);
 }
 
 .payments-shell .bulk-delete-btn {
   border: 1px solid rgba(220, 38, 38, 0.16);
-  border-radius: 999px;
+  border-radius: 4px;
   background: #dc2626;
   color: #ffffff;
   padding: 8px 14px;
@@ -499,8 +484,8 @@
 .payments-shell .payments-feedback {
   margin: 0 0 16px;
   padding: 12px 16px;
-  border-radius: 14px;
-  font-size: 0.88rem;
+  border-radius: 6px;
+  font-size: 1rem;
   font-weight: 600;
 }
 
@@ -533,11 +518,9 @@
 }
 
 .payments-shell .payments-table th {
-  color: #64748b;
-  font-size: 0.72rem;
+  color: #636874;
+  font-size: 0.875rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   background: #fbfdff;
 }
 
@@ -546,7 +529,7 @@
 }
 
 .payments-shell .payments-table tbody tr:hover {
-  background: #f8fbff;
+  background: #ffffff;
 }
 
 .payments-shell .payments-table tbody tr:last-child td {
@@ -560,19 +543,19 @@
 }
 
 .payments-shell .cell-stack strong {
-  color: #0f172a;
-  font-size: 0.88rem;
+  color: var(--payments-text);
+  font-size: 1rem;
   font-weight: 700;
 }
 
 .payments-shell .cell-stack span {
   color: var(--payments-muted);
-  font-size: 0.82rem;
+  font-size: 0.9375rem;
   line-height: 1.4;
 }
 
 .payments-shell .cell-placeholder {
-  color: #94a3b8 !important;
+  color: #858a96 !important;
   font-style: italic;
 }
 
@@ -600,8 +583,8 @@
 }
 
 .payments-shell .amount-cell {
-  color: #0f172a;
-  font-size: 0.88rem;
+  color: var(--payments-text);
+  font-size: 1rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -620,17 +603,15 @@
   justify-content: center;
   min-width: 96px;
   padding: 7px 12px;
-  border-radius: 999px;
-  font-size: 0.75rem;
+  border-radius: 4px;
+  font-size: 0.875rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .payments-shell .payments-status-badge.confirmed,
 .payments-shell .payments-status-badge.paid {
-  background: #e0f2fe;
-  color: #0369a1;
+  background: #dde3f9;
+  color: #0f2a8f;
 }
 
 .payments-shell .payments-status-badge.completed {
@@ -651,7 +632,7 @@
 
 .payments-shell .delete-payment-btn {
   border: 1px solid rgba(220, 38, 38, 0.18);
-  border-radius: 10px;
+  border-radius: 4px;
   background: #fff1f2;
   color: #dc2626;
   padding: 8px 12px;
@@ -691,7 +672,7 @@
   width: 42px;
   height: 42px;
   margin-bottom: 14px;
-  border: 3px solid #dbe5f0;
+  border: 3px solid #d9dbe0;
   border-top-color: var(--payments-blue);
   border-radius: 50%;
   animation: payments-spin 1s linear infinite;
@@ -712,7 +693,7 @@
   min-height: 42px;
   padding: 0 18px;
   border: 1px solid rgba(220, 38, 38, 0.2);
-  border-radius: 12px;
+  border-radius: 4px;
   background: #ffffff;
   color: var(--payments-red);
   font-weight: 700;
@@ -729,7 +710,7 @@
 
 .payments-shell .empty-content {
   gap: 10px;
-  color: #94a3b8;
+  color: #858a96;
 }
 
 .payments-shell .empty-content svg {
@@ -740,14 +721,14 @@
 
 .payments-shell .empty-content h3 {
   margin: 6px 0 0;
-  color: #0f172a;
+  color: #14161b;
   font-size: 1.1rem;
 }
 
 .payments-shell .empty-content p {
   max-width: 420px;
   margin: 0;
-  font-size: 0.88rem;
+  font-size: 1rem;
   line-height: 1.5;
 }
 
@@ -804,7 +785,7 @@
 
   .payments-shell .payments-hero,
   .payments-shell .payments-panel {
-    border-radius: 22px;
+    border-radius: 6px;
   }
 
   .payments-shell .stats-grid,
@@ -842,9 +823,9 @@
   .payments-shell .payments-table tbody tr {
     display: block;
     border: 1px solid rgba(226, 232, 240, 0.9);
-    border-radius: 20px;
+    border-radius: 6px;
     background: #ffffff;
-    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
+    box-shadow: 0 10px 24px rgba(20, 22, 27, 0.05);
     overflow: hidden;
   }
 
@@ -869,11 +850,9 @@
   .payments-shell .payments-table tbody td::before {
     content: attr(data-label);
     flex: 0 0 82px;
-    color: #64748b;
-    font-size: 0.7rem;
+    color: #636874;
+    font-size: 0.875rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     line-height: 1.5;
   }
 

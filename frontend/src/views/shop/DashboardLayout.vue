@@ -1,4 +1,5 @@
 <script setup>
+import { term, timeAgo } from '@/utils/localize'
 import { API_ORIGIN } from '@/services/apiBase'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -8,7 +9,10 @@ import Bookings from "./Bookings.vue";
 import Payments from "./Payments.vue";
 import ReviewsFeedback from "./Review_Feedback.vue";
 import Coupons from "./Coupons.vue";
+import "../../css/Myshop.css"; // shared form and dialog styles for the owner pages
 import MyShop from "./myShop.vue";
+import ShopSetup from "@/components/shop/ShopSetup.vue";
+import { shrinkImage } from "@/utils/shrinkImage";
 import Setting from "./setting.vue";
 import NotificationOwner from "./Notification_owner.vue";
 import api, { shopApi, vehicleApi } from "@/services/api";
@@ -17,11 +21,12 @@ import { useNotifications } from "@/composables/useNotifications";
 import LanguageSwitcher from "@/components/LanguageSwitcher.vue";
 import { useToast } from "@/composables/useToast";
 import "../../css/shop-dark.css";
+import "../../css/shop-modern.css"; // last: the look of every owner page, light and dark
+import BrandLogo from "@/components/BrandLogo.vue";
 
 const { t, locale } = useI18n();
 
 const router = useRouter();
-const logoUrl = "/Images/logo-removebg.png";
 const route = useRoute();
 const SHOP_DASHBOARD_THEME_KEY = "shop-dashboard-theme";
 // Toasts are rendered globally by ToastStack (App.vue)
@@ -85,10 +90,6 @@ watch(unreadCount, (newCount, oldCount) => {
     playNotificationSound();
   }
 });
-
-const themeModeLabel = computed(() =>
-  isDarkMode.value ? t('darkMode') : t('lightMode'),
-);
 
 const badgeLabel = computed(() => {
   if (!unreadCount.value) return "";
@@ -159,9 +160,9 @@ const displayName = computed(() => sessionUser.value?.name || "User");
 
 const displayRole = computed(() => {
   const role = sessionUser.value?.role;
-  if (role === "shop_owner" || role === "owner") return "Shop Owner";
-  if (role === "admin") return "Admin";
-  if (role === "customer") return "Customer";
+  if (role === "shop_owner" || role === "owner") return term("Shop Owner");
+  if (role === "admin") return term("Admin");
+  if (role === "customer") return term("Customer");
   return role || "User";
 });
 
@@ -291,6 +292,7 @@ onBeforeUnmount(() => {
 });
 // Stored vehicle types — must match what the customer catalogue filters on (car / motorbike / bicycle)
 const categories = ["Car", "Motorbike", "Bicycle"];
+const typeIcons = { Car: "fa-car", Motorbike: "fa-motorcycle", Bicycle: "fa-bicycle" };
 const statuses = ["Available", "Rented", "Maintenance"];
 const categoryLabelKeys = { Car: "car", Motorbike: "vehicleTypeMotorbike", Bicycle: "vehicleTypeBicycle" };
 const statusLabelKeys = { Available: "available", Rented: "rented", Maintenance: "maintenance" };
@@ -386,70 +388,9 @@ const dashboardError = ref(null);
 const shop = ref(null);
 const shopRating = ref({ average_rating: 0, total_ratings: 0 });
 const shopModal = ref(false);
-const shopForm = reactive({
-  name: "",
-  city_id: null,
-  description: "",
-  address: "",
-  phone: "",
-  location: "",
-  latitude: "",
-  longitude: "",
-  map_url: "",
-  img_url: "",
-});
-// Map URL the modal was opened with — if it changes we let the backend recompute lat/lng
-const originalMapUrl = ref("");
-const cities = ref([]);
+// Which step the shop form opens on (1 name & phone, 2 place, 3 photo)
+const shopModalStep = ref(1);
 const isLoadingShop = ref(false);
-
-// Image upload handling for shop
-const shopImageFile = ref(null);
-const shopImagePreview = ref("");
-const shopImageInputRef = ref(null);
-const isShopImageDragOver = ref(false);
-
-// Handle image upload (shop cover + vehicle photo share the same 5 MB limit)
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const validateImageFile = (file) => {
-  if (!file) return false;
-  if (!String(file.type || "").startsWith("image/")) {
-    showToast(t("selectValidImageFile"), "error");
-    return false;
-  }
-  if (file.size > MAX_IMAGE_BYTES) {
-    showToast(t("imageTooLarge5mb"), "error");
-    return false;
-  }
-  return true;
-};
-
-const setShopImageFile = (file) => {
-  if (!validateImageFile(file)) return;
-  shopImageFile.value = file;
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    shopForm.img_url = e.target?.result || "";
-    shopImagePreview.value = e.target?.result || "";
-  };
-  reader.readAsDataURL(file);
-};
-
-const onShopImageChange = (event) => {
-  setShopImageFile(event.target.files?.[0]);
-};
-
-const onShopImageDrop = (event) => {
-  isShopImageDragOver.value = false;
-  setShopImageFile(event.dataTransfer?.files?.[0]);
-};
-
-const triggerShopImagePicker = () => {
-  if (shopImageInputRef.value) {
-    shopImageInputRef.value.value = "";
-    shopImageInputRef.value.click();
-  }
-};
 
 // Fetch shop data
 const SHOP_CACHE_PREFIX = "settings_shop_";
@@ -513,153 +454,20 @@ const fetchShop = async () => {
   }
 };
 
-// Hardcoded 25 Cambodia provinces as fallback when API has no data
-const CAMBODIA_PROVINCES = [
-  'Banteay Meanchey', 'Battambang', 'Kampong Cham', 'Kampong Chhnang',
-  'Kampong Speu', 'Kampong Thom', 'Kampot', 'Kandal', 'Kep',
-  'Koh Kong', 'Kratié', 'Mondulkiri', 'Oddar Meanchey', 'Pailin',
-  'Phnom Penh', 'Preah Vihear', 'Prey Veng', 'Pursat', 'Ratanakiri',
-  'Siem Reap', 'Preah Sihanouk', 'Stung Treng', 'Svay Rieng', 'Takéo',
-  'Tboung Khmum',
-];
-
-// Fetch cities
-const fetchCities = async () => {
-  try {
-    const response = await api.get("/cities");
-    const apiData = response.data.data || response.data || [];
-    if (Array.isArray(apiData) && apiData.length > 0) {
-      // API returned real data — use it
-      cities.value = apiData;
-    } else {
-      // API returned empty — fallback to hardcoded province list
-      cities.value = CAMBODIA_PROVINCES.map((name, idx) => ({
-        id: idx + 1,
-        name,
-      }));
-    }
-  } catch (error) {
-    console.error("Error fetching cities, using fallback:", error);
-    // Network error — use hardcoded list
-    cities.value = CAMBODIA_PROVINCES.map((name, idx) => ({
-      id: idx + 1,
-      name,
-    }));
-  }
-};
-
-// Open create shop modal
-const openShopModal = () => {
-  shopForm.name = shop.value?.name || "";
-  shopForm.city_id = shop.value?.city_id || null;
-  shopForm.description = shop.value?.description || "";
-  shopForm.address = shop.value?.address || "";
-  shopForm.phone = shop.value?.phone || "";
-  shopForm.location = shop.value?.location || "";
-  shopForm.latitude = shop.value?.latitude || "";
-  shopForm.longitude = shop.value?.longitude || "";
-  shopForm.map_url = shop.value?.map_url || "";
-  originalMapUrl.value = shopForm.map_url;
-  shopForm.img_url = shop.value?.img_url || "";
-  // Reset image fields
-  shopImageFile.value = null;
-  shopImagePreview.value = "";
+const openShopModal = (step) => {
+  shopModalStep.value = typeof step === "number" ? step : 1;
   shopModal.value = true;
 };
 
-// Save shop
-const saveShop = async () => {
-  if (isLoadingShop.value) return;
-  if (!String(shopForm.name || "").trim()) {
-    showToast(t("shopNameRequired"), "error");
-    return;
-  }
-  if (!String(shopForm.address || "").trim()) {
-    showToast(t("shopAddressRequired"), "error");
-    return;
-  }
-
-  isLoadingShop.value = true;
-  try {
-    const ownerId = Number(sessionUser.value?.id || getUserId());
-    const isUpdate = Boolean(shop.value?.id);
-    // When the map link changed, don't send the old coordinates: the backend
-    // recomputes latitude/longitude from the new link (or the address).
-    const mapUrlChanged = (shopForm.map_url || "") !== (originalMapUrl.value || "");
-    const sendCoords = !mapUrlChanged && shopForm.latitude && shopForm.longitude;
-
-    // Owners never send `status` — it is managed by the platform.
-    const fields = {
-      owner_id: ownerId,
-      name: String(shopForm.name).trim(),
-      city_id: shopForm.city_id || null,
-      description: shopForm.description || "",
-      address: String(shopForm.address).trim(),
-      phone: shopForm.phone || null,
-      location: shopForm.location || null,
-      map_url: shopForm.map_url || null,
-    };
-    if (sendCoords) {
-      fields.latitude = shopForm.latitude;
-      fields.longitude = shopForm.longitude;
-    }
-
-    let response;
-    if (shopImageFile.value) {
-      const formData = new FormData();
-      Object.entries(fields).forEach(([key, value]) => {
-        if (value !== null && value !== undefined) formData.append(key, value);
-      });
-      // the backend expects the field name img_url
-      formData.append("img_url", shopImageFile.value);
-      const headers = { "Content-Type": "multipart/form-data" };
-      response = isUpdate
-        ? await api.post(`/shops/${shop.value.id}?_method=PUT`, formData, { headers })
-        : await api.post("/shops", formData, { headers });
-    } else {
-      const payload = { ...fields };
-      // Only keep an existing (non data:) image reference
-      if (shopForm.img_url && !String(shopForm.img_url).startsWith("data:")) {
-        payload.img_url = shopForm.img_url;
-      }
-      response = isUpdate
-        ? await api.put(`/shops/${shop.value.id}`, payload)
-        : await api.post("/shops", payload);
-    }
-
-    const savedShop = response?.data || null;
-    if (savedShop?.id) shop.value = savedShop;
-    showToast(isUpdate ? t("shopUpdatedSuccess") : t("shopCreatedSuccess"), "success");
-
-    shopModal.value = false;
-    shopImageFile.value = null;
-    shopImagePreview.value = "";
-    form.shop = savedShop?.name || shop.value?.name || currentShopName.value;
-
-    // Full dashboard reload — fetches shop, vehicles, bookings, payments
-    await loadDashboardData(true);
-  } catch (error) {
-    console.error("Error saving shop:", error);
-    const validationErrors = error.response?.data?.errors;
-    const firstValidationError = validationErrors
-      ? Object.values(validationErrors)[0]
-      : null;
-    const errorMessage = Array.isArray(firstValidationError)
-      ? firstValidationError[0]
-      : firstValidationError || error.response?.data?.message || t("shopSaveFailed");
-    showToast(errorMessage, "error");
-    // "You already have a shop." — re-sync so the onboarding disappears
-    if (error.response?.status === 422 && !shop.value?.id) {
-      loadDashboardData(true).catch(() => {});
-    }
-  } finally {
-    isLoadingShop.value = false;
-  }
+const onShopSaved = async (savedShop) => {
+  const isUpdate = Boolean(shop.value?.id);
+  shopModal.value = false;
+  if (savedShop?.id) shop.value = savedShop;
+  form.shop = savedShop?.name || currentShopName.value;
+  showToast(isUpdate ? t("shopUpdatedSuccess") : t("shopCreatedSuccess"), "success");
+  // Full dashboard reload: shop, vehicles, bookings, payments
+  await loadDashboardData(true);
 };
-
-// Load cities on mount
-// Cities are fetched once on script setup (no dependency on shop)
-fetchCities();
 
 // Fetch shop owner bookings for dashboard stats
 const normalizePaymentStatusKey = (value) => {
@@ -855,18 +663,7 @@ const loadDashboardData = async (skipLoading = false) => {
 };
 
 // Recent activity built from real shop data (bookings, status changes, reviews, payments).
-const formatTimeAgo = (value) => {
-  const date = value ? new Date(value) : null;
-  if (!date || Number.isNaN(date.getTime())) return "";
-  const lang = String(locale.value || "en").startsWith("kh") ? "km" : locale.value;
-  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
-  const seconds = Math.round((date.getTime() - Date.now()) / 1000);
-  const units = [["year", 31536000], ["month", 2592000], ["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60]];
-  for (const [unit, size] of units) {
-    if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
-  }
-  return rtf.format(0, "minute");
-};
+const formatTimeAgo = timeAgo
 
 const histories = computed(() => {
   const events = [];
@@ -1068,7 +865,7 @@ const getStatusClass = (status) => {
 const sampleThumb =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 70"><rect width="100" height="70" fill="#f1f5f9"/><g fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M28 44h44l-4-12a4 4 0 0 0-4-3H36a4 4 0 0 0-4 3z"/><circle cx="36" cy="46" r="5"/><circle cx="64" cy="46" r="5"/></g></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 70"><rect width="100" height="70" fill="#f1f2f4"/><g fill="none" stroke="#858a96" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M28 44h44l-4-12a4 4 0 0 0-4-3H36a4 4 0 0 0-4 3z"/><circle cx="36" cy="46" r="5"/><circle cx="64" cy="46" r="5"/></g></svg>',
   );
 
 const today = computed(() => khTime().split(" ")[0]);
@@ -1394,7 +1191,7 @@ const saveVehicle = async () => {
     if (error.response) {
       // Server responded with error
       if (error.response.status === 401) {
-        errorMessage = "You are not authenticated. Please login again.";
+        errorMessage = t('msgYouAreNotAuthenticatedPleaseLoginAgain');
       } else if (error.response.status === 403) {
         errorMessage =
           error.response.data?.message ||
@@ -1406,20 +1203,20 @@ const saveVehicle = async () => {
           const firstError = Object.values(errors)[0];
           errorMessage = Array.isArray(firstError) ? firstError[0] : firstError;
         } else {
-          errorMessage = error.response.data?.message || "Validation failed.";
+          errorMessage = error.response.data?.message || t('msgValidationFailed');
         }
       } else {
         const serverMessage =
           error.response.data?.message || error.response.data?.error || "";
         if (typeof serverMessage === "string" && serverMessage.length > 180) {
-          errorMessage = "Failed to save vehicle. Please try again.";
+          errorMessage = t('msgFailedToSaveVehiclePleaseTryAgain');
         } else {
           errorMessage =
             serverMessage || `Server error: ${error.response.status}`;
         }
       }
     } else if (error.request) {
-      errorMessage = "No response from server. Please check your connection.";
+      errorMessage = t('msgNoResponseFromServerPleaseCheckYourConnectio');
     }
 
     showToast(errorMessage, "error");
@@ -1441,13 +1238,18 @@ const removeVehicle = async () => {
     cancelDelete();
   }
 };
-const readVehiclePhoto = (file) => {
-  if (!validateImageFile(file)) return;
-  const reader = new FileReader();
-  reader.onload = (event) => {
-    form.image = event.target?.result || "";
-  };
-  reader.readAsDataURL(file);
+const readVehiclePhoto = async (file) => {
+  if (!file) return;
+  try {
+    const small = await shrinkImage(file);
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      form.image = event.target?.result || "";
+    };
+    reader.readAsDataURL(small);
+  } catch {
+    showToast(t("shopSetup.photoFailed"), "error");
+  }
 };
 const onPhotos = (e) => {
   readVehiclePhoto(e.target.files?.[0]);
@@ -1520,7 +1322,7 @@ const iconSvg = (name) => {
 
 <template>
   <div
-    class="page"
+    class="page owner"
     :class="{
       'sidebar-collapsed': isSidebarCollapsed,
       'dark-theme': isDarkMode,
@@ -1531,15 +1333,7 @@ const iconSvg = (name) => {
       :style="{ width: `${sidebarWidth}px`, flexBasis: `${sidebarWidth}px` }"
     >
       <div class="brand">
-        <div class="brand-badge">
-          <img class="brand-logo" :src="logoUrl" alt="Chong Choul" />
-        </div>
-        <div class="brand-text">
-          <div class="brand-row">
-            <span class="brand-name">Chong</span>
-            <span class="brand-cyan">Choul</span>
-          </div>
-        </div>
+        <BrandLogo class="brand-art" :size="190" plate />
       </div>
       <button
         class="sidebar-toggle"
@@ -1582,12 +1376,6 @@ const iconSvg = (name) => {
     <main class="main">
       <header class="topbar">
         <div class="topbar-left">
-          <span
-            class="topbar-icon"
-            v-html="
-              iconSvg(sections.find((s) => s.id === active)?.icon || 'grid')
-            "
-          ></span>
           <div class="topbar-titles">
             <h1>{{ sections.find((s) => s.id === active)?.label || t('shopDashboardTitle') }}</h1>
             <p v-if="sectionDescriptions[active]" class="topbar-desc">{{ sectionDescriptions[active] }}</p>
@@ -1607,7 +1395,6 @@ const iconSvg = (name) => {
               class="theme-toggle-icon"
               v-html="iconSvg(isDarkMode ? 'sun' : 'moon')"
             ></span>
-            <span class="theme-toggle-label">{{ themeModeLabel }}</span>
           </button>
           <button
             type="button"
@@ -1619,21 +1406,24 @@ const iconSvg = (name) => {
             <span v-if="badgeLabel" class="notification-count">{{ badgeLabel }}</span>
           </button>
           <div class="user-box" ref="userBoxRef">
-            <div class="user-dropdown" @click="toggleUserMenu">
+            <button
+              type="button"
+              class="user-dropdown"
+              :title="displayName"
+              :aria-label="displayName"
+              :aria-expanded="showUserMenu"
+              @click="toggleUserMenu"
+            >
               <div class="avatar">
                 <img
                   v-if="displayAvatarUrl"
                   :key="displayAvatarUrl"
                   :src="displayAvatarUrl"
-                  alt="User profile"
+                  :alt="$t('uiUserProfile')"
                   class="avatar-img"
                   @error="onAvatarError"
                 />
                 <span v-else>{{ displayInitials }}</span>
-              </div>
-              <div class="user-info">
-                <strong>{{ displayName }}</strong>
-                <p>{{ displayRole }}</p>
               </div>
               <svg
                 class="dropdown-arrow"
@@ -1645,16 +1435,17 @@ const iconSvg = (name) => {
               >
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
+            </button>
 
               <!-- Dropdown Menu -->
-              <div v-if="showUserMenu" class="user-dropdown-menu">
+              <div v-if="showUserMenu" class="user-dropdown-menu" @click="showUserMenu = false">
                 <div class="dropdown-header">
                   <div class="dropdown-avatar">
                     <img
                       v-if="displayAvatarUrl"
                       :key="displayAvatarUrl"
                       :src="displayAvatarUrl"
-                      alt="User profile"
+                      :alt="$t('uiUserProfile')"
                       class="avatar-img"
                       @error="onAvatarError"
                     />
@@ -1699,7 +1490,6 @@ const iconSvg = (name) => {
                     <line x1="21" y1="12" x2="9" y2="12" />
                   </svg>{{ $t('logout') }}</button>
               </div>
-            </div>
           </div>
         </div>
       </header>
@@ -1721,6 +1511,7 @@ const iconSvg = (name) => {
           v-else
           :has-shop="!!shop?.id"
           :shop="shop"
+          :owner-name="displayName"
           :pending-bookings="pendingBookingsCount"
           :total-bookings="totalBookings"
           :total-earnings="totalEarnings"
@@ -1759,7 +1550,6 @@ const iconSvg = (name) => {
 
       <section v-else-if="active === 'vehicles'" class="panel">
         <div class="panel-top">
-          <h3>{{ $t('manageVehicles') }}</h3>
           <button class="primary" @click="openCreate">{{ $t('addNewVehicle') }}</button>
         </div>
         <div class="stats compact">
@@ -1799,7 +1589,7 @@ const iconSvg = (name) => {
             <option v-for="s in statuses" :key="s" :value="s">{{ statusLabel(s) }}</option>
           </select>
         </div>
-        <div class="table-wrap">
+        <div class="table-wrap vehicle-table">
           <table>
             <thead>
               <tr>
@@ -1821,12 +1611,7 @@ const iconSvg = (name) => {
                     :src="v.image || sampleThumb"
                     :alt="v.name || t('vehicle')"
                     @error="$event.target.src = sampleThumb"
-                    style="
-                      width: 50px;
-                      height: 35px;
-                      object-fit: cover;
-                      border-radius: 4px;
-                    "
+                    class="vehicle-thumb"
                   />
                 </td>
                 <td>
@@ -1902,7 +1687,7 @@ const iconSvg = (name) => {
       </section>
 
       <section v-else-if="active === 'my-shop'" class="my-shop-view">
-        <MyShop @changed="onChildChanged" @navigate="(section) => active = section" />
+        <MyShop @changed="onChildChanged" @navigate="(section) => section === 'payment-qr' ? goToPaymentQr() : (active = section)" />
       </section>
 
       <section v-else-if="active === 'settings'" class="settings-view">
@@ -1930,168 +1715,15 @@ const iconSvg = (name) => {
           </button>
         </div>
 
-        <!-- Content -->
+        <!-- Content: photo, the essentials, then everything optional -->
         <div class="add-vehicle-content">
-          <!-- Left Column: step 1 -->
-          <div class="add-vehicle-left">
-            <div class="vehicle-step-head">
-              <span class="vehicle-step-num" aria-hidden="true">1</span>
-              <div>
-                <strong>{{ $t('ownerGuide.vehicleForm.step1') }}</strong>
-                <small>{{ $t('ownerGuide.vehicleForm.step1Hint') }}</small>
-              </div>
-            </div>
-            <!-- Vehicle Information -->
-            <div class="form-card">
-              <h3 class="card-title">{{ $t('vehicleIdentification') }}</h3>
-              <div class="form-group">
-                <label>{{ $t('vehicleName') }}</label>
-                <input
-                  v-model="form.name"
-                  placeholder="e.g. 2023 Luxury Sedan White"
-                />
-              </div>
-              <div class="form-group">
-                  <label>{{ $t('totalVehicles') }}</label>
-                  <input
-                    v-model="form.totalVehiclesInput"
-                    type="number"
-                    min="1"
-                    placeholder="1"
-                  />
-                </div>
-              <div class="form-row">
-                <div class="form-group">
-                  <label>{{ $t('category') }}</label>
-                  <select v-model="form.type">
-                    <option value="" disabled>{{ $t('selectCategory') }}</option>
-                    <option v-for="c in categories" :key="c" :value="c">{{ categoryLabel(c) }}</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label>{{ $t('brand') }}</label>
-                  <input
-                    v-model="form.brand"
-                    placeholder="e.g. Toyota, Honda"
-                  />
-                </div>
-              </div>
-            </div>
-            <!-- Description -->
-            <div class="form-card">
-              <h3 class="card-title">{{ $t('shopDescription') }}</h3>
-              <div class="form-row">
-                <div class="form-group">
-                  <label>{{ $t('plateNumber') }}</label>
-                  <input v-model="form.plate" placeholder="e.g. ABC-1234" />
-                </div>
-                <div class="form-group" v-if="!isBicycleForm">
-                  <label>{{ $t('fuelType') }}</label>
-                  <select v-model="form.fuel">
-                    <option value="" disabled>{{ $t('selectFuel') }}</option>
-                    <option value="Petrol">{{ $t('petrol') }}</option>
-                    <option value="Diesel">{{ $t('diesel') }}</option>
-                    <option value="Electric">{{ $t('electric') }}</option>
-                    <option value="Hybrid">{{ $t('hybrid') }}</option>
-                  </select>
-                </div>
-                <div class="form-group" v-if="!isBicycleForm">
-                  <label>{{ $t('transmission') }}</label>
-                  <select v-model="form.transmission">
-                    <option value="" disabled>{{ $t('selectTransmission') }}</option>
-                    <option value="Automatic">{{ $t('automatic') }}</option>
-                    <option value="Manual">{{ $t('manual') }}</option>
-                  </select>
-                </div>
-              </div>
-              <div class="form-group mt-12">
-                <label>{{ $t('vehicleDescription') }}</label>
-                <textarea
-                  v-model="form.description"
-                  placeholder="Provide a detailed description of the vehicle features..."
-                ></textarea>
-              </div>
+          <div class="vehicle-step-head">
+            <span class="vehicle-step-num" aria-hidden="true">1</span>
+            <div>
+              <strong>{{ $t('ownerGuide.vehicleForm.step1') }}</strong>
+              <small>{{ $t('ownerGuide.vehicleForm.step1Hint') }}</small>
             </div>
           </div>
-
-          <!-- Right Column: steps 2 and 3 -->
-          <div class="add-vehicle-right">
-            <div class="vehicle-step-head">
-              <span class="vehicle-step-num" aria-hidden="true">2</span>
-              <div>
-                <strong>{{ $t('ownerGuide.vehicleForm.step2') }}</strong>
-                <small>{{ $t('ownerGuide.vehicleForm.step2Hint') }}</small>
-              </div>
-            </div>
-            <!-- Pricing & Status -->
-            <div class="form-card">
-              <h3 class="card-title">{{ $t('pricingAndStatus') }}</h3>
-              <div class="form-row">
-                <div class="form-group">
-                  <label>{{ $t('pricePerDayLabel') }}</label>
-                  <input
-                    v-model="form.price"
-                    type="number"
-                    placeholder="$ 0.00"
-                  />
-                </div>
-                <div class="form-group">
-                  <label>{{ $t('status') }}</label>
-                  <select v-model="form.status">
-                    <option v-for="st in statuses" :key="st" :value="st">{{ statusLabel(st) }}</option>
-                  </select>
-                </div>
-              </div>
-              <div class="form-group mt-12">
-                <label>{{ $t('shopName3') }}</label>
-                <input v-model="form.shop" class="shop-name-input" readonly />
-              </div>
-            </div>
-
-            <!-- Riders & extra fees (moved next to pricing) -->
-            <div class="form-card" v-if="!isBicycleForm">
-              <h3 class="card-title">{{ $t('booking') }}</h3>
-              <div class="form-group">
-
-                  <label>{{ $t('riderDetails') }}</label>
-                  <select v-model="form.riderDetails">
-                    <option value="" disabled>{{ $t('selectRiderDetails') }}</option>
-                    <option value="1 Rider">{{ $t('oneRider') }}</option>
-                    <option value="2 Riders">{{ $t('twoRiders') }}</option>
-                    <option value="3 Riders">{{ $t('threeRiders') }}</option>
-                    <option value="4+ Riders">{{ $t('fourRiders') }}</option>
-                  </select>
-              </div>
-              <div class="form-row">
-                <div class="form-group">
-                  <label>{{ $t('insuranceFee') }}</label>
-                  <input
-                    v-model="form.insuranceFee"
-                    type="number"
-                    placeholder="$ 0.00"
-                  />
-                </div>
-                <div class="form-group">
-                  <label>{{ $t('taxesFees') }}</label>
-                  <input
-                    v-model="form.taxesFee"
-                    type="number"
-                    placeholder="$ 0.00"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div class="vehicle-step-head">
-              <span class="vehicle-step-num" aria-hidden="true">3</span>
-              <div>
-                <strong>{{ $t('ownerGuide.vehicleForm.step3') }}</strong>
-                <small>{{ $t('ownerGuide.vehicleForm.step3Hint') }}</small>
-              </div>
-            </div>
-            <!-- Vehicle Photos -->
-            <div class="form-card">
-              <h3 class="card-title">{{ $t('vehiclePhotos') }}</h3>
               <div
                 class="photo-upload-area"
                 @click="$refs.photoInput && $refs.photoInput.click()"
@@ -2111,7 +1743,7 @@ const iconSvg = (name) => {
                     width="40"
                     height="40"
                     fill="none"
-                    stroke="#94a3b8"
+                    stroke="#858a96"
                     stroke-width="1.5"
                   >
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -2122,14 +1754,118 @@ const iconSvg = (name) => {
                   <span>{{ $t('uploadHint') }}</span>
                 </div>
                 <div v-else class="photo-preview">
-                  <img :src="form.image" alt="Vehicle preview" />
+                  <img :src="form.image" :alt="$t('uiVehiclePreview')" />
                   <div class="photo-overlay">
                     <span>{{ $t('clickToChange') }}</span>
                   </div>
                 </div>
               </div>
+          <div class="vehicle-step-head">
+            <span class="vehicle-step-num" aria-hidden="true">2</span>
+            <div>
+              <strong>{{ $t('ownerGuide.vehicleForm.step2') }}</strong>
+              <small>{{ $t('ownerGuide.vehicleForm.step2Hint') }}</small>
             </div>
           </div>
+          <div class="form-group">
+            <label id="vehicle-type-label">{{ $t('category') }}</label>
+            <div class="type-choice" role="group" aria-labelledby="vehicle-type-label">
+              <button
+                v-for="c in categories"
+                :key="c"
+                type="button"
+                :class="{ on: normalizeVehicleType(form.type) === c }"
+                :aria-pressed="normalizeVehicleType(form.type) === c"
+                @click="form.type = c"
+              >
+                <i class="fa-solid" :class="typeIcons[c]" aria-hidden="true"></i>
+                {{ categoryLabel(c) }}
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="vehicle-name">{{ $t('vehicleName') }}</label>
+            <input id="vehicle-name" v-model="form.name" :placeholder="$t('ownerGuide.vehicleForm.nameExample')" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="vehicle-price">{{ $t('pricePerDayLabel') }}</label>
+              <input id="vehicle-price" v-model="form.price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="10" />
+            </div>
+            <div class="form-group">
+              <label for="vehicle-count">{{ $t('ownerGuide.vehicleForm.howMany') }}</label>
+              <input id="vehicle-count" v-model="form.totalVehiclesInput" type="number" min="1" inputmode="numeric" placeholder="1" />
+            </div>
+          </div>
+          <div v-if="editId" class="form-group">
+            <label for="vehicle-status">{{ $t('status') }}</label>
+            <select id="vehicle-status" v-model="form.status">
+                    <option v-for="st in statuses" :key="st" :value="st">{{ statusLabel(st) }}</option>
+                  </select>
+          </div>
+
+          <details class="vehicle-more" :open="Boolean(editId)">
+            <summary>
+              <strong>{{ $t('ownerGuide.vehicleForm.step3') }}</strong>
+              <small>{{ $t('ownerGuide.vehicleForm.step3Hint') }}</small>
+            </summary>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="vehicle-brand">{{ $t('brand') }}</label>
+                <input id="vehicle-brand" v-model="form.brand" :placeholder="$t('uiEgToyotaHonda')" />
+              </div>
+              <div class="form-group">
+                <label for="vehicle-plate">{{ $t('plateNumber') }}</label>
+                <input id="vehicle-plate" v-model="form.plate" :placeholder="$t('uiEgABC1234')" />
+              </div>
+            </div>
+            <template v-if="!isBicycleForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="vehicle-fuel">{{ $t('fuelType') }}</label>
+                  <select id="vehicle-fuel" v-model="form.fuel">
+                    <option value="" disabled>{{ $t('selectFuel') }}</option>
+                    <option value="Petrol">{{ $t('petrol') }}</option>
+                    <option value="Diesel">{{ $t('diesel') }}</option>
+                    <option value="Electric">{{ $t('electric') }}</option>
+                    <option value="Hybrid">{{ $t('hybrid') }}</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="vehicle-gear">{{ $t('transmission') }}</label>
+                  <select id="vehicle-gear" v-model="form.transmission">
+                    <option value="" disabled>{{ $t('selectTransmission') }}</option>
+                    <option value="Automatic">{{ $t('automatic') }}</option>
+                    <option value="Manual">{{ $t('manual') }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="vehicle-riders">{{ $t('riderDetails') }}</label>
+                <select id="vehicle-riders" v-model="form.riderDetails">
+                    <option value="" disabled>{{ $t('selectRiderDetails') }}</option>
+                    <option value="1 Rider">{{ $t('oneRider') }}</option>
+                    <option value="2 Riders">{{ $t('twoRiders') }}</option>
+                    <option value="3 Riders">{{ $t('threeRiders') }}</option>
+                    <option value="4+ Riders">{{ $t('fourRiders') }}</option>
+                  </select>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="vehicle-insurance">{{ $t('insuranceFee') }}</label>
+                  <input id="vehicle-insurance" v-model="form.insuranceFee" type="number" min="0" inputmode="decimal" placeholder="0" />
+                </div>
+                <div class="form-group">
+                  <label for="vehicle-taxes">{{ $t('taxesFees') }}</label>
+                  <input id="vehicle-taxes" v-model="form.taxesFee" type="number" min="0" inputmode="decimal" placeholder="0" />
+                </div>
+              </div>
+            </template>
+            <div class="form-group">
+              <label for="vehicle-about">{{ $t('vehicleDescription') }}</label>
+              <textarea id="vehicle-about" v-model="form.description" :placeholder="$t('uiProvideADetailedDescriptionOfTheVehicleFeatu')"></textarea>
+            </div>
+          </details>
         </div>
 
         <!-- Footer -->
@@ -2237,241 +1973,22 @@ const iconSvg = (name) => {
       </div>
     </div>
 
-    <!-- Shop Create/Edit Modal -->
-    <div
+    <ShopSetup
       v-if="shopModal"
-      class="shop-modal-overlay"
-      @click.self="shopModal = false"
-    >
-      <div class="shop-modal">
-        <div class="shop-modal-header">
-          <div>
-            <h2>{{ shop?.id ? $t('editShop') : $t('createNewShop') }}</h2>
-            <p class="shop-modal-sub">{{ $t('addANewRentalShopPendingApprovalByDefault') }}</p>
-          </div>
-          <button class="close-btn" @click="shopModal = false" :aria-label="t('close')">
-            <svg
-              viewBox="0 0 24 24"
-              width="20"
-              height="20"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
-        </div>
-        <div class="shop-modal-content">
-          <div class="shop-modal-grid">
-            <article class="shop-preview-panel">
-              <div class="shop-preview-image">
-                <img
-                  v-if="shopImagePreview || shopForm.img_url"
-                  :src="shopImagePreview || shopForm.img_url"
-                  alt="Shop preview"
-                />
-                <div v-else class="shop-preview-placeholder">
-                  <svg
-                    viewBox="0 0 80 80"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                  >
-                    <rect x="6" y="6" width="68" height="68" rx="16" />
-                    <path d="M22 34h36l-5 7-7-9-5 5-6-9-3 6z" />
-                  </svg>
-                </div>
-              </div>
-              <div class="shop-preview-info">
-                <h3>{{ shopForm.name || shop?.name || "Untitled Shop" }}</h3>
-                <p>
-                  {{
-                    shopForm.description ||
-                      shop?.description ||
-                      "Describe your shop, fleet highlights or location to attract customers."
-                  }}
-                </p>
-                <p class="shop-preview-meta">
-                  {{ shopForm.address || shop?.address || "Address" }}
-                  <span>•</span>
-                  {{ shopForm.location || shop?.location || "City, Country" }}
-                </p>
-              </div>
-              <div class="shop-preview-status">
-                <span>{{ $t('status') }}</span>
-                <strong>{{ shop?.status || $t('statusNewShop') }}</strong>
-              </div>
-            </article>
-
-            <section class="shop-details-panel">
-            <div class="upload-card">
-              <div class="upload-card__header">
-                <div>
-                  <h3>{{ $t('uploadShopCover') }}</h3>
-                  <p>{{ $t('dropAnImageOrClickToBrowseFiles2') }}</p>
-                </div>
-              </div>
-              <input
-                ref="shopImageInputRef"
-                type="file"
-                accept="image/*"
-                class="visually-hidden"
-                @change="onShopImageChange"
-              />
-              <div
-                class="upload-dropzone"
-                :class="{ 'is-active': isShopImageDragOver }"
-                @click="triggerShopImagePicker"
-                @dragover.prevent="isShopImageDragOver = true"
-                @dragleave.prevent="isShopImageDragOver = false"
-                @drop.prevent="onShopImageDrop"
-              >
-                <div v-if="shopImagePreview || shopForm.img_url" class="upload-preview">
-                  <img
-                    :src="shopImagePreview || shopForm.img_url"
-                    alt="Shop preview"
-                  />
-                  <span>{{ $t('clickToChange') }}</span>
-                </div>
-                <div v-else class="upload-placeholder">
-                  <svg
-                    viewBox="0 0 32 32"
-                    width="46"
-                    height="46"
-                    fill="none"
-                    stroke="#2563eb"
-                    stroke-width="2"
-                  >
-                    <path d="M16 7v16"></path>
-                    <path d="M9 15l7-8 7 8"></path>
-                    <path d="M26 22v3a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-3"></path>
-                  </svg>
-                  <p>{{ $t('dropAnImageOrClickToBrowseFiles') }}</p>
-                  <span>{{ $t('pngJpgOrWebpUpTo5mb') }}</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="form-card">
-              <div class="form-card__header">
-                <div>
-                  <h3>{{ $t('shopInformation') }}</h3>
-                  <p>{{ $t('fillInTheKeyDetailsToPublishYourShopListingQuickly') }}</p>
-                </div>
-              </div>
-              <div class="form-card__body">
-                <div class="field-grid two-column">
-                  <label class="field">
-                    <span>{{ $t('shopName3') }}</span>
-                    <input
-                      class="rounded-input"
-                      v-model="shopForm.name"
-                      type="text"
-                      :placeholder="t('shopNamePlaceholder')"
-                    />
-                  </label>
-                  <label class="field">
-                    <span>{{ $t('address') }} *</span>
-                    <input
-                      class="rounded-input"
-                      v-model="shopForm.address"
-                      type="text"
-                      placeholder="Street, City, Country"
-                    />
-                  </label>
-                </div>
-                <div class="field-grid two-column">
-                  <label class="field">
-                    <span>{{ $t('provinceCity2') }}</span>
-                    <select
-                      class="rounded-input"
-                      v-model="shopForm.city_id"
-                    >
-                      <option value="" disabled>{{ $t('selectProvince2') }}</option>
-                      <option
-                        v-for="city in cities"
-                        :key="city.id"
-                        :value="city.id"
-                      >
-                        {{ city.name }}
-                      </option>
-                    </select>
-                  </label>
-                  <label class="field">
-                    <span>{{ $t('shopPhone') }}</span>
-                    <input
-                      class="rounded-input"
-                      v-model="shopForm.phone"
-                      type="text"
-                      placeholder="+855..."
-                    />
-                  </label>
-                </div>
-                <label class="field">
-                  <span>{{ $t('areaLocationHint') }}</span>
-                  <input
-                    class="rounded-input"
-                    v-model="shopForm.location"
-                    type="text"
-                    placeholder="e.g. Street 123, Khan ..."
-                  />
-                </label>
-                <label class="field full">
-                  <span>{{ $t('googleMapUrl') }}</span>
-                  <input
-                    class="rounded-input"
-                    v-model="shopForm.map_url"
-                    type="url"
-                    placeholder="Paste your Google Maps link here"
-                  />
-                </label>
-                <label class="field">
-                  <span>{{ $t('shopDescription') }}</span>
-                  <textarea
-                    class="rounded-input"
-                    v-model="shopForm.description"
-                    rows="4"
-                    placeholder="Describe the shop, services or fleet."
-                  ></textarea>
-                </label>
-              </div>
-            </div>
-          </section>
-        </div>
-        </div>
-        <div class="shop-modal-footer">
-          <button class="cancel-btn-modal" @click="shopModal = false">{{ $t('cancel') }}</button>
-          <button
-            class="save-shop-btn"
-            @click="saveShop"
-            :disabled="isLoadingShop"
-          >
-            {{
-              isLoadingShop ? $t('saving') : shop?.id ? $t('updateShop') : $t('createShop')
-            }}
-          </button>
-        </div>
-      </div>
-    </div>
+      :shop="shop"
+      :start-step="shopModalStep"
+      @close="shopModal = false"
+      @saved="onShopSaved"
+    />
   </div>
 </template>
 
 <style>
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
 </style>
 
 <style scoped>
 :root {
-  font-family:
-    "Inter",
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    Segoe UI,
-    Roboto,
-    sans-serif;
+  font-family: var(--font-sans);
 }
 
 .shop-dash-section {
@@ -2485,15 +2002,15 @@ const iconSvg = (name) => {
   justify-content: center;
   gap: 16px;
   padding: 60px 20px;
-  color: #475569;
-  font-size: 14px;
+  color: #4c505b;
+  font-size: 1rem;
 }
 
 .shop-spinner {
   width: 36px;
   height: 36px;
-  border: 3px solid #e2e8f0;
-  border-top-color: #2563eb;
+  border: 3px solid #d9dbe0;
+  border-top-color: #1639b8;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -2511,11 +2028,11 @@ const iconSvg = (name) => {
   gap: 12px;
   margin: 16px 24px 0;
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: 4px;
   border: 1px solid #fecaca;
   background: #fef2f2;
   color: #b91c1c;
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 500;
 }
 
@@ -2523,7 +2040,7 @@ const iconSvg = (name) => {
   flex-shrink: 0;
   padding: 8px 16px;
   border: 1px solid #dc2626;
-  border-radius: 999px;
+  border-radius: 4px;
   background: #ffffff;
   color: #dc2626;
   font-weight: 600;
@@ -2541,8 +2058,8 @@ const iconSvg = (name) => {
   align-items: center;
   gap: 4px;
   padding: 4px 10px;
-  border-radius: 20px;
-  font-size: 12px;
+  border-radius: 6px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -2567,8 +2084,8 @@ const iconSvg = (name) => {
 }
 
 .status-badge.rented {
-  background: #dbeafe;
-  color: #1e40af;
+  background: #dde3f9;
+  color: #0f2a8f;
 }
 
 .status-badge.maintenance {
@@ -2577,17 +2094,17 @@ const iconSvg = (name) => {
 }
 
 .edit-btn {
-  background: #2563eb;
+  background: #1639b8;
   color: white;
   border: none;
   padding: 6px 12px;
-  border-radius: 6px;
+  border-radius: 4px;
   cursor: pointer;
   margin-right: 4px;
 }
 
 .edit-btn:hover {
-  background: #2563eb;
+  background: #1639b8;
 }
 
 .delete-btn {
@@ -2595,7 +2112,7 @@ const iconSvg = (name) => {
   color: white;
   border: none;
   padding: 6px 12px;
-  border-radius: 6px;
+  border-radius: 4px;
   cursor: pointer;
 }
 
@@ -2608,22 +2125,22 @@ const iconSvg = (name) => {
   justify-content: flex-end;
   gap: 12px;
   padding: 20px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid #d9dbe0;
   margin-top: 10px;
 }
 
 .cancel-btn {
-  background: #f1f5f9;
-  color: #475569;
-  border: 1px solid #cbd5e1;
+  background: #f1f2f4;
+  color: #4c505b;
+  border: 1px solid #c3c6cd;
   padding: 12px 24px;
-  border-radius: 8px;
+  border-radius: 4px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .cancel-btn:hover {
-  background: #e2e8f0;
+  background: #d9dbe0;
 }
 
 .save-btn {
@@ -2631,7 +2148,7 @@ const iconSvg = (name) => {
   color: white;
   border: none;
   padding: 12px 24px;
-  border-radius: 8px;
+  border-radius: 4px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -2645,15 +2162,8 @@ const iconSvg = (name) => {
   height: 100vh;
   display: flex;
   background: #f1f3f7;
-  color: #0f172a;
-  font-family:
-    "Inter",
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    Segoe UI,
-    Roboto,
-    sans-serif;
+  color: #14161b;
+  font-family: var(--font-sans);
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -2663,10 +2173,9 @@ const iconSvg = (name) => {
   flex: 0 0 272px;
   min-width: 0;
   background:
-    radial-gradient(1200px 600px at -200px -200px, rgba(34, 211, 238, 0.12), transparent 55%),
-    linear-gradient(180deg, #0b1220, #070a12);
-  color: #d2ddf2;
-  border-right: 1px solid rgba(148, 163, 184, 0.2);
+    #17191e;
+  color: #d9dbe0;
+  border-right: 1px solid rgba(133, 138, 150, 0.2);
   padding: 18px 12px 14px;
   position: sticky;
   top: 0;
@@ -2683,7 +2192,7 @@ const iconSvg = (name) => {
 
 .sidebar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+  scrollbar-color: rgba(133, 138, 150, 0.45) transparent;
 }
 
 .sidebar::-webkit-scrollbar {
@@ -2695,7 +2204,7 @@ const iconSvg = (name) => {
 }
 
 .sidebar::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.4);
+  background: rgba(133, 138, 150, 0.4);
   border-radius: 999px;
 }
 
@@ -2714,8 +2223,8 @@ const iconSvg = (name) => {
   min-width: 32px;
   min-height: 32px;
   border-radius: 999px !important;
-  background: #f8fafc;
-  border: 1px solid #dbe1ea;
+  background: #f7f7f9;
+  border: 1px solid #d9dbe0;
   padding: 0 !important;
   margin: 0;
   display: grid;
@@ -2723,13 +2232,13 @@ const iconSvg = (name) => {
   z-index: 50;
   line-height: 0;
   overflow: hidden;
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 8px 18px rgba(20, 22, 27, 0.28);
 }
 
 .toggle-icon {
   width: 14px !important;
   height: 14px !important;
-  color: #475569;
+  color: #4c505b;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2753,104 +2262,9 @@ const iconSvg = (name) => {
   gap: 12px;
   margin-right: 3px;
   padding: 16px 20px;
-  border-bottom: 1px solid #1a2a52;
+  border-bottom: 1px solid #23262d;
   margin-bottom: 8px;
 } */
-
-.brand-badge {
-  width: 60px;
-  height: 60px;
-  border-radius: 60px;
-  display: grid;
-  place-items: center;
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--mp-cyan-2);
-  border: none;
-  overflow: visible;
-  position: relative;
-  flex-shrink: 0;
-}
-
-.brand-badge::after {
-  content: '';
-  position: absolute;
-  inset: -5px;
-  border-radius: inherit;
-  border: 2px solid rgba(14, 165, 233, 0.3);
-  opacity: 0.8;
-  animation: brandRingSpin 12s linear infinite, brandRingPulse 5s ease-in-out infinite;
-  pointer-events: none;
-  z-index: 0;
-}
-
-@keyframes brandRingSpin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes brandRingPulse {
-  0% {
-    transform: rotate(0deg) scale(0.98);
-  }
-  50% {
-    transform: rotate(180deg) scale(1.02);
-  }
-  100% {
-    transform: rotate(360deg) scale(0.98);
-  }
-}
-
-.brand-logo {
-  width: 48px;
-  height: 48px;
-  border-radius: 90px;
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
-  object-fit: contain;
-  display: block;
-  position: relative;
-  z-index: 1;
-  background-color: white;
-  padding: 4px;
-}
-
-.brand-text {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  margin-left: 10px;
-}
-
-.brand-name {
-  font-size: 18px;
-  font-weight: 700;
-  color: #ffffff;
-  white-space: nowrap;
-}
-
-.brand-cyan {
-  color: #22d3ee;
-}
-
-.brand-tagline {
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: #94a3c2;
-  text-transform: uppercase;
-}
-
-.brand-role {
-  margin: 4px 0 0;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #e2e8f0;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
 
 .brand {
   display: flex;
@@ -2858,27 +2272,15 @@ const iconSvg = (name) => {
   gap: 14px;
 }
 
-.brand-text {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.brand-row {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-}
-
 .tagline-row {
-  color: #64748b;
+  color: #636874;
 }
 
 .brand p {
   margin: 4px 0 0;
-  font-size: 0.85rem;
+  font-size: 0.9375rem;
   font-weight: 600;
-  color: #8ca4df;
+  color: #858a96;
 }
 
 .menu-item {
@@ -2889,16 +2291,16 @@ const iconSvg = (name) => {
   border: 0;
   background: transparent;
   color: rgba(226, 232, 240, 0.82);
-  border-radius: 12px;
+  border-radius: 4px;
   text-align: left;
   padding: 12px 12px;
   margin-bottom: 6px;
   border: 1px solid transparent;
   cursor: pointer;
   font-family: inherit;
-  font-size: 0.9rem;
+  font-size: 1rem;
   transition: all 0.2s ease;
-  font-size: 14px;
+  font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
   transition:
@@ -2924,20 +2326,19 @@ const iconSvg = (name) => {
 }
 
 .menu-item:hover {
-  background: rgba(148, 163, 184, 0.12);
+  background: rgba(133, 138, 150, 0.12);
   color: #ffffff;
   transform: translateX(2px);
 }
 
 .menu-item.active {
-  background: rgba(34, 211, 238, 0.16);
-  border-color: rgba(34, 211, 238, 0.32);
+  background: rgba(255, 255, 255, 0.08);
   color: #fff;
-  box-shadow: inset 3px 0 0 #22d3ee;
+  box-shadow: inset 3px 0 0 #ffd02e;
 }
 
 .menu-item.active .menu-icon {
-  color: #22d3ee;
+  color: #ffd02e;
 }
 
 
@@ -2954,7 +2355,7 @@ const iconSvg = (name) => {
   min-height: 64px;
   margin: 0 0 20px;
   padding: 0 20px 0 24px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #d9dbe0;
   background: rgba(255,255,255,0.92);
   backdrop-filter: blur(10px);
   display: flex;
@@ -2976,7 +2377,7 @@ const iconSvg = (name) => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #0f172a;
+  color: #14161b;
   letter-spacing: -0.01em;
 }
 
@@ -2989,9 +2390,9 @@ const iconSvg = (name) => {
 
 .topbar-desc {
   margin: 2px 0 0;
-  font-size: 0.78rem;
+  font-size: 0.9375rem;
   font-weight: 500;
-  color: #64748b;
+  color: #636874;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3014,7 +2415,7 @@ const iconSvg = (name) => {
 .topbar-icon {
   width: 20px;
   height: 20px;
-  color: #1e293b;
+  color: #23262d;
   display: inline-flex;
   align-items: center;
 }
@@ -3039,28 +2440,28 @@ const iconSvg = (name) => {
   gap: 8px;
   min-height: 36px;
   padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  color: #475569;
+  border-radius: 4px;
+  border: 1px solid #d9dbe0;
+  background: #f7f7f9;
+  color: #4c505b;
   cursor: pointer;
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   transition: all 0.2s ease;
 }
 .theme-toggle:hover {
-  border-color: #2563eb;
-  color: #2563eb;
-  box-shadow: 0 2px 8px rgba(37,99,235,0.1);
+  border-color: #1639b8;
+  color: #1639b8;
+  box-shadow: none;
 }
 
 .theme-toggle:hover {
-  background: #eff6ff;
-  border-color: #bfdbfe;
-  color: #1d4ed8;
+  background: #eef1fc;
+  border-color: #bcc8f2;
+  color: #0f2a8f;
   transform: translateY(-1px);
-  box-shadow: 0 10px 22px rgba(59, 130, 246, 0.12);
+  box-shadow: none;
 }
 
 .theme-toggle-icon {
@@ -3078,7 +2479,7 @@ const iconSvg = (name) => {
 }
 
 .theme-toggle-label {
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.01em;
 }
@@ -3087,10 +2488,10 @@ const iconSvg = (name) => {
   position: relative;
   width: 36px;
   height: 36px;
-  border-radius: 8px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  color: #64748b;
+  border-radius: 4px;
+  background: #f7f7f9;
+  border: 1px solid #d9dbe0;
+  color: #636874;
   padding: 0;
   display: flex;
   align-items: center;
@@ -3100,9 +2501,9 @@ const iconSvg = (name) => {
 }
 
 .bell-btn:hover {
-  background: #f1f5f9;
-  border-color: #cbd5e1;
-  color: #334155;
+  background: #f1f2f4;
+  border-color: #c3c6cd;
+  color: #3c4049;
 }
 
 .bell-btn :deep(svg) {
@@ -3137,7 +2538,7 @@ const iconSvg = (name) => {
   align-items: center;
   gap: 8px;
   padding: 4px 8px 4px 4px;
-  border-radius: 8px;
+  border-radius: 4px;
   cursor: pointer;
   transition: all 0.2s;
   background: transparent;
@@ -3145,17 +2546,17 @@ const iconSvg = (name) => {
 }
 
 .user-dropdown:hover {
-  background: #f1f5f9;
-  border-color: #e2e8f0;
+  background: #f1f2f4;
+  border-color: #d9dbe0;
 }
 
 .avatar {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #0ea5e9;
+  background: #1639b8;
   color: #fff;
-  font-size: 13px;
+  font-size: 0.9375rem;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -3179,9 +2580,9 @@ const iconSvg = (name) => {
 
 .user-info strong {
   display: block;
-  font-size: 13px;
+  font-size: 0.9375rem;
   font-weight: 600;
-  color: #1e293b;
+  color: #23262d;
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
@@ -3190,8 +2591,8 @@ const iconSvg = (name) => {
 
 .user-info p {
   margin: 0;
-  color: #64748b;
-  font-size: 11px;
+  color: #636874;
+  font-size: 0.875rem;
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
@@ -3201,7 +2602,7 @@ const iconSvg = (name) => {
 .dropdown-arrow {
   width: 14px;
   height: 14px;
-  color: #94a3b8;
+  color: #858a96;
   flex-shrink: 0;
   transition: transform 0.2s;
 }
@@ -3212,9 +2613,9 @@ const iconSvg = (name) => {
   right: 0;
   width: 280px;
   background: #fff;
-  border-radius: 12px;
+  border-radius: 4px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d9dbe0;
   z-index: 100;
   overflow: hidden;
   animation: dropdownFade 0.2s ease;
@@ -3236,17 +2637,17 @@ const iconSvg = (name) => {
   align-items: center;
   gap: 12px;
   padding: 16px;
-  background: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
+  background: #f7f7f9;
+  border-bottom: 1px solid #d9dbe0;
 }
 
 .dropdown-avatar {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: #0ea5e9;
+  background: #1639b8;
   color: #fff;
-  font-size: 16px;
+  font-size: 1.0625rem;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -3268,27 +2669,27 @@ const iconSvg = (name) => {
 
 .dropdown-user-info strong {
   display: block;
-  font-size: 15px;
+  font-size: 1rem;
   font-weight: 600;
-  color: #1e293b;
+  color: #23262d;
   margin-bottom: 2px;
 }
 
 .dropdown-user-info p {
   margin: 0;
-  font-size: 13px;
-  color: #64748b;
+  font-size: 0.9375rem;
+  color: #636874;
 }
 
 .user-email {
-  font-size: 12px !important;
-  color: #94a3b8 !important;
+  font-size: 0.875rem !important;
+  color: #858a96 !important;
   margin-top: 2px !important;
 }
 
 .dropdown-divider {
   height: 1px;
-  background: #e2e8f0;
+  background: #d9dbe0;
 }
 
 .dropdown-item {
@@ -3299,27 +2700,27 @@ const iconSvg = (name) => {
   padding: 12px 16px;
   border: none;
   background: transparent;
-  font-size: 14px;
-  color: #475569;
+  font-size: 1rem;
+  color: #4c505b;
   cursor: pointer;
   transition: all 0.2s;
   text-align: left;
 }
 
 .dropdown-item:hover {
-  background: #f8fafc;
-  color: #1e293b;
+  background: #f7f7f9;
+  color: #23262d;
 }
 
 .dropdown-item svg {
   width: 18px;
   height: 18px;
-  color: #64748b;
+  color: #636874;
   flex-shrink: 0;
 }
 
 .dropdown-item:hover svg {
-  color: #2563eb;
+  color: #1639b8;
 }
 
 .dashboard-view {
@@ -3330,13 +2731,13 @@ const iconSvg = (name) => {
   margin: 0;
   font-size: 28px;
   font-weight: 700;
-  color: #0f172a;
+  color: #14161b;
 }
 
 .sub {
   margin: 6px 0 22px;
-  color: #64748b;
-  font-size: 15px;
+  color: #636874;
+  font-size: 1rem;
 }
 
 .stats {
@@ -3355,16 +2756,16 @@ const iconSvg = (name) => {
 }
 
 .dashboard-cards .card span {
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: #64748b;
+  color: #636874;
 }
 
 .dashboard-cards .card h3 {
   font-size: 32px;
   font-weight: 700;
-  color: #0f172a;
+  color: #14161b;
   margin: 8px 0 4px;
 }
 
@@ -3375,17 +2776,15 @@ const iconSvg = (name) => {
 .card {
   position: relative;
   background: #fff;
-  border: 1px solid #d7dee9;
-  border-radius: 14px;
+  border: 1px solid #d9dbe0;
+  border-radius: 6px;
   padding: 14px;
 }
 
 .card span {
   display: block;
-  color: #52627e;
-  font-size: 14px;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  color: #636874;
+  font-size: 1rem;
 }
 
 .card h3 {
@@ -3395,7 +2794,7 @@ const iconSvg = (name) => {
 
 .card small {
   color: #17a34a;
-  font-size: 13px;
+  font-size: 0.9375rem;
 }
 
 .stat-icon {
@@ -3404,7 +2803,7 @@ const iconSvg = (name) => {
   top: 14px;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: 4px;
   display: inline-grid;
   place-items: center;
   color: inherit;
@@ -3417,12 +2816,12 @@ const iconSvg = (name) => {
 
 .icon-teal {
   background: #ccfbf1;
-  color: #0891b2;
+  color: #2a50d6;
 }
 
 .icon-blue {
-  background: #e7efff;
-  color: #2563eb;
+  background: #eef1fc;
+  color: #1639b8;
 }
 
 .icon-green {
@@ -3431,8 +2830,8 @@ const iconSvg = (name) => {
 }
 
 .icon-sky {
-  background: #e0f2fe;
-  color: #0ea5e9;
+  background: #dde3f9;
+  color: #1639b8;
 }
 
 .icon-orange {
@@ -3448,8 +2847,8 @@ const iconSvg = (name) => {
 .activity-card,
 .panel {
   background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
+  border: 1px solid #d9dbe0;
+  border-radius: 6px;
   padding: 20px;
 }
 
@@ -3458,7 +2857,7 @@ const iconSvg = (name) => {
   margin: 0 0 16px;
   font-size: 18px;
   font-weight: 600;
-  color: #0f172a;
+  color: #14161b;
 }
 
 .activity-row {
@@ -3466,13 +2865,13 @@ const iconSvg = (name) => {
   justify-content: space-between;
   align-items: center;
   padding: 12px 4px;
-  border-top: 1px solid #e4e9f1;
-  font-size: 13px;
+  border-top: 1px solid #f1f2f4;
+  font-size: 0.9375rem;
 }
 
 .activity-row small {
-  color: #64748b;
-  font-size: 12px;
+  color: #636874;
+  font-size: 0.875rem;
 }
 
 .panel-top {
@@ -3491,8 +2890,8 @@ const iconSvg = (name) => {
 }
 
 .table-wrap {
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border: 1px solid #d9dbe0;
+  border-radius: 4px;
   overflow: auto;
 }
 
@@ -3505,35 +2904,34 @@ table {
 th,
 td {
   padding: 10px 12px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #d9dbe0;
   text-align: left;
 }
 
 th {
-  background: #f8fafc;
-  font-size: 12px;
-  color: #475569;
-  text-transform: uppercase;
+  background: #f7f7f9;
+  font-size: 0.875rem;
+  color: #4c505b;
 }
 
 input,
 select {
   width: 100%;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  border: 1px solid #c3c6cd;
+  border-radius: 4px;
   padding: 9px 10px;
-  font-size: 14px;
+  font-size: 1rem;
 }
 
 button {
   border: 0;
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 8px 12px;
   cursor: pointer;
 }
 
 .primary {
-  background: #1d4ed8;
+  background: #0f2a8f;
   color: #fff;
 }
 
@@ -3544,18 +2942,18 @@ button {
 
 .empty {
   text-align: center;
-  color: #64748b;
+  color: #636874;
 }
 
 .placeholder p {
-  color: #64748b;
+  color: #636874;
   margin: 0;
 }
 
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(2, 6, 23, 0.6);
+  background: rgba(20, 22, 27, 0.6);
   display: grid;
   place-items: center;
   padding: 16px;
@@ -3566,13 +2964,13 @@ button {
   max-height: 92vh;
   overflow: auto;
   background: #fff;
-  border-radius: 14px;
+  border-radius: 6px;
   padding: 16px;
 }
 
 label {
-  font-size: 13px;
-  color: #334155;
+  font-size: 0.9375rem;
+  color: #3c4049;
 }
 
 .modal-actions {
@@ -3583,14 +2981,14 @@ label {
 
 .modal-like-page {
   width: min(880px, 100%);
-  border: 1px solid #dfe5ee;
-  background: #f8fafc;
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+  border: 1px solid #d9dbe0;
+  background: #f7f7f9;
+  box-shadow: 0 16px 40px rgba(20, 22, 27, 0.18);
 }
 
 .form-section {
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border: 1px solid #d9dbe0;
+  border-radius: 4px;
   background: #fff;
   padding: 14px;
   margin-top: 12px;
@@ -3601,7 +2999,7 @@ label {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 16px;
+  font-size: 1.0625rem;
 }
 
 .single-page-form {
@@ -3615,7 +3013,7 @@ label {
   align-items: center;
   justify-content: space-between;
   padding: 14px 18px 8px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #d9dbe0;
 }
 
 .modal-title {
@@ -3631,7 +3029,7 @@ label {
 }
 
 .form-section.with-divider {
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid #d9dbe0;
 }
 
 .first-section {
@@ -3641,7 +3039,7 @@ label {
 .sec-ic {
   width: 18px;
   height: 18px;
-  color: #1d4ed8;
+  color: #0f2a8f;
   display: inline-grid;
 }
 
@@ -3676,10 +3074,10 @@ label {
 textarea {
   width: 100%;
   min-height: 84px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  border: 1px solid #c3c6cd;
+  border-radius: 4px;
   padding: 9px 10px;
-  font-size: 14px;
+  font-size: 1rem;
   resize: vertical;
 }
 
@@ -3688,10 +3086,10 @@ textarea {
 }
 
 .photo-drop {
-  border: 1px dashed #cfd8e3;
-  border-radius: 10px;
+  border: 1px dashed #d9dbe0;
+  border-radius: 4px;
   padding: 12px;
-  background: #f8fafc;
+  background: #f7f7f9;
 }
 
 .equal-width-drop {
@@ -3700,8 +3098,8 @@ textarea {
 }
 
 .drop-head {
-  color: #475569;
-  font-size: 12px;
+  color: #4c505b;
+  font-size: 0.875rem;
   text-align: center;
   margin-bottom: 10px;
 }
@@ -3716,29 +3114,29 @@ textarea {
 .thumb {
   height: 88px;
   border-radius: 8px;
-  border: 1px dashed #d6dee8;
+  border: 1px dashed #d9dbe0;
   display: grid;
   place-items: center;
-  color: #64748b;
+  color: #636874;
   font-weight: 700;
-  background: #f8fafc;
+  background: #f7f7f9;
 }
 
 .thumb-main {
-  background: linear-gradient(180deg, #203a43, #2c5364);
+  background: linear-gradient(180deg, #3c4049, #4c505b);
   color: #fff;
-  font-size: 10px;
+  font-size: 0.875rem;
 }
 
 .thumb-add {
   font-size: 22px;
-  color: #94a3b8;
+  color: #858a96;
 }
 
 .files-text {
   display: block;
   margin-top: 8px;
-  color: #64748b;
+  color: #636874;
 }
 
 .photo-actions {
@@ -3754,15 +3152,15 @@ textarea {
 
 .secondary-btn {
   background: #fff;
-  border: 1px solid #cbd5e1;
-  color: #334155;
+  border: 1px solid #c3c6cd;
+  color: #3c4049;
 }
 
 .modal-like-page label {
   display: block;
   width: 100%;
-  font-size: 12px;
-  color: #253244;
+  font-size: 0.875rem;
+  color: #23262d;
   font-weight: 600;
 }
 
@@ -3773,13 +3171,12 @@ textarea {
   background: #fff;
 }
 
-.page.sidebar-collapsed .brand-text,
 .page.sidebar-collapsed .menu-title,
 .page.sidebar-collapsed .menu-label {
   display: none;
 }
 
-.page.sidebar-collapsed .brand-badge {
+.page.sidebar-collapsed .brand-art {
   display: none;
 }
 
@@ -3804,7 +3201,7 @@ textarea {
   }
 
   .brand p {
-    font-size: 11px;
+    font-size: 0.875rem;
   }
 
   .dashboard-view h2 {
@@ -3816,7 +3213,7 @@ textarea {
   }
 
   .card span {
-    font-size: 13px;
+    font-size: 0.9375rem;
   }
 
   .card h3 {
@@ -3837,7 +3234,7 @@ textarea {
   }
 
   .menu-item {
-    font-size: 14px;
+    font-size: 1rem;
   }
 
   .sidebar-toggle {
@@ -3852,7 +3249,7 @@ textarea {
   }
 
   .topbar h1 {
-    font-size: 16px;
+    font-size: 1.0625rem;
   }
 
   .topbar-right {
@@ -3909,12 +3306,12 @@ textarea {
     width: 100%;
     justify-content: center;
     padding-top: 8px;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid #d9dbe0;
     margin-top: 4px;
   }
 
   .topbar h1 {
-    font-size: 16px;
+    font-size: 1.0625rem;
   }
 
   .topbar-left {
@@ -3926,7 +3323,7 @@ textarea {
   }
 
   .brand p {
-    font-size: 11px;
+    font-size: 0.875rem;
   }
 
   .dashboard-view h2 {
@@ -3934,7 +3331,7 @@ textarea {
   }
 
   .sub {
-    font-size: 15px;
+    font-size: 1rem;
     margin-bottom: 16px;
   }
 
@@ -3949,7 +3346,7 @@ textarea {
   }
 
   .card span {
-    font-size: 11px;
+    font-size: 0.875rem;
   }
 
   .card h3 {
@@ -3975,7 +3372,7 @@ textarea {
 
   .activity-card h3,
   .panel h3 {
-    font-size: 16px;
+    font-size: 1.0625rem;
   }
 
   .table-wrap {
@@ -3989,7 +3386,7 @@ textarea {
   th,
   td {
     padding: 8px 10px;
-    font-size: 13px;
+    font-size: 0.9375rem;
   }
 
   .panel-top {
@@ -4015,7 +3412,7 @@ textarea {
   .filters input,
   .filters select {
     padding: 10px 12px;
-    font-size: 13px;
+    font-size: 0.9375rem;
   }
 
   .activity-card {
@@ -4044,7 +3441,7 @@ textarea {
   }
 
   .card-title {
-    font-size: 13px;
+    font-size: 0.9375rem;
     margin-bottom: 12px;
     padding-bottom: 10px;
   }
@@ -4054,14 +3451,14 @@ textarea {
   }
 
   .form-group label {
-    font-size: 12px;
+    font-size: 0.875rem;
   }
 
   .form-group input,
   .form-group select,
   .form-group textarea {
     padding: 10px 12px;
-    font-size: 13px;
+    font-size: 0.9375rem;
   }
 
   .form-row {
@@ -4080,7 +3477,7 @@ textarea {
   }
 
   .upload-placeholder p {
-    font-size: 13px;
+    font-size: 0.9375rem;
   }
 
   .add-vehicle-footer {
@@ -4112,7 +3509,7 @@ textarea {
     overflow-x: auto;
     z-index: 100;
     border-right: none;
-    border-top: 1px solid #1b2a52;
+    border-top: 1px solid #23262d;
   }
 
   .sidebar-toggle,
@@ -4126,7 +3523,7 @@ textarea {
     flex-direction: column;
     padding: 8px 10px;
     margin-bottom: 0;
-    font-size: 10px;
+    font-size: 0.875rem;
     min-width: 50px;
     gap: 4px;
   }
@@ -4138,7 +3535,7 @@ textarea {
   }
 
   .menu-label {
-    font-size: 9px;
+    font-size: 0.6875rem;
     white-space: nowrap;
   }
 
@@ -4156,7 +3553,7 @@ textarea {
   }
 
   .topbar h1 {
-    font-size: 15px;
+    font-size: 1rem;
   }
 
   .topbar-left {
@@ -4179,15 +3576,15 @@ textarea {
   .avatar {
     width: 32px;
     height: 32px;
-    font-size: 11px;
+    font-size: 0.875rem;
   }
 
   .user-box strong {
-    font-size: 13px;
+    font-size: 0.9375rem;
   }
 
   .user-box p {
-    font-size: 11px;
+    font-size: 0.875rem;
   }
 
   .dashboard-view h2 {
@@ -4195,7 +3592,7 @@ textarea {
   }
 
   .sub {
-    font-size: 14px;
+    font-size: 1rem;
   }
 
   .stats {
@@ -4206,11 +3603,11 @@ textarea {
   .dashboard-cards .card {
     min-height: 80px;
     padding: 10px;
-    border-radius: 12px;
+    border-radius: 4px;
   }
 
   .card span {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
 
   .card h3 {
@@ -4226,11 +3623,11 @@ textarea {
 
   .activity-card h3,
   .panel h3 {
-    font-size: 15px;
+    font-size: 1rem;
   }
 
   .table-wrap {
-    border-radius: 8px;
+    border-radius: 4px;
   }
 
   table {
@@ -4240,7 +3637,7 @@ textarea {
   th,
   td {
     padding: 6px 8px;
-    font-size: 12px;
+    font-size: 0.875rem;
   }
 
   .filters {
@@ -4250,18 +3647,18 @@ textarea {
   .filters input,
   .filters select {
     padding: 8px 10px;
-    font-size: 12px;
-    border-radius: 6px;
+    font-size: 0.875rem;
+    border-radius: 4px;
   }
 
   button {
     padding: 6px 10px;
-    font-size: 12px;
+    font-size: 0.875rem;
   }
 
   .status-badge {
     padding: 3px 8px;
-    font-size: 10px;
+    font-size: 0.875rem;
   }
 
   .status-badge :deep(svg) {
@@ -4289,11 +3686,11 @@ textarea {
   }
 
   .delete-message {
-    font-size: 14px;
+    font-size: 1rem;
   }
 
   .delete-warning {
-    font-size: 12px;
+    font-size: 0.875rem;
   }
 
   .delete-actions {
@@ -4326,21 +3723,21 @@ textarea {
   }
 
   .topbar h1 {
-    font-size: 14px;
+    font-size: 1rem;
   }
 
   .user-box strong {
-    font-size: 12px;
+    font-size: 0.875rem;
   }
 
   .user-box p {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
 
   .avatar {
     width: 28px;
     height: 28px;
-    font-size: 10px;
+    font-size: 0.875rem;
   }
 
   .dashboard-view h2 {
@@ -4348,7 +3745,7 @@ textarea {
   }
 
   .sub {
-    font-size: 13px;
+    font-size: 0.9375rem;
     margin-bottom: 12px;
   }
 
@@ -4359,12 +3756,12 @@ textarea {
   .activity-card,
   .panel {
     padding: 10px;
-    border-radius: 10px;
+    border-radius: 4px;
   }
 
   .activity-card h3,
   .panel h3 {
-    font-size: 14px;
+    font-size: 1rem;
   }
 
   table {
@@ -4374,13 +3771,13 @@ textarea {
   th,
   td {
     padding: 5px 6px;
-    font-size: 11px;
+    font-size: 0.875rem;
   }
 
   .filters input,
   .filters select {
     padding: 8px;
-    font-size: 11px;
+    font-size: 0.875rem;
   }
 
   .menu-item {
@@ -4394,12 +3791,12 @@ textarea {
   }
 
   .menu-label {
-    font-size: 8px;
+    font-size: 0.625rem;
   }
 
   .add-vehicle-modal {
     margin: 8px;
-    border-radius: 10px;
+    border-radius: 4px;
   }
 
   .add-vehicle-header {
@@ -4407,7 +3804,7 @@ textarea {
   }
 
   .add-vehicle-header h2 {
-    font-size: 16px;
+    font-size: 1.0625rem;
   }
 
   .add-vehicle-content {
@@ -4420,7 +3817,7 @@ textarea {
   }
 
   .card-title {
-    font-size: 12px;
+    font-size: 0.875rem;
   }
 
   .photo-upload-area {
@@ -4434,11 +3831,11 @@ textarea {
   }
 
   .upload-placeholder p {
-    font-size: 12px;
+    font-size: 0.875rem;
   }
 
   .upload-placeholder span {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
 
   .add-vehicle-footer {
@@ -4448,7 +3845,7 @@ textarea {
   .discard-btn,
   .store-btn {
     padding: 10px;
-    font-size: 13px;
+    font-size: 0.9375rem;
   }
 }
 
@@ -4478,7 +3875,7 @@ textarea {
 
 .delete-modal {
   background: white;
-  border-radius: 16px;
+  border-radius: 6px;
   padding: 32px;
   max-width: 420px;
   width: 90%;
@@ -4512,30 +3909,30 @@ textarea {
 .delete-title {
   font-size: 24px;
   font-weight: 600;
-  color: #1a1a1a;
+  color: #14161b;
   margin: 0 0 12px;
 }
 
 .delete-message {
-  font-size: 16px;
+  font-size: 1.0625rem;
   color: #333;
   margin: 0 0 8px;
   font-weight: 500;
 }
 
 .delete-vehicle-name {
-  font-size: 14px;
+  font-size: 1rem;
   color: #dc2626;
   font-weight: 600;
   margin: 0 0 16px;
   padding: 8px 16px;
   background: #fef2f2;
-  border-radius: 8px;
+  border-radius: 4px;
   display: inline-block;
 }
 
 .delete-warning {
-  font-size: 13px;
+  font-size: 0.9375rem;
   color: #666;
   margin: 0 0 24px;
   line-height: 1.5;
@@ -4551,8 +3948,8 @@ textarea {
   padding: 12px 24px;
   border: 2px solid #ddd;
   background: white;
-  border-radius: 8px;
-  font-size: 14px;
+  border-radius: 4px;
+  font-size: 1rem;
   font-weight: 600;
   color: #666;
   cursor: pointer;
@@ -4569,8 +3966,8 @@ textarea {
   padding: 12px 24px;
   border: none;
   background: #dc2626;
-  border-radius: 8px;
-  font-size: 14px;
+  border-radius: 4px;
+  font-size: 1rem;
   font-weight: 600;
   color: white;
   cursor: pointer;
@@ -4583,11 +3980,11 @@ textarea {
 }
 
 .logout-confirm-btn {
-  background: #1d4ed8;
+  background: #0f2a8f;
 }
 
 .logout-confirm-btn:hover {
-  background: #1e40af;
+  background: #0f2a8f;
 }
 
 @media (max-width: 480px) {
@@ -4623,14 +4020,14 @@ textarea {
 
 .add-vehicle-modal {
   background: #fcfcfd;
-  border-radius: 16px;
+  border-radius: 6px;
   width: 100%;
   max-width: 900px;
   max-height: 90vh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 8px 30px rgba(20, 22, 27, 0.08), 0 2px 8px rgba(20, 22, 27, 0.04);
 }
 
 .add-vehicle-header {
@@ -4638,13 +4035,13 @@ textarea {
   justify-content: space-between;
   align-items: center;
   padding: 20px 24px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #d9dbe0;
 }
 
 .add-vehicle-header h2 {
   font-size: 20px;
   font-weight: 600;
-  color: #1a1a1a;
+  color: #14161b;
   margin: 0;
 }
 
@@ -4652,19 +4049,19 @@ textarea {
   width: 32px;
   height: 32px;
   border: none;
-  background: #f1f5f9;
-  border-radius: 8px;
+  background: #f1f2f4;
+  border-radius: 4px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #64748b;
+  color: #636874;
   transition: all 0.2s;
 }
 
 .add-vehicle-header .close-btn:hover {
-  background: #e2e8f0;
-  color: #1a1a1a;
+  background: #d9dbe0;
+  color: #14161b;
 }
 
 .add-vehicle-content {
@@ -4691,23 +4088,23 @@ textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #2563eb;
+  background: #1639b8;
   color: #fff;
-  font-size: 13px;
+  font-size: 0.9375rem;
   font-weight: 700;
 }
 
 .vehicle-step-head strong {
   display: block;
-  font-size: 14px;
+  font-size: 1rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #14161b;
 }
 
 .vehicle-step-head small {
   display: block;
-  font-size: 12px;
-  color: #64748b;
+  font-size: 0.875rem;
+  color: #636874;
   line-height: 1.4;
 }
 
@@ -4720,19 +4117,19 @@ textarea {
 
 .form-card {
   background: #ffffff;
-  border: 1px solid #edf2f7;
-  border-radius: 12px;
+  border: 1px solid #eceef1;
+  border-radius: 4px;
   padding: 20px;
   box-shadow: 0 1px 2px rgba(0,0,0,0.02);
 }
 
 .card-title {
-  font-size: 14px;
+  font-size: 1rem;
   font-weight: 600;
-  color: #1a1a1a;
+  color: #14161b;
   margin: 0 0 16px;
   padding-bottom: 12px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #d9dbe0;
 }
 
 .form-group {
@@ -4746,9 +4143,9 @@ textarea {
 
 .form-group label {
   display: block;
-  font-size: 0.82rem;
+  font-size: 0.9375rem;
   font-weight: 600;
-  color: #334155;
+  color: #3c4049;
   margin-bottom: 5px;
   letter-spacing: -0.01em;
 }
@@ -4758,10 +4155,10 @@ textarea {
 .form-group textarea {
   width: 100%;
   padding: 10px 13px;
-  border: 1.5px solid #e5e9ef;
-  border-radius: 10px;
-  font-size: 0.92rem;
-  color: #1e293b;
+  border: 1.5px solid #f1f2f4;
+  border-radius: 4px;
+  font-size: 1rem;
+  color: #23262d;
   background: #fafbfc;
   transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
   box-sizing: border-box;
@@ -4772,21 +4169,21 @@ textarea {
 .form-group select:hover,
 .form-group textarea:hover {
   background: #ffffff;
-  border-color: #d1d9e6;
+  border-color: #d9dbe0;
 }
 
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
   outline: none;
-  border-color: #2563eb;
+  border-color: #1639b8;
   background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+  box-shadow: 0 0 0 3px rgba(22, 57, 184, 0.08);
 }
 
 .form-group input::placeholder,
 .form-group textarea::placeholder {
-  color: #94a3b8;
+  color: #858a96;
 }
 
 .form-group select {
@@ -4804,8 +4201,8 @@ textarea {
 }
 
 .shop-name-input[readonly] {
-  background: #f8fafc;
-  color: #334155;
+  background: #f7f7f9;
+  color: #3c4049;
   border-style: dashed;
   cursor: not-allowed;
 }
@@ -4820,8 +4217,8 @@ textarea {
 }
 
 .photo-upload-area {
-  border: 2px dashed #dce2ec;
-  border-radius: 14px;
+  border: 2px dashed #d9dbe0;
+  border-radius: 6px;
   padding: 32px;
   text-align: center;
   cursor: pointer;
@@ -4834,8 +4231,8 @@ textarea {
 }
 
 .photo-upload-area:hover {
-  border-color: #60a5fa;
-  background: #f0f2ff;
+  border-color: #8ea4ec;
+  background: #eef1fc;
   border-style: solid;
 }
 
@@ -4848,14 +4245,14 @@ textarea {
 
 .upload-placeholder p {
   margin: 0;
-  font-size: 14px;
-  color: #475569;
+  font-size: 1rem;
+  color: #4c505b;
   font-weight: 500;
 }
 
 .upload-placeholder span {
-  font-size: 12px;
-  color: #94a3b8;
+  font-size: 0.875rem;
+  color: #858a96;
 }
 
 .photo-preview {
@@ -4866,7 +4263,7 @@ textarea {
 
 .photo-preview img {
   width: 100%;
-  border-radius: 8px;
+  border-radius: 4px;
   object-fit: cover;
 }
 
@@ -4877,7 +4274,7 @@ textarea {
   width: 100%;
   height: 100%;
   background: rgba(0, 0, 0, 0.5);
-  border-radius: 8px;
+  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4891,7 +4288,7 @@ textarea {
 
 .photo-overlay span {
   color: white;
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 
@@ -4900,18 +4297,18 @@ textarea {
   justify-content: flex-end;
   gap: 12px;
   padding: 20px 24px;
-  border-top: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border-top: 1px solid #d9dbe0;
+  background: #f7f7f9;
 }
 
 .discard-btn {
   padding: 10px 20px;
-  border: 1.5px solid #e5e9ef;
+  border: 1.5px solid #f1f2f4;
   background: transparent;
-  border-radius: 10px;
-  font-size: 14px;
+  border-radius: 4px;
+  font-size: 1rem;
   font-weight: 500;
-  color: #64748b;
+  color: #636874;
   cursor: pointer;
   transition: all 0.2s ease;
   display: inline-flex;
@@ -4920,17 +4317,17 @@ textarea {
 }
 
 .discard-btn:hover {
-  border-color: #d1d9e6;
-  color: #334155;
-  background: #f8fafc;
+  border-color: #d9dbe0;
+  color: #3c4049;
+  background: #f7f7f9;
 }
 
 .store-btn {
   padding: 10px 24px;
   border: none;
-  background: #1e293b;
-  border-radius: 10px;
-  font-size: 14px;
+  background: #23262d;
+  border-radius: 4px;
+  font-size: 1rem;
   font-weight: 600;
   color: white;
   cursor: pointer;
@@ -4943,7 +4340,7 @@ textarea {
 }
 
 .store-btn:hover {
-  background: #0f172a;
+  background: #14161b;
   transform: translateY(-1px);
 }
 
@@ -4953,12 +4350,12 @@ textarea {
 
 .cancel-btn-modal {
   padding: 10px 20px;
-  border: 1.5px solid #e5e9ef;
+  border: 1.5px solid #f1f2f4;
   background: transparent;
-  border-radius: 10px;
-  font-size: 14px;
+  border-radius: 4px;
+  font-size: 1rem;
   font-weight: 500;
-  color: #64748b;
+  color: #636874;
   cursor: pointer;
   transition: all 0.2s ease;
   display: inline-flex;
@@ -4967,9 +4364,9 @@ textarea {
 }
 
 .cancel-btn-modal:hover {
-  border-color: #d1d9e6;
-  color: #334155;
-  background: #f8fafc;
+  border-color: #d9dbe0;
+  color: #3c4049;
+  background: #f7f7f9;
 }
 
 @media (max-width: 768px) {
@@ -5003,8 +4400,8 @@ textarea {
 
 /* Sidebar Profile Section */
 .sidebar-profile {
-  background: #0a1628;
-  border-radius: 10px;
+  background: #14161b;
+  border-radius: 4px;
   padding: 12px;
   margin-bottom: 8px;
 }
@@ -5020,9 +4417,9 @@ textarea {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #2f6bff;
+  background: #2a50d6;
   color: #fff;
-  font-size: 14px;
+  font-size: 1rem;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -5045,7 +4442,7 @@ textarea {
 .sidebar-user-info strong {
   display: block;
   color: #fff;
-  font-size: 13px;
+  font-size: 0.9375rem;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -5054,8 +4451,8 @@ textarea {
 
 .sidebar-user-info p {
   margin: 2px 0 0;
-  color: #8ca4df;
-  font-size: 11px;
+  color: #858a96;
+  font-size: 0.875rem;
 }
 
 .sidebar-profile-btn {
@@ -5065,18 +4462,18 @@ textarea {
   justify-content: center;
   gap: 8px;
   padding: 8px 12px;
-  background: #1a3a6e;
+  background: #1639b8;
   border: none;
   border-radius: 8px;
-  color: #8ca4df;
-  font-size: 12px;
+  color: #858a96;
+  font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .sidebar-profile-btn:hover {
-  background: #2a4a8e;
+  background: #3c4049;
   color: #fff;
 }
 
@@ -5090,7 +4487,7 @@ textarea {
 }
 
 .sidebar-footer {
-  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  border-top: 1px solid rgba(133, 138, 150, 0.2);
   padding: 8px 0 0;
   flex-shrink: 0;
 }
@@ -5119,7 +4516,7 @@ textarea {
 .vehicle-row-icon {
   width: 20px;
   height: 20px;
-  color: #2563eb;
+  color: #1639b8;
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
@@ -5147,14 +4544,14 @@ textarea {
 
 .shop-modal {
   background: #f7f8fb;
-  border-radius: 30px;
+  border-radius: 6px;
   width: 100%;
   max-width: 940px;
   max-height: 90vh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 25px 60px rgba(20, 22, 27, 0.25);
 }
 
 .shop-modal-header {
@@ -5168,14 +4565,14 @@ textarea {
 .shop-modal-header h2 {
   font-size: 22px;
   font-weight: 700;
-  color: #0f172a;
+  color: #14161b;
   margin: 0;
 }
 
 .shop-modal-sub {
   margin: 4px 0 0;
-  font-size: 0.9rem;
-  color: #64748b;
+  font-size: 1rem;
+  color: #636874;
 }
 
 .shop-modal-content {
@@ -5193,18 +4590,18 @@ textarea {
 
 .shop-preview-panel {
   background: #fff;
-  border-radius: 28px;
+  border-radius: 6px;
   padding: 22px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.1);
+  box-shadow: 0 18px 45px rgba(20, 22, 27, 0.1);
 }
 
 .shop-preview-image {
   width: 100%;
   height: 150px;
-  border-radius: 20px;
+  border-radius: 6px;
   background: #edf0f5;
   overflow: hidden;
   display: flex;
@@ -5221,33 +4618,33 @@ textarea {
 .shop-preview-placeholder {
   width: 70px;
   height: 70px;
-  color: #94a3b8;
+  color: #858a96;
 }
 
 .shop-preview-info h3 {
   margin: 0;
   font-size: 1.15rem;
   font-weight: 700;
-  color: #1e293b;
+  color: #23262d;
 }
 
 .shop-preview-info p {
   margin: 6px 0 0;
-  color: #475569;
-  font-size: 0.9rem;
+  color: #4c505b;
+  font-size: 1rem;
   line-height: 1.4;
 }
 
 .shop-preview-meta {
   margin-top: 12px;
-  font-size: 0.85rem;
-  color: #64748b;
+  font-size: 0.9375rem;
+  color: #636874;
   display: flex;
   align-items: center;
   gap: 6px;
 }
 .shop-preview-meta span {
-  color: #cbd5f5;
+  color: #bcc8f2;
 }
 
 .shop-preview-status {
@@ -5255,15 +4652,15 @@ textarea {
   justify-content: space-between;
   align-items: center;
   padding: 10px 16px;
-  border-radius: 16px;
+  border-radius: 6px;
   background: #f5f6fb;
-  border: 1px solid #e2e8f0;
-  font-size: 0.85rem;
-  color: #475569;
+  border: 1px solid #d9dbe0;
+  font-size: 0.9375rem;
+  color: #4c505b;
 }
 
 .shop-preview-status strong {
-  color: #0f172a;
+  color: #14161b;
 }
 
 .shop-details-panel {
@@ -5275,10 +4672,10 @@ textarea {
 .upload-card,
 .form-card {
   background: #fff;
-  border-radius: 24px;
+  border-radius: 6px;
   padding: 24px;
-  border: 1px solid rgba(59, 130, 246, 0.2);
-  box-shadow: 0 22px 40px rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(42, 80, 214, 0.2);
+  box-shadow: 0 22px 40px rgba(20, 22, 27, 0.08);
 }
 
 .upload-card__header,
@@ -5295,19 +4692,19 @@ textarea {
   margin: 0;
   font-size: 1.1rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #14161b;
 }
 
 .upload-card__header p,
 .form-card__header p {
   margin: 4px 0 0;
-  color: #64748b;
-  font-size: 0.9rem;
+  color: #636874;
+  font-size: 1rem;
 }
 
 .upload-dropzone {
-  border: 2px dashed rgba(37, 99, 235, 0.6);
-  border-radius: 18px;
+  border: 2px dashed rgba(22, 57, 184, 0.6);
+  border-radius: 6px;
   padding: 28px;
   text-align: center;
   background: #fff;
@@ -5322,14 +4719,14 @@ textarea {
 }
 
 .upload-dropzone.is-active {
-  border-color: #2563eb;
-  background: #eff6ff;
+  border-color: #1639b8;
+  background: #eef1fc;
 }
 
 .upload-preview {
   width: 100%;
   height: 160px;
-  border-radius: 16px;
+  border-radius: 6px;
   overflow: hidden;
   position: relative;
 }
@@ -5348,7 +4745,7 @@ textarea {
   justify-content: center;
   font-weight: 600;
   color: #fff;
-  background: rgba(15, 23, 42, 0.4);
+  background: rgba(20, 22, 27, 0.4);
 }
 
 .upload-placeholder svg {
@@ -5358,12 +4755,12 @@ textarea {
 .upload-placeholder p {
   margin: 0;
   font-weight: 600;
-  color: #0f172a;
+  color: #14161b;
 }
 
 .upload-placeholder span {
-  font-size: 0.85rem;
-  color: #94a3b8;
+  font-size: 0.9375rem;
+  color: #858a96;
 }
 
 .form-card__body {
@@ -5383,9 +4780,9 @@ textarea {
 
 .field span {
   display: block;
-  font-size: 0.8rem;
+  font-size: 0.9375rem;
   font-weight: 600;
-  color: #475569;
+  color: #4c505b;
   margin-bottom: 6px;
 }
 
@@ -5394,20 +4791,20 @@ textarea {
 .field textarea {
   width: 100%;
   padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  font-size: 0.95rem;
-  font-family: "Inter", system-ui, sans-serif;
-  color: #0f172a;
+  border-radius: 4px;
+  border: 1px solid #d9dbe0;
+  font-size: 1rem;
+  font-family: var(--font-sans);
+  color: #14161b;
   background: #fcfcff;
   transition: border 0.2s ease, box-shadow 0.2s ease;
 }
 
 .rounded-input {
-  border-radius: 16px;
+  border-radius: 6px;
   background: #f5f6fb;
-  border: 1px solid #dfe7f5;
-  font-size: 0.95rem;
+  border: 1px solid #d9dbe0;
+  font-size: 1rem;
 }
 
 .field textarea {
@@ -5419,8 +4816,8 @@ textarea {
 .field select:focus,
 .field textarea:focus {
   outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  border-color: #1639b8;
+  box-shadow: 0 0 0 3px rgba(22, 57, 184, 0.15);
 }
 
 .visually-hidden {
@@ -5446,17 +4843,17 @@ textarea {
 .save-shop-btn {
   padding: 12px 28px;
   border: none;
-  border-radius: 999px;
-  background: #2563eb;
+  border-radius: 4px;
+  background: #1639b8;
   color: #fff;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
-  box-shadow: 0 10px 25px rgba(37, 99, 235, 0.25);
+  box-shadow: none;
 }
 
 .save-shop-btn:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: #0f2a8f;
   transform: translateY(-1px);
 }
 
@@ -5506,12 +4903,12 @@ textarea {
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: 999px;
+  border-radius: 4px;
   transition: background 0.2s ease;
 }
 
 .notification-btn:hover {
-  background: rgba(59, 130, 246, 0.08);
+  background: rgba(42, 80, 214, 0.08);
 }
 
 .notification-count {
@@ -5520,30 +4917,30 @@ textarea {
   right: 4px;
   background: #dc2626;
   color: #fff;
-  font-size: 0.7rem;
+  font-size: 0.875rem;
   padding: 2px 6px;
   border-radius: 999px;
   font-weight: 700;
 }
 
 .page.dark-theme {
-  background: #0f172a;
-  color: #e2e8f0;
+  background: #14161b;
+  color: #d9dbe0;
 }
 
 .page.dark-theme .main {
-  background: #0f172a;
+  background: #14161b;
 }
 
 .page.dark-theme .sidebar {
-  background: #0f172a;
-  color: #cbd5e1;
-  border-right-color: #1e293b;
+  background: #14161b;
+  color: #c3c6cd;
+  border-right-color: #23262d;
 }
 
 .page.dark-theme .sidebar-toggle {
-  background: #1e293b;
-  border-color: #334155;
+  background: #23262d;
+  border-color: #3c4049;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
 }
 
@@ -5552,29 +4949,29 @@ textarea {
 .page.dark-theme .menu-label,
 .page.dark-theme .sidebar-profile-btn,
 .page.dark-theme .sidebar-user-info p {
-  color: #94a3b8;
+  color: #858a96;
 }
 
 .page.dark-theme .sidebar-user-info strong,
 .page.dark-theme .brand-text,
 .page.dark-theme .menu-item.active,
 .page.dark-theme .logout-item {
-  color: #e2e8f0;
+  color: #d9dbe0;
 }
 
 .page.dark-theme .menu-item:hover {
-  background: rgba(59, 130, 246, 0.12);
-  color: #f8fafc;
+  background: rgba(42, 80, 214, 0.12);
+  color: #f7f7f9;
 }
 
   .page.dark-theme .menu-item.active {
-    background: rgba(59, 130, 246, 0.18);
+    background: rgba(42, 80, 214, 0.18);
   }
 
 
 .page.dark-theme .topbar {
-  background: rgba(15, 23, 42, 0.96);
-  border-bottom-color: #1e293b;
+  background: rgba(20, 22, 27, 0.96);
+  border-bottom-color: #23262d;
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
 }
 
@@ -5591,7 +4988,7 @@ textarea {
 .page.dark-theme .form-card__header h3,
 .page.dark-theme th,
 .page.dark-theme td strong {
-  color: #f8fafc;
+  color: #f7f7f9;
 }
 
 .page.dark-theme .sub,
@@ -5605,32 +5002,32 @@ textarea {
 .page.dark-theme td,
 .page.dark-theme .delete-message,
 .page.dark-theme .delete-warning {
-  color: #94a3b8;
+  color: #858a96;
 }
 
 .page.dark-theme .theme-toggle {
-  background: #1e293b;
-  border-color: #334155;
-  color: #dbeafe;
+  background: #23262d;
+  border-color: #3c4049;
+  color: #dde3f9;
 }
 
 .page.dark-theme .theme-toggle:hover {
-  background: #334155;
-  border-color: #475569;
+  background: #3c4049;
+  border-color: #4c505b;
   color: #ffffff;
 }
 
 .page.dark-theme .bell-btn {
-  background: #1e293b;
-  border-color: #334155;
-  color: #cbd5e1;
+  background: #23262d;
+  border-color: #3c4049;
+  color: #c3c6cd;
 }
 
 .page.dark-theme .bell-btn:hover,
 .page.dark-theme .user-dropdown:hover {
-  background: #334155;
-  border-color: #475569;
-  color: #f8fafc;
+  background: #3c4049;
+  border-color: #4c505b;
+  color: #f7f7f9;
 }
 
 .page.dark-theme .user-dropdown {
@@ -5638,7 +5035,7 @@ textarea {
 }
 
 .page.dark-theme .dropdown-arrow {
-  color: #94a3b8;
+  color: #858a96;
 }
 
 .page.dark-theme .user-dropdown-menu,
@@ -5652,8 +5049,8 @@ textarea {
 .page.dark-theme .delete-modal,
 .page.dark-theme .shop-modal,
 .page.dark-theme .form-card {
-  background: #1e293b;
-  border-color: #334155;
+  background: #23262d;
+  border-color: #3c4049;
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
 }
 
@@ -5662,12 +5059,12 @@ textarea {
 .page.dark-theme .shop-modal-footer,
 .page.dark-theme .add-vehicle-header,
 .page.dark-theme .add-vehicle-footer {
-  background: #1e293b;
-  border-color: #334155;
+  background: #23262d;
+  border-color: #3c4049;
 }
 
 .page.dark-theme .dropdown-divider {
-  background: #334155;
+  background: #3c4049;
 }
 
 .page.dark-theme table {
@@ -5675,15 +5072,15 @@ textarea {
 }
 
 .page.dark-theme thead {
-  background: #0f172a;
+  background: #14161b;
 }
 
 .page.dark-theme tbody tr {
-  border-bottom-color: #334155;
+  border-bottom-color: #3c4049;
 }
 
 .page.dark-theme tbody tr:hover {
-  background: rgba(59, 130, 246, 0.08);
+  background: rgba(42, 80, 214, 0.08);
 }
 
 .page.dark-theme input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
@@ -5691,22 +5088,22 @@ textarea {
 .page.dark-theme textarea,
 .page.dark-theme .rounded-input,
 .page.dark-theme .shop-name-input[readonly] {
-  background: #0f172a;
-  color: #e2e8f0;
-  border-color: #334155;
+  background: #14161b;
+  color: #d9dbe0;
+  border-color: #3c4049;
 }
 
 .page.dark-theme input:not([type="checkbox"]):not([type="radio"]):not([type="file"])::placeholder,
 .page.dark-theme textarea::placeholder {
-  color: #64748b;
+  color: #636874;
 }
 
 .page.dark-theme input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
 .page.dark-theme select:focus,
 .page.dark-theme textarea:focus,
 .page.dark-theme .rounded-input:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+  border-color: #1639b8;
+  box-shadow: 0 0 0 3px rgba(42, 80, 214, 0.18);
 }
 
 .page.dark-theme .delete-icon-wrapper {
@@ -5715,17 +5112,17 @@ textarea {
 
 .page.dark-theme .delete-title,
 .page.dark-theme .delete-cancel-btn {
-  color: #f8fafc;
+  color: #f7f7f9;
 }
 
 .page.dark-theme .delete-cancel-btn {
-  background: #1e293b;
-  border-color: #334155;
+  background: #23262d;
+  border-color: #3c4049;
 }
 
 .page.dark-theme .delete-cancel-btn:hover {
-  background: #334155;
-  border-color: #475569;
+  background: #3c4049;
+  border-color: #4c505b;
   color: #ffffff;
 }
 
@@ -5744,5 +5141,128 @@ textarea {
   .theme-toggle-label {
     display: none;
   }
+}
+
+/* Phone: the menu is one swipeable row along the bottom, and the language,
+   theme and notification buttons stay in the header. */
+@media (max-width: 640px) {
+  .sidebar {
+    align-items: stretch;
+    padding: 6px 8px;
+    overflow-y: hidden;
+  }
+
+  .menu-area {
+    display: flex;
+    flex: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .menu-item {
+    width: auto;
+    min-width: 68px;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .menu-item.active {
+    box-shadow: inset 0 3px 0 #ffd02e;
+  }
+
+  .menu-label {
+    font-size: 0.875rem;
+  }
+
+  .logout-item {
+    flex: none;
+    margin: 0;
+  }
+
+  .page {
+    padding-bottom: 76px;
+  }
+
+  .topbar {
+    flex-wrap: nowrap;
+  }
+
+  .topbar-left {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .topbar-right {
+    display: flex;
+    flex: none;
+    gap: 4px;
+  }
+
+  .topbar-right .user-box,
+  .theme-toggle-label {
+    display: none;
+  }
+}
+
+/* Add vehicle: one easy column */
+.add-vehicle-modal { max-width: 620px; }
+.add-vehicle-content { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 18px; }
+.vehicle-step-head { margin-bottom: 0; }
+.add-vehicle-content .form-group { min-width: 0; margin-bottom: 0; }
+.add-vehicle-content .form-group label { font-size: 1rem; }
+.add-vehicle-content .form-group input,
+.add-vehicle-content .form-group select,
+.add-vehicle-content .form-group textarea { min-height: 48px; font-size: 1.0625rem; border: 1px solid #d9dbe0; background-color: #fff; }
+.add-vehicle-content .photo-preview { max-width: 100%; }
+.add-vehicle-content .photo-preview img { display: block; max-height: 260px; }
+.type-choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.type-choice button { display: grid; gap: 8px; justify-items: center; padding: 14px 6px; font: inherit; font-weight: 600; color: #14161b; cursor: pointer; border: 1px solid #d9dbe0; border-radius: 4px; background: #fff; }
+.type-choice button i { font-size: 1.5rem; }
+.type-choice button.on { color: #1639b8; border-color: #1639b8; background: #eef1fc; box-shadow: inset 0 0 0 1px #1639b8; }
+.vehicle-more { padding-top: 16px; border-top: 1px solid #d9dbe0; }
+.vehicle-more summary { padding: 6px 0; cursor: pointer; color: #1639b8; }
+.vehicle-more summary small { display: block; margin-left: 16px; font-size: 1rem; color: #636874; }
+.vehicle-more > :not(summary) { margin-top: 16px; }
+.store-btn, .store-btn:hover { background: #1639b8; }
+.page.dark-theme .type-choice button { color: #d9dbe0; border-color: #3c4049; background: #17191e; }
+.page.dark-theme .type-choice button.on { color: #fff; border-color: #8ea4ec; background: #1d2a55; box-shadow: none; }
+.page.dark-theme .vehicle-more { border-color: #3c4049; }
+.page.dark-theme .vehicle-more summary { color: #bcc8f2; }
+.page.dark-theme .vehicle-more summary small { color: #a9adb8; }
+
+@media (max-width: 768px) {
+  .add-vehicle-content .form-row { flex-direction: row; gap: 12px; }
+}
+
+.add-vehicle-content { display: flex; flex-direction: column; }
+.add-vehicle-content > * { flex-shrink: 0; }
+.add-vehicle-content .photo-upload-area { height: auto; max-height: none; padding: 16px; }
+.add-vehicle-content .photo-preview,
+.add-vehicle-content .photo-preview img { height: auto; }
+
+@media (max-width: 768px) {
+  .stats.compact { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stats.compact .card { min-height: 0; padding: 12px; }
+}
+
+/* Phones: each vehicle is a card, so Edit and Delete are always in reach */
+@media (max-width: 768px) {
+  .vehicle-table { overflow: visible; border: 0; }
+  .vehicle-table table, .vehicle-table tbody { display: block; width: 100%; min-width: 0; }
+  .vehicle-table thead { display: none; }
+  .vehicle-table tr { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid #d9dbe0; }
+  .vehicle-table td { display: block; padding: 0; border: 0; }
+  .vehicle-table td:nth-child(1) { grid-row: 1 / 4; }
+  .vehicle-table td:nth-child(1) img { display: block; }
+  .vehicle-table td:nth-child(2) { grid-column: 2; grid-row: 1; font-size: 1.0625rem; font-weight: 700; }
+  .vehicle-table .vehicle-row-icon { display: none; }
+  .vehicle-table td:nth-child(6) { grid-column: 2; grid-row: 2; font-size: 1.0625rem; }
+  .vehicle-table td:nth-child(7) { grid-column: 2; grid-row: 3; }
+  .vehicle-table td:nth-child(3), .vehicle-table td:nth-child(4), .vehicle-table td:nth-child(5), .vehicle-table td:nth-child(8) { display: none; }
+  .vehicle-table td:nth-child(9) { display: grid; grid-column: 3; grid-row: 1 / 4; gap: 8px; }
+  .vehicle-table td:nth-child(9) button { width: 44px; height: 44px; margin: 0; }
+  .vehicle-table td.empty { grid-column: 1 / -1; grid-row: 1; }
+  .page.dark-theme .vehicle-table tr { border-color: #3c4049; }
 }
 </style>

@@ -1,14 +1,18 @@
 <script setup>
+import { timeAgo } from '@/utils/localize'
+import { useI18n } from 'vue-i18n'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useNotifications } from '@/composables/useNotifications'
 import { navigateFromNotification } from '@/utils/notificationNavigation'
 
+const { t } = useI18n()
+
 const tabOptions = [
-  { label: 'View All', value: 'all' },
-  { label: 'New Order', value: 'booking' },
-  { label: 'Weekly Update', value: 'general' },
-  { label: 'Promotions', value: 'coupon' }
+  { label: t('uiViewAll'), value: 'all' },
+  { label: t('uiNewOrder'), value: 'booking' },
+  { label: t('uiWeeklyUpdate'), value: 'general' },
+  { label: t('uiPromotions'), value: 'coupon' }
 ]
 
 const props = defineProps({
@@ -93,30 +97,11 @@ const handleNotificationClick = async (item) => {
 
 const hasUnread = computed(() => unreadCount.value > 0)
 
-const formatRelativeTime = (timestamp) => {
-  if (!timestamp) return 'Just now'
-  const now = Date.now()
-  const target = new Date(timestamp).getTime()
-  const diffMs = now - target
-  const minutes = Math.floor(diffMs / 60000)
-  if (minutes < 1) return 'Just now'
-  if (minutes < 60) return `${minutes}m ago`
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h ago`
-  const days = Math.floor(hours / 24)
-  if (days < 7) return `${days}d ago`
-  return new Date(timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
-}
+const formatRelativeTime = timeAgo
 
 const formatNotificationTitle = (item) => {
-  const verbMap = {
-    booking: 'New order for',
-    message: 'Message from',
-    general: 'Update from',
-    coupon: 'New discount from'
-  }
-  const verb = verbMap[item.type] || 'Notification from'
-  return `${verb} ${item.user?.name || 'Customer'}`
+  const keys = { booking: 'notifOrderFrom', message: 'notifMessageFrom', general: 'notifUpdateFrom', coupon: 'notifDiscountFrom' }
+  return t(keys[item.type] || 'notificationFrom', { name: item.user?.name || t('customer') })
 }
 </script>
 
@@ -127,7 +112,7 @@ const formatNotificationTitle = (item) => {
         <h3>{{ $t('notifications') }}</h3>
         <p class="notification-panel__subtitle">{{ $t('stayOnTopOfIncomingOrdersAndUpdates') }}</p>
       </div>
-      <button class="header-menu" type="button" aria-label="Open menu">
+      <button class="header-menu" type="button" :aria-label="$t('uiOpenMenu')">
         <span class="dot" />
         <span class="dot" />
         <span class="dot" />
@@ -185,9 +170,9 @@ const formatNotificationTitle = (item) => {
 .notification-panel {
   width: min(420px, calc(100vw - 24px));
   padding: 22px;
-  border-radius: 28px;
+  border-radius: 6px;
   background: #ffffff;
-  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.1);
+  box-shadow: 0 20px 40px rgba(20, 22, 27, 0.1);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -206,13 +191,13 @@ const formatNotificationTitle = (item) => {
 .notification-panel__header h3 {
   margin: 0;
   font-size: 1.35rem;
-  color: #0f172a;
+  color: #14161b;
 }
 
 .notification-panel__subtitle {
   margin: 4px 0 0;
   font-size: 0.85rem;
-  color: #64748b;
+  color: #636874;
 }
 
 .header-menu {
@@ -228,7 +213,7 @@ const formatNotificationTitle = (item) => {
 .header-menu .dot {
   width: 4px;
   height: 4px;
-  background: #64748b;
+  background: #636874;
   border-radius: 50%;
 }
 
@@ -239,19 +224,19 @@ const formatNotificationTitle = (item) => {
 
 .notification-tab {
   flex: 1;
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 10px 0;
   border: none;
   font-weight: 600;
-  background: #f3f4ff;
-  color: #64748b;
+  background: #eef1fc;
+  color: #636874;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .notification-tab.active {
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: #eef1fc;
+  color: #0f2a8f;
 }
 
 .notification-panel__list {
@@ -265,10 +250,10 @@ const formatNotificationTitle = (item) => {
 
 .notification-panel__state {
   font-size: 0.9rem;
-  color: #475569;
+  color: #4c505b;
   padding: 18px;
-  border-radius: 16px;
-  background: #f8fafc;
+  border-radius: 6px;
+  background: #f7f7f9;
   text-align: center;
 }
 
@@ -282,10 +267,10 @@ const formatNotificationTitle = (item) => {
   align-items: center;
   gap: 16px;
   padding: 12px;
-  border-radius: 18px;
-  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  border: 1px solid #d9dbe0;
   background: #ffffff;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 20px rgba(20, 22, 27, 0.08);
   min-width: 0;
 }
 
@@ -297,11 +282,11 @@ const formatNotificationTitle = (item) => {
   min-height: 40px;
   flex: 0 0 40px;
   border-radius: 50%;
-  background: #eff6ff;
+  background: #eef1fc;
   display: grid;
   place-items: center;
   font-weight: 700;
-  color: #1d4ed8;
+  color: #0f2a8f;
   font-size: 1rem;
   overflow: hidden;
 }
@@ -340,7 +325,7 @@ const formatNotificationTitle = (item) => {
 .notification-item__title {
   margin: 0;
   font-weight: 700;
-  color: #0f172a;
+  color: #14161b;
   line-height: 1.35;
   word-break: break-word;
   overflow-wrap: anywhere;
@@ -348,7 +333,7 @@ const formatNotificationTitle = (item) => {
 
 .notification-item__description {
   margin: 0;
-  color: #475569;
+  color: #4c505b;
   font-size: 0.9rem;
   line-height: 1.45;
   word-break: break-word;
@@ -361,12 +346,12 @@ const formatNotificationTitle = (item) => {
 
 .notification-item__time {
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: #858a96;
 }
 
 .notification-panel__empty {
   font-size: 0.9rem;
-  color: #64748b;
+  color: #636874;
   text-align: center;
   padding: 20px;
 }
@@ -380,11 +365,11 @@ const formatNotificationTitle = (item) => {
 
 .mark-read {
   border-radius: 999px;
-  border: 1px solid #dbeafe;
+  border: 1px solid #dde3f9;
   background: #fff;
   padding: 10px 18px;
   font-weight: 600;
-  color: #1d4ed8;
+  color: #0f2a8f;
   cursor: pointer;
   transition: border-color 0.2s ease;
 }
@@ -396,7 +381,7 @@ const formatNotificationTitle = (item) => {
 
 .view-all {
   font-weight: 600;
-  color: #1d4ed8;
+  color: #0f2a8f;
 }
 
 @media (max-width: 640px) {

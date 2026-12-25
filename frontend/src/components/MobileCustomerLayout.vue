@@ -3,6 +3,8 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { userService } from '@/services/database.js'
+import BrandLogo from '@/components/BrandLogo.vue'
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import ConfirmModal from '@/components/ConfirmModal.vue'
 
 const props = defineProps({
@@ -28,6 +30,7 @@ const emit = defineEmits(['fab-click', 'back-click'])
 const router = useRouter()
 const route = useRoute()
 const { t } = useI18n()
+const isGuest = !(localStorage.getItem('auth_token') || localStorage.getItem('token'))
 
 const bottomNavItems = [
   { key: 'home', labelKey: 'navHome', icon: 'fa-solid fa-house', route: '/view_shop' },
@@ -83,8 +86,12 @@ const handleLogout = async () => {
           <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
           <span>{{ $t('back') }}</span>
         </button>
-        <h1 class="mobile-header__title">{{ title }}</h1>
+        <RouterLink v-if="title === 'Chong Choul'" to="/view_shop" class="mobile-header__brand"><BrandLogo :size="136" /></RouterLink>
+        <h1 v-else class="mobile-header__title">{{ title }}</h1>
+        <LanguageSwitcher />
+        <RouterLink v-if="isGuest" :to="{ path: '/login', query: { redirect: route.fullPath } }" class="mobile-header__signin">{{ $t('signIn') }}</RouterLink>
         <button
+          v-else
           type="button"
           class="mobile-header__logout"
           :title="$t('logout')"
@@ -143,7 +150,7 @@ const handleLogout = async () => {
 <style scoped>
 .mobile-customer-layout {
   min-height: 100vh;
-  background: #f8fafc;
+  background: #f7f7f9;
 }
 
 .mobile-header {
@@ -153,22 +160,36 @@ const handleLogout = async () => {
   left: 0;
   right: 0;
   z-index: 100;
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-  padding: 12px 16px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-  border-bottom: 1px solid #e2e8f0;
+  background: #ffffff;
+  padding: 8px 16px;
+  border-bottom: 1px solid #d9dbe0;
 }
 
 .mobile-header__content {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.mobile-header__brand {
+  margin-right: auto;
+}
+
+.mobile-header__signin {
+  padding: 9px 13px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #fff;
+  border-radius: 4px;
+  background: var(--color-primary);
 }
 
 .mobile-header__title {
   font-size: 18px;
   font-weight: 700;
-  color: #1e293b;
+  color: #23262d;
   margin: 0;
   flex: 1;
   text-align: center;
@@ -180,27 +201,27 @@ const handleLogout = async () => {
   gap: 6px;
   background: none;
   border: none;
-  color: #2563eb;
+  color: #1639b8;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: 4px;
   transition: background 0.2s ease;
 }
 
 .mobile-header__back:hover {
-  background: #eff6ff;
+  background: #eef1fc;
 }
 
 .mobile-header__logout {
   background: none;
   border: none;
-  color: #64748b;
+  color: #636874;
   font-size: 18px;
   cursor: pointer;
   padding: 8px;
-  border-radius: 8px;
+  border-radius: 4px;
   transition: all 0.2s ease;
 }
 
@@ -245,9 +266,9 @@ const handleLogout = async () => {
   justify-content: center;
   flex: 1;
   padding: 8px 4px;
-  color: #64748b;
+  color: #636874;
   text-decoration: none;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   font-family: inherit;
   width: 100%;
@@ -263,7 +284,7 @@ const handleLogout = async () => {
 }
 
 .mobile-bottom-nav__item.active {
-  color: #2563eb;
+  color: #1639b8;
 }
 
 .mobile-bottom-nav__item.active i {
@@ -278,10 +299,10 @@ const handleLogout = async () => {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  background: #1639b8;
   color: white;
   border: none;
-  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.4);
+  box-shadow: none;
   cursor: pointer;
   z-index: 999;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -292,7 +313,7 @@ const handleLogout = async () => {
 
 .mobile-fab:hover {
   transform: scale(1.1) rotate(90deg);
-  box-shadow: 0 12px 32px rgba(37, 99, 235, 0.5);
+  box-shadow: none;
 }
 
 .mobile-fab i {
@@ -301,10 +322,10 @@ const handleLogout = async () => {
 
 @keyframes pulse {
   0%, 100% {
-    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.4);
+    box-shadow: none;
   }
   50% {
-    box-shadow: 0 8px 32px rgba(37, 99, 235, 0.6);
+    box-shadow: none;
   }
 }
 
@@ -335,14 +356,7 @@ const handleLogout = async () => {
     display: none !important;
   }
 
-  /* Add padding to main content */
-  :deep(.customer-main),
-  :deep(.vehicles-content),
-  :deep(.bookings-page),
-  :deep(.notification-screen__body),
-  :deep(.profile-section) {
-    padding-top: 60px !important;
-    padding-bottom: 80px !important;
-  }
 }
+
+.mobile-header__title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 </style>

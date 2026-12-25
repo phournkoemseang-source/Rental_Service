@@ -1,7 +1,7 @@
 .panel.coupons-page {
   background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border: 1px solid #d9dbe0;
+  border-radius: 4px;
   padding: 20px;
 }
 
@@ -26,7 +26,7 @@
 
 .top-line .muted {
   margin: 4px 0 0;
-  color: #64748b;
+  color: #636874;
 }
 
 .controls {
@@ -38,22 +38,20 @@
 .shop-filter {
   display: flex;
   flex-direction: column;
-  font-size: 0.8rem;
-  color: #475569;
+  font-size: 0.9375rem;
+  color: #4c505b;
 }
 
 .shop-filter label {
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
 }
 
 .shop-filter select {
   padding: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid #cbd5f5;
+  border-radius: 4px;
+  border: 1px solid #bcc8f2;
   background: #fff;
-  color: #0f172a;
+  color: #14161b;
   font-weight: 600;
 }
 
@@ -63,18 +61,18 @@
 
 .shop-error {
   margin-top: 6px;
-  font-size: 0.85rem;
+  font-size: 0.9375rem;
   color: #dc2626;
   letter-spacing: 0.01em;
 }
 
 .export-btn {
   border: 0;
-  border-radius: 9px;
+  border-radius: 4px;
   padding: 8px 14px;
   cursor: pointer;
-  background: #e2e8f0;
-  color: #0f172a;
+  background: #d9dbe0;
+  color: #14161b;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -83,29 +81,29 @@
 }
 
 .export-btn:hover {
-  background: #cbd5f5;
+  background: #bcc8f2;
 }
 
 .primary,
 button {
   border: 0;
-  border-radius: 9px;
+  border-radius: 4px;
   padding: 8px 12px;
   cursor: pointer;
 }
 
 .primary {
-  background: #1d4ed8;
+  background: #0f2a8f;
   color: #fff;
 }
 
 .add-btn {
-  background: #2563eb;
+  background: #1639b8;
   color: #fff;
   display: inline-flex;
   gap: 8px;
   align-items: center;
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 10px 16px;
   font-weight: 600;
 }
@@ -118,8 +116,8 @@ button {
 /* Table Styles */
 .table-container {
   overflow: auto;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border: 1px solid #d9dbe0;
+  border-radius: 4px;
 }
 
 .coupons-table {
@@ -131,36 +129,35 @@ button {
 .coupons-table th,
 .coupons-table td {
   padding: 10px 12px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #d9dbe0;
   text-align: left;
 }
 
 .coupons-table th {
-  font-size: 12px;
-  background: #f8fafc;
-  text-transform: uppercase;
-  color: #475569;
+  font-size: 0.875rem;
+  background: #f7f7f9;
+  color: #4c505b;
 }
 
 .coupons-table tbody tr:hover {
-  background: #f8fafc;
+  background: #f7f7f9;
 }
 
 .id-cell {
   font-weight: 600;
-  color: #475569;
+  color: #4c505b;
 }
 
 .code-cell {
   font-weight: 700;
-  color: #1e293b;
+  color: #23262d;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .shop-name-cell {
   font-weight: 600;
-  color: #0f172a;
+  color: #14161b;
 }
 
 .discount-percent {
@@ -174,12 +171,12 @@ button {
 }
 
 .no-data {
-  color: #94a3b8;
+  color: #858a96;
 }
 
 .date-cell {
-  color: #64748b;
-  font-size: 0.875rem;
+  color: #636874;
+  font-size: 1rem;
 }
 
 .expired-date {
@@ -191,8 +188,8 @@ button {
   align-items: center;
   gap: 4px;
   padding: 4px 10px;
-  border-radius: 20px;
-  font-size: 12px;
+  border-radius: 6px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -212,13 +209,13 @@ button {
 }
 
 .status-badge.status-inactive {
-  background: #e2e8f0;
-  color: #475569;
+  background: #d9dbe0;
+  color: #4c505b;
 }
 
 .status-badge.status-not-started {
-  background: #e0f2fe;
-  color: #0f172a;
+  background: #dde3f9;
+  color: #14161b;
 }
 
 .status-toggle {
@@ -229,11 +226,11 @@ button {
 
 .status-btn {
   padding: 6px 10px;
-  border: 1px solid #d1d9e6;
-  border-radius: 999px;
+  border: 1px solid #d9dbe0;
+  border-radius: 4px;
   background: #fff;
-  color: #64748b;
-  font-size: 12px;
+  color: #636874;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: default;
   transition: all 0.2s;
@@ -275,16 +272,16 @@ button {
 .coupon-action {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
-  border: 1px solid #d6dde9;
+  border-radius: 4px;
+  border: 1px solid #d9dbe0;
   background: #f6f7fb;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
-  color: #334155;
-  box-shadow: 0 8px 16px rgba(15, 23, 42, 0.06);
+  color: #3c4049;
+  box-shadow: 0 8px 16px rgba(20, 22, 27, 0.06);
 }
 
 .coupon-action svg {
@@ -293,12 +290,12 @@ button {
 }
 
 .coupon-action.edit {
-  border-color: #dbeafe;
+  border-color: #dde3f9;
   background: #ffffff;
 }
 
 .coupon-action.edit:hover {
-  background: #eff6ff;
+  background: #eef1fc;
   transform: translateY(-1px);
 }
 
@@ -321,14 +318,14 @@ button {
   align-items: center;
   justify-content: center;
   padding: 60px 20px;
-  color: #64748b;
+  color: #636874;
 }
 
 .spinner {
   width: 40px;
   height: 40px;
-  border: 3px solid #e2e8f0;
-  border-top-color: #2563eb;
+  border: 3px solid #d9dbe0;
+  border-top-color: #1639b8;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -351,10 +348,10 @@ button {
   margin-top: 12px;
   padding: 10px 20px;
   border: 1px solid #dc2626;
-  border-radius: 8px;
+  border-radius: 4px;
   background: #fff;
   color: #dc2626;
-  font-size: 0.875rem;
+  font-size: 1rem;
   cursor: pointer;
 }
 
@@ -369,7 +366,7 @@ button {
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  color: #94a3b8;
+  color: #858a96;
 }
 
 .empty-content svg {
@@ -380,17 +377,17 @@ button {
 
 .empty-content p {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 500;
 }
 
 .create-btn-sm {
   padding: 10px 20px;
-  background: #2563eb;
+  background: #1639b8;
   color: #fff;
   border: none;
-  border-radius: 8px;
-  font-size: 0.875rem;
+  border-radius: 4px;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -401,10 +398,10 @@ button {
   bottom: 20px;
   right: 20px;
   padding: 14px 20px;
-  border-radius: 8px;
-  color: #0f172a;
+  border-radius: 4px;
+  color: #14161b;
   font-weight: 500;
-  font-size: 14px;
+  font-size: 1rem;
   z-index: 9999;
   animation: slideIn 0.3s ease;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -452,7 +449,7 @@ button {
 
 .add-vehicle-modal {
   background: white;
-  border-radius: 12px;
+  border-radius: 4px;
   width: 100%;
   max-width: 800px;
   max-height: 90vh;
@@ -467,13 +464,13 @@ button {
   justify-content: space-between;
   align-items: center;
   padding: 20px 24px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #d9dbe0;
 }
 
 .add-vehicle-header h2 {
   font-size: 20px;
   font-weight: 600;
-  color: #1a1a1a;
+  color: #14161b;
   margin: 0;
 }
 
@@ -481,19 +478,19 @@ button {
   width: 32px;
   height: 32px;
   border: none;
-  background: #f1f5f9;
-  border-radius: 8px;
+  background: #f1f2f4;
+  border-radius: 4px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #64748b;
+  color: #636874;
   transition: all 0.2s;
 }
 
 .add-vehicle-header .close-btn:hover {
-  background: #e2e8f0;
-  color: #1a1a1a;
+  background: #d9dbe0;
+  color: #14161b;
 }
 
 .add-vehicle-content {
@@ -514,18 +511,18 @@ button {
 
 .form-card {
   background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border: 1px solid #d9dbe0;
+  border-radius: 4px;
   padding: 20px;
 }
 
 .card-title {
-  font-size: 14px;
+  font-size: 1rem;
   font-weight: 600;
-  color: #1a1a1a;
+  color: #14161b;
   margin: 0 0 16px;
   padding-bottom: 12px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #d9dbe0;
 }
 
 .form-group {
@@ -539,9 +536,9 @@ button {
 
 .form-group label {
   display: block;
-  font-size: 13px;
+  font-size: 0.9375rem;
   font-weight: 500;
-  color: #475569;
+  color: #4c505b;
   margin-bottom: 6px;
 }
 
@@ -549,10 +546,10 @@ button {
 .form-group select {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  font-size: 14px;
-  color: #1a1a1a;
+  border: 1px solid #d9dbe0;
+  border-radius: 4px;
+  font-size: 1rem;
+  color: #14161b;
   background: white;
   transition: all 0.2s;
   box-sizing: border-box;
@@ -561,12 +558,12 @@ button {
 .form-group input:focus,
 .form-group select:focus {
   outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: #1639b8;
+  box-shadow: 0 0 0 3px rgba(42, 80, 214, 0.1);
 }
 
 .form-group input::placeholder {
-  color: #94a3b8;
+  color: #858a96;
 }
 
 .form-row {
@@ -579,33 +576,33 @@ button {
   justify-content: flex-end;
   gap: 12px;
   padding: 20px 24px;
-  border-top: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border-top: 1px solid #d9dbe0;
+  background: #f7f7f9;
 }
 
 .discard-btn {
   padding: 10px 20px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #c3c6cd;
   background: white;
-  border-radius: 8px;
-  font-size: 14px;
+  border-radius: 4px;
+  font-size: 1rem;
   font-weight: 500;
-  color: #475569;
+  color: #4c505b;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .discard-btn:hover {
-  border-color: #94a3b8;
-  color: #1a1a1a;
+  border-color: #858a96;
+  color: #14161b;
 }
 
 .store-btn {
   padding: 10px 24px;
   border: none;
-  background: #2563eb;
-  border-radius: 8px;
-  font-size: 14px;
+  background: #1639b8;
+  border-radius: 4px;
+  font-size: 1rem;
   font-weight: 600;
   color: white;
   cursor: pointer;
@@ -616,7 +613,7 @@ button {
 }
 
 .store-btn:hover {
-  background: #2563eb;
+  background: #1639b8;
 }
 
 /* Delete Modal Styles */
@@ -635,7 +632,7 @@ button {
 
 .delete-modal {
   background: white;
-  border-radius: 16px;
+  border-radius: 6px;
   padding: 32px;
   max-width: 420px;
   width: 90%;
@@ -657,29 +654,29 @@ button {
 .delete-title {
   font-size: 24px;
   font-weight: 600;
-  color: #1a1a1a;
+  color: #14161b;
   margin: 0 0 12px;
 }
 
 .delete-message {
-  font-size: 16px;
+  font-size: 1.0625rem;
   color: #333;
   margin: 0 0 8px;
 }
 
 .delete-coupon-code {
-  font-size: 14px;
+  font-size: 1rem;
   color: #dc2626;
   font-weight: 600;
   margin: 0 0 16px;
   padding: 8px 16px;
   background: #fef2f2;
-  border-radius: 8px;
+  border-radius: 4px;
   display: inline-block;
 }
 
 .delete-warning {
-  font-size: 13px;
+  font-size: 0.9375rem;
   color: #666;
   margin: 0 0 24px;
 }
@@ -694,8 +691,8 @@ button {
   padding: 12px 24px;
   border: 2px solid #ddd;
   background: white;
-  border-radius: 8px;
-  font-size: 14px;
+  border-radius: 4px;
+  font-size: 1rem;
   font-weight: 600;
   color: #666;
   cursor: pointer;
@@ -710,8 +707,8 @@ button {
   padding: 12px 24px;
   border: none;
   background: #dc2626;
-  border-radius: 8px;
-  font-size: 14px;
+  border-radius: 4px;
+  font-size: 1rem;
   font-weight: 600;
   color: white;
   cursor: pointer;

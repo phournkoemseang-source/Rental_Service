@@ -133,7 +133,7 @@ onBeforeUnmount(() => {
   <div class="profile-menu-wrapper" ref="profileMenuRef">
     <button class="btn-reset profile-trigger" type="button" :aria-label="$t('accountMenu')" :aria-expanded="isProfileMenuOpen" @click.stop="toggleProfileMenu">
       <span class="avatar-circle">
-        <img v-if="userAvatarUrl" :src="userAvatarUrl" alt="Profile photo" class="avatar-image" @error="onAvatarError" />
+        <img v-if="userAvatarUrl" :src="userAvatarUrl" :alt="$t('profilePhoto')" class="avatar-image" @error="onAvatarError" />
         <span v-else>{{ userInitials }}</span>
       </span>
       <span class="profile-trigger-name">{{ userDisplayName }}</span>
@@ -142,7 +142,7 @@ onBeforeUnmount(() => {
     <div v-if="isProfileMenuOpen" class="profile-dropdown">
       <div class="profile-badge">
         <div class="profile-avatar">
-          <img v-if="userAvatarUrl" :src="userAvatarUrl" alt="Profile photo" class="avatar-image" @error="onAvatarError" />
+          <img v-if="userAvatarUrl" :src="userAvatarUrl" :alt="$t('profilePhoto')" class="avatar-image" @error="onAvatarError" />
           <span v-else>{{ userInitials }}</span>
         </div>
         <div class="profile-texts">
@@ -198,7 +198,7 @@ onBeforeUnmount(() => {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #2563eb;
+  background: #1639b8;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -221,7 +221,7 @@ onBeforeUnmount(() => {
   font-size: 0.9rem;
   justify-content: center;
   padding: 0 0.5rem;
-  border-radius: 999px;
+  border-radius: 4px;
   background: transparent;
 }
 
@@ -229,7 +229,7 @@ onBeforeUnmount(() => {
   max-width: 160px;
   font-size: 0.98rem;
   font-weight: 800;
-  color: #33435d;
+  color: #3c4049;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -237,7 +237,7 @@ onBeforeUnmount(() => {
 
 .profile-trigger i {
   font-size: 0.75rem;
-  color: #1e293b;
+  color: #23262d;
 }
 
 .profile-dropdown {
@@ -245,10 +245,10 @@ onBeforeUnmount(() => {
   right: 0;
   top: calc(100% + 0.75rem);
   width: 260px;
-  border-radius: 18px;
+  border-radius: 6px;
   background: #fefefe;
-  border: 1px solid rgba(15, 23, 42, 0.12);
-  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.15);
+  border: 1px solid rgba(20, 22, 27, 0.12);
+  box-shadow: 0 20px 45px rgba(20, 22, 27, 0.15);
   padding: 1.25rem 1.35rem;
   z-index: 150;
   overflow: hidden;
@@ -269,10 +269,10 @@ onBeforeUnmount(() => {
   width: 18px;
   height: 18px;
   background: #fefefe;
-  border-left: 1px solid rgba(15, 23, 42, 0.12);
-  border-top: 1px solid rgba(15, 23, 42, 0.12);
+  border-left: 1px solid rgba(20, 22, 27, 0.12);
+  border-top: 1px solid rgba(20, 22, 27, 0.12);
   transform: rotate(45deg);
-  box-shadow: -2px -2px 5px rgba(15, 23, 42, 0.05);
+  box-shadow: -2px -2px 5px rgba(20, 22, 27, 0.05);
 }
 
 
@@ -280,8 +280,8 @@ onBeforeUnmount(() => {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  border: 2px solid #dbeafe;
-  background: #f8fafc;
+  border: 2px solid #dde3f9;
+  background: #f7f7f9;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -291,7 +291,7 @@ onBeforeUnmount(() => {
 .profile-texts strong {
   display: block;
   font-size: 1rem;
-  color: #0f172a;
+  color: #14161b;
   margin-bottom: 0.15rem;
 }
 
@@ -305,13 +305,13 @@ onBeforeUnmount(() => {
 .profile-role {
   display: block;
   font-size: 0.85rem;
-  color: #64748b;
+  color: #636874;
 }
 
 .profile-email {
   margin: 0;
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: #858a96;
 }
 
 .profile-actions {
@@ -325,10 +325,10 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 0.6rem;
   width: 100%;
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 0.65rem 0.35rem;
   font-weight: 600;
-  color: #1e293b;
+  color: #23262d;
   background: transparent;
   border: none;
   text-align: left;
@@ -337,19 +337,19 @@ onBeforeUnmount(() => {
 }
 
 .profile-action i {
-  color: #395ea6;
+  color: #4c505b;
 }
 
 .profile-action:hover {
-  background: #f8fafc;
+  background: #f7f7f9;
 }
 
 .logout-confirm-card {
   margin: 0 auto;
   padding: 2.25rem 2.5rem;
-  border-radius: 28px;
+  border-radius: 6px;
   background: #ffffff;
-  box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 25px 60px rgba(20, 22, 27, 0.25);
   text-align: center;
   width: min(360px, 90vw);
 }
@@ -371,12 +371,12 @@ onBeforeUnmount(() => {
   margin: 0;
   font-size: 1.65rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #14161b;
 }
 
 .logout-message {
   margin: 0.35rem 0 1.7rem;
-  color: #475569;
+  color: #4c505b;
   font-size: 0.95rem;
   line-height: 1.4;
 }
@@ -390,16 +390,16 @@ onBeforeUnmount(() => {
 .logout-action {
   flex: 1;
   padding: 0.75rem 1rem;
-  border-radius: 999px;
+  border-radius: 4px;
   font-weight: 600;
   font-size: 0.95rem;
   transition: transform 0.15s ease;
 }
 
 .logout-action.cancel {
-  border: 1px solid #cbd5e1;
+  border: 1px solid #c3c6cd;
   background: #fff;
-  color: #334155;
+  color: #3c4049;
 }
 
 .logout-action.confirm {
@@ -419,7 +419,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  background: rgba(15, 23, 42, 0.35);
+  background: rgba(20, 22, 27, 0.35);
   min-height: 100vh;
   z-index: 400;
 }

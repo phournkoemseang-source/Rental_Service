@@ -31,7 +31,7 @@ const iconByType = (type) => {
           type="button"
           class="toast-close"
           @click="removeToast(item.id)"
-          aria-label="Dismiss"
+          :aria-label="$t('uiDismiss')"
         >
           ×
         </button>
@@ -63,17 +63,17 @@ const iconByType = (type) => {
   align-items: flex-start;
   gap: 10px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: 4px;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-left: 4px solid #2563eb;
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
-  color: #1e293b;
+  border: 1px solid #d9dbe0;
+  border-left: 4px solid #1639b8;
+  box-shadow: 0 10px 30px rgba(20, 22, 27, 0.12);
+  color: #23262d;
   font-size: 14px;
   line-height: 1.45;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
-.toast > i { margin-top: 2px; font-size: 16px; color: #2563eb; }
+.toast > i { margin-top: 2px; font-size: 16px; color: #1639b8; }
 .toast > span { flex: 1; word-break: break-word; }
 .toast-success { border-left-color: #16a34a; }
 .toast-success > i { color: #16a34a; }
@@ -84,7 +84,7 @@ const iconByType = (type) => {
 .toast-close {
   border: none;
   background: transparent;
-  color: #94a3b8;
+  color: #858a96;
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
@@ -92,7 +92,7 @@ const iconByType = (type) => {
   min-width: 24px;
   min-height: 24px;
 }
-.toast-close:hover { color: #475569; }
+.toast-close:hover { color: #4c505b; }
 .toast-list-enter-active, .toast-list-leave-active { transition: all 0.25s ease; }
 .toast-list-enter-from, .toast-list-leave-to { opacity: 0; transform: translateX(24px); }
 @media (max-width: 640px) {

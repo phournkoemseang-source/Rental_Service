@@ -14,8 +14,8 @@ const normalizeAvatar = (name = 'Notification') => {
       : `${parts[0][0]}${parts[1][0]}`.toUpperCase()
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
-    '<circle cx="32" cy="32" r="32" fill="#2563eb"/>' +
-    `<text x="50%" y="50%" dy=".35em" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="600" fill="#ffffff">${escapeXml(initials)}</text>` +
+    '<circle cx="32" cy="32" r="32" fill="#1639b8"/>' +
+    `<text x="50%" y="50%" dy=".35em" text-anchor="middle" font-family="Instrument Sans,Arial,sans-serif" font-size="24" font-weight="600" fill="#ffffff">${escapeXml(initials)}</text>` +
     '</svg>'
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }

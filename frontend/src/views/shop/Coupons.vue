@@ -322,10 +322,6 @@ const exportCoupons = () => {
 <template>
   <div class="panel coupons-page">
       <div class="line top-line">
-        <div>
-          <h3>{{ $t('manageCoupons') }}</h3>
-          <p class="muted">{{ $t('manageCouponsDesc') }}</p>
-        </div>
         <div class="controls">
           <button class="primary add-btn" @click="openCreate" :disabled="shopsLoading || !hasShops">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -396,7 +392,7 @@ const exportCoupons = () => {
               <span v-else class="no-data">—</span>
             </td>
             <td class="date-cell">{{ formatDate(c.validFrom) }}</td>
-            <td class="date-cell" :class="{ 'expired-date': isExpired(c.validUntil) }">
+            <td class="date-cell" :data-label="$t('expireDate')" :class="{ 'expired-date': isExpired(c.validUntil) }">
               {{ formatDate(c.validUntil) }}
             </td>
             <td class="status-cell">

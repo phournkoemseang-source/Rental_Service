@@ -1,4 +1,5 @@
 <script setup>
+import { localDate } from '@/utils/localize'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -137,7 +138,7 @@ const openEdit = (c) => {
 const formatDate = (value) => {
   if (!value) return '—'
   const d = new Date(value)
-  return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString('en-US', {
+  return Number.isNaN(d.getTime()) ? value : localDate(d, {
     month: 'short', day: 'numeric', year: 'numeric'
   })
 }
@@ -150,14 +151,14 @@ const closeModals = () => {
 
 const submitCreate = async () => {
   const name = String(form.value.name || '').trim()
-  if (!name) { toast.error('City name is required.'); return }
+  if (!name) { toast.error(t('msgCityNameIsRequired')); return }
   try {
     await cityWrite.create({ name })
-    toast.success('City created successfully.')
+    toast.success(t('msgCityCreatedSuccessfully'))
     closeModals()
     await load()
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to create city.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToCreateCity'))
   }
 }
 
@@ -165,14 +166,14 @@ const submitEdit = async () => {
   const id = form.value.id
   if (!id) return
   const name = String(form.value.name || '').trim()
-  if (!name) { toast.error('City name is required.'); return }
+  if (!name) { toast.error(t('msgCityNameIsRequired')); return }
   try {
     await cityWrite.update(id, { name })
-    toast.success('City updated successfully.')
+    toast.success(t('msgCityUpdatedSuccessfully'))
     closeModals()
     await load()
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to update city.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToUpdateCity'))
   }
 }
 
@@ -192,10 +193,10 @@ const confirmDelete = async () => {
   }
   try {
     await cityWrite.delete(c.id)
-    toast.success('City deleted.')
+    toast.success(t('msgCityDeleted'))
     await load()
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to delete city.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToDeleteCity'))
   } finally {
     showDeleteConfirm.value = false
     deleteTarget.value = null
@@ -208,10 +209,6 @@ onMounted(load)
 <template>
   <section class="admin-page">
     <header class="page-head">
-      <div>
-        <h1 class="page-title">{{ $t('cityManagement2') }}</h1>
-        <p class="page-subtitle">{{ $t('manageSupportedCitiesUsedForShopsAndFiltering') }}</p>
-      </div>
       <button type="button" class="btn btn-primary btn-block" @click="openCreate">
         <i class="fa-solid fa-plus" aria-hidden="true"></i>
         <span>{{ $t('addCity') }}</span>
@@ -223,7 +220,7 @@ onMounted(load)
       <div class="card-head">
         <div>
           <h2 class="card-title">{{ $t('cities') }}</h2>
-          <p class="card-subtitle">{{ filtered.length }} total</p>
+          <p class="card-subtitle">{{ $t('totalCount', { count: filtered.length }) }}</p>
         </div>
       </div>
 
@@ -245,7 +242,7 @@ onMounted(load)
           </thead>
           <tbody>
             <tr v-for="c in paged" :key="c.id ?? 'd-' + c.name">
-              <td class="shop-cell">
+              <td :data-label="$t('city')" class="shop-cell">
                 <span class="shop-icon square" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span>
                 <div class="shop-meta">
                   <div class="shop-name">
@@ -255,13 +252,13 @@ onMounted(load)
                   <div class="shop-id">ID: {{ c.id ?? '—' }}</div>
                 </div>
               </td>
-              <td>
+              <td :data-label="$t('shops2')">
                 <span class="badge" :class="{ 'badge--accent': c.shopCount > 0 }">
-                  {{ c.shopCount || 0 }} shop{{ c.shopCount === 1 ? '' : 's' }}
+                  {{ $t('shopCountLabel', c.shopCount || 0) }}
                 </span>
               </td>
-              <td class="muted">{{ String(c.created_at || '').slice(0, 10) || '—' }}</td>
-              <td class="actions">
+              <td :data-label="$t('created')" class="muted">{{ String(c.created_at || '').slice(0, 10) || '—' }}</td>
+              <td :data-label="$t('actions2')" class="actions">
                 <button type="button" class="icon-action" :title="$t('view')" :aria-label="$t('view')" @click="openView(c)"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
                 <template v-if="c.id != null && !c.derived">
                   <button type="button" class="icon-action" :title="$t('edit')" :aria-label="$t('edit')" @click="openEdit(c)"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></button>
@@ -278,7 +275,7 @@ onMounted(load)
 
       <div class="table-footer">
         <div class="muted">
-          SHOWING {{ filtered.length ? (page - 1) * perPage + 1 : 0 }} TO {{ Math.min(page * perPage, filtered.length) }} OF {{ filtered.length }} CITIES
+          {{ $t('showingRange', { from: filtered.length ? (page - 1) * perPage + 1 : 0, to: Math.min(page * perPage, filtered.length), total: filtered.length }) }}
         </div>
         <div class="pager">
           <button type="button" class="pager-btn" :disabled="page === 1" :aria-label="$t('adminPanel.common.prevPage')" @click="page -= 1">‹</button>
@@ -292,7 +289,7 @@ onMounted(load)
       <div class="modal">
         <div class="modal-head">
           <div>
-            <div class="modal-title">{{ showEdit ? 'Edit City' : 'Create City' }}</div>
+            <div class="modal-title">{{ showEdit ? $t('uiEditCity') : $t('createCity') }}</div>
             <div class="modal-sub">{{ $t('cityNameMustBeUnique') }}</div>
           </div>
           <button type="button" class="icon-action" :title="$t('adminPanel.common.close')" :aria-label="$t('adminPanel.common.close')" @click="closeModals"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
@@ -301,7 +298,7 @@ onMounted(load)
         <div class="modal-body form-grid">
           <label class="field span-2">
             <span class="field-label">{{ $t('name') }}</span>
-            <input v-model="form.name" type="text" placeholder="Phnom Penh" />
+            <input v-model="form.name" type="text" :placeholder="$t('uiPhnomPenh')" />
           </label>
         </div>
 
@@ -338,7 +335,7 @@ onMounted(load)
 
     <ConfirmModal
       v-model="showDeleteConfirm"
-      title="Delete City"
+      :title="$t('uiDeleteCity')"
       :message="deleteMessage"
       cancel-text="Cancel"
       confirm-text="Yes"
@@ -356,17 +353,15 @@ onMounted(load)
 }
 
 .detail-card {
-  background: #f8fafc;
+  background: #f7f7f9;
   border: 1px solid var(--mp-border);
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 14px;
 }
 
 .detail-label {
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #64748b;
+  font-size: 0.875rem;
+  color: #636874;
   display: block;
   margin-bottom: 4px;
 }

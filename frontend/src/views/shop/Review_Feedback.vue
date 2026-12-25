@@ -232,11 +232,6 @@ const getRatingDistribution = (ratings) => {
 
 <template>
   <div class="reviews-container">
-    <!-- Page Title -->
-    <div class="page-header">
-      <h1 class="page-title">{{ $t('reviewsFeedback') }}</h1>
-      <p class="page-subtitle">{{ $t('manageCustomerFeedbackAndVehicleRatings') }}</p>
-    </div>
     <!-- Tab Navigation -->
     <div class="tab-navigation">
       <div class="tabs-left">
@@ -486,8 +481,8 @@ const getRatingDistribution = (ratings) => {
 .feedback-empty {
   padding: 28px 16px;
   text-align: center;
-  color: #64748b;
-  font-size: 0.9rem;
+  color: #636874;
+  font-size: 1rem;
 }
 
 /* Page Header */
@@ -498,18 +493,14 @@ const getRatingDistribution = (ratings) => {
 .page-title {
   font-size: 1.3rem;
   font-weight: 700;
-  color: #1e293b;
+  color: #23262d;
   margin: 0;
-  background: linear-gradient(135deg, #2563eb 0%, #2563eb 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
 }
 
 .page-subtitle {
-  color: #64748b;
+  color: #636874;
   margin: 4px 0 0 0;
-  font-size: 0.88rem;
+  font-size: 1rem;
 }
 
 /* Search Bar */
@@ -529,23 +520,23 @@ const getRatingDistribution = (ratings) => {
   transform: translateY(-50%);
   width: 20px;
   height: 20px;
-  color: #64748b;
+  color: #636874;
 }
 
 .search-input {
   width: 100%;
   padding: 12px 16px 12px 44px;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  font-size: 0.85rem;
+  border: 1px solid #d9dbe0;
+  border-radius: 4px;
+  font-size: 0.9375rem;
   background: #fff;
   transition: all 0.2s;
 }
 
 .search-input:focus {
   outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: #1639b8;
+  box-shadow: 0 0 0 3px rgba(42, 80, 214, 0.1);
 }
 
 .comment{
@@ -553,7 +544,7 @@ const getRatingDistribution = (ratings) => {
 }
 
 .search-input::placeholder {
-  color: #94a3b8;
+  color: #858a96;
 }
 
 /* Tab Navigation */
@@ -564,8 +555,8 @@ const getRatingDistribution = (ratings) => {
   gap: 12px;
   margin-bottom: 28px;
   padding: 8px;
-  background: #f8fafc;
-  border-radius: 16px;
+  background: #f7f7f9;
+  border-radius: 6px;
 }
 
 .tabs-left {
@@ -580,11 +571,11 @@ const getRatingDistribution = (ratings) => {
   padding: 10px 20px;
   border: none;
   background: transparent;
-  color: #64748b;
-  font-size: 0.85rem;
+  color: #636874;
+  font-size: 0.9375rem;
   font-weight: 600;
   cursor: pointer;
-  border-radius: 12px;
+  border-radius: 4px;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -594,14 +585,14 @@ const getRatingDistribution = (ratings) => {
 }
 
 .tab-btn:hover {
-  color: #1e293b;
-  background: #e2e8f0;
+  color: #23262d;
+  background: #d9dbe0;
 }
 
 .tab-btn.active {
   color: #fff;
-  background: linear-gradient(135deg, #2563eb 0%, #2563eb 100%);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+  background: #1639b8;
+  box-shadow: none;
 }
 
 .tab-badge {
@@ -611,11 +602,11 @@ const getRatingDistribution = (ratings) => {
   min-width: 24px;
   height: 24px;
   padding: 0 8px;
-  background: #e2e8f0;
-  color: #64748b;
-  font-size: 0.75rem;
+  background: #d9dbe0;
+  color: #636874;
+  font-size: 0.875rem;
   font-weight: 700;
-  border-radius: 12px;
+  border-radius: 4px;
 }
 
 .tab-btn.active .tab-badge {
@@ -633,12 +624,12 @@ const getRatingDistribution = (ratings) => {
 
 .stat-card {
   background: #fff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d9dbe0;
   padding: 8px 12px;
   text-align: center;
-  border-radius: 18px;
+  border-radius: 6px;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 2px 6px rgba(20, 22, 27, 0.04);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -652,7 +643,7 @@ const getRatingDistribution = (ratings) => {
 
 .stat-card.main-stat {
   background: #fff;
-  border: 2px solid #2563eb;
+  border: 2px solid #1639b8;
 }
 
 .stat-card.border-green {
@@ -660,7 +651,7 @@ const getRatingDistribution = (ratings) => {
 }
 
 .stat-card.border-purple {
-  border: 2px solid #2563eb;
+  border: 2px solid #1639b8;
 }
 
 .stat-icon {
@@ -670,19 +661,19 @@ const getRatingDistribution = (ratings) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(59, 130, 246, 0.1);
-  border-radius: 10px;
-  color: #2563eb;
+  background: rgba(42, 80, 214, 0.1);
+  border-radius: 4px;
+  color: #1639b8;
 }
 
 .stat-icon.secondary {
-  background: rgba(37, 99, 235, 0.1);
-  color: #2563eb;
+  background: rgba(22, 57, 184, 0.1);
+  color: #1639b8;
 }
 
 .stat-card.main-stat .stat-icon {
-  background: rgba(59, 130, 246, 0.1);
-  color: #2563eb;
+  background: rgba(42, 80, 214, 0.1);
+  color: #1639b8;
 }
 
 .stat-icon svg {
@@ -698,23 +689,23 @@ const getRatingDistribution = (ratings) => {
 }
 
 .stat-card.main-stat .stat-value {
-  color: #1e293b;
+  color: #23262d;
   font-size: 1.1rem;
 }
 
 .stat-card.main-stat .stat-label {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
 }
 
 .stat-label {
-  font-size: 0.8rem;
-  color: #64748b;
+  font-size: 0.9375rem;
+  color: #636874;
   margin-top: 4px;
   font-weight: 700;
 }
 
 .stat-card.main-stat .stat-label {
-  color: #64748b;
+  color: #636874;
 }
 
 .stat-card.main-stat .star-rating {
@@ -727,7 +718,7 @@ const getRatingDistribution = (ratings) => {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb 0%, #2563eb 100%);
+  background: #1639b8;
   color: #fff;
   display: flex;
   align-items: center;
@@ -740,7 +731,7 @@ const getRatingDistribution = (ratings) => {
 .customer-avatar.small {
   width: 36px;
   height: 36px;
-  font-size: 0.875rem;
+  font-size: 1rem;
 }
 
 /* Feedback Table */
@@ -749,29 +740,29 @@ const getRatingDistribution = (ratings) => {
 }
 
 .feedback-card {
-  background: linear-gradient(180deg, #fefefe 0%, #eff6ff 100%);
+  background: #fefefe;
   border: none;
-  border-radius: 20px;
+  border-radius: 6px;
   padding: 20px;
-  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.1);
+  box-shadow: 0 20px 45px rgba(20, 22, 27, 0.1);
 }
 
 .feedback-card-heading h2 {
   margin: 0;
   font-size: 1.15rem;
-  color: #0f172a;
+  color: #14161b;
   font-weight: 700;
 }
 
 .feedback-card-heading p {
   margin: 6px 0 0;
-  color: #64748b;
-  font-size: 0.88rem;
+  color: #636874;
+  font-size: 1rem;
 }
 
 .feedback-table {
   margin-top: 18px;
-  border-radius: 20px;
+  border-radius: 6px;
   overflow: hidden;
   background: #fff;
   position: relative;
@@ -783,8 +774,8 @@ const getRatingDistribution = (ratings) => {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: 20px;
-  border: 1px solid rgba(59, 130, 246, 0.12);
+  border-radius: 6px;
+  border: 1px solid rgba(42, 80, 214, 0.12);
   pointer-events: none;
 }
 
@@ -805,26 +796,24 @@ const getRatingDistribution = (ratings) => {
   right: 24px;
   bottom: 0;
   height: 1px;
-  background: linear-gradient(90deg, rgba(59, 130, 246, 0.08), rgba(59, 130, 246, 0));
+  background: #d9dbe0;
 }
 
 .feedback-table-row.header {
   background: transparent;
-  font-size: 0.85rem;
+  font-size: 0.9375rem;
   font-weight: 600;
-  color: #475569;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  color: #4c505b;
 }
 
 .feedback-table-row.header .cell {
-  font-size: 0.85rem;
+  font-size: 0.9375rem;
 }
 
 .feedback-table-row.header .cell.rating {
   background: transparent;
   padding: 0;
-  color: #0f172a;
+  color: #14161b;
   font-weight: 700;
   justify-content: flex-start;
   border: none;
@@ -860,29 +849,27 @@ const getRatingDistribution = (ratings) => {
 
 .cell.vehicle-name div {
   font-weight: 600;
-  color: #0f172a;
-  font-size: 0.95rem;
+  color: #14161b;
+  font-size: 1rem;
 }
 
 .cell .label {
-  font-size: 0.65rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #94a3b8;
+  font-size: 0.875rem;
+  color: #858a96;
 }
 
 .table-avatar {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, #38bdf8, #2563eb);
+  background: #1639b8;
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
   margin-right: 12px;
-  box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+  box-shadow: none;
   overflow: hidden;
 }
 
@@ -899,19 +886,19 @@ const getRatingDistribution = (ratings) => {
 
 .provider-name {
   font-weight: 600;
-  color: #0f172a;
+  color: #14161b;
 }
 
 .provider-stars {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.8rem;
-  color: #94a3b8;
+  font-size: 0.9375rem;
+  color: #858a96;
 }
 
 .provider-stars .star {
-  font-size: 0.9rem;
+  font-size: 1rem;
   color: #facc15;
 }
 
@@ -923,7 +910,7 @@ const getRatingDistribution = (ratings) => {
 
 .rating-score {
   font-weight: 700;
-  color: #0f172a;
+  color: #14161b;
 }
 
 .rating-stars {
@@ -933,8 +920,8 @@ const getRatingDistribution = (ratings) => {
 
 
 .rating-stars .star {
-  font-size: 1rem;
-  color: #cbd5e1;
+  font-size: 1.0625rem;
+  color: #c3c6cd;
 }
 
 .rating-stars .star.filled {
@@ -951,19 +938,17 @@ const getRatingDistribution = (ratings) => {
 }
 
 .rating-pill-title {
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #0f172a;
+  font-size: 0.875rem;
+  color: #14161b;
 }
 
 .comment-icon {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #0f172a;
+  color: #14161b;
   cursor: pointer;
-  font-size: 0.85rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   padding: 0;
 }
@@ -975,20 +960,18 @@ const getRatingDistribution = (ratings) => {
 }
 
 .comment-label {
-  text-transform: uppercase;
-  font-size: 0.82rem;
-  letter-spacing: 0.08em;
-  color: #0f172a;
+  font-size: 0.9375rem;
+  color: #14161b;
 }
 
 .comment-icon:hover {
-  color: #0f172a;
+  color: #14161b;
 }
 
 .table-action-btn {
   background: transparent;
   border: none;
-  color: #1e293b;
+  color: #23262d;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -1015,8 +998,8 @@ const getRatingDistribution = (ratings) => {
 /* Vehicle Rating Card */
 .vehicle-rating-card {
   background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border: 1px solid #d9dbe0;
+  border-radius: 4px;
   padding: 16px;
   margin-bottom: 12px;
   transition: all 0.3s ease;
@@ -1031,16 +1014,16 @@ const getRatingDistribution = (ratings) => {
   gap: 12px;
   align-items: center;
   padding-bottom: 12px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #d9dbe0;
 }
 
 .vehicle-image {
   width: 80px;
   height: 60px;
-  border-radius: 8px;
+  border-radius: 4px;
   overflow: hidden;
   flex-shrink: 0;
-  background: #f1f5f9;
+  background: #f1f2f4;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
@@ -1054,7 +1037,7 @@ const getRatingDistribution = (ratings) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #94a3b8;
+  color: #858a96;
 }
 
 .vehicle-image.placeholder svg {
@@ -1071,9 +1054,9 @@ const getRatingDistribution = (ratings) => {
 }
 
 .vehicle-name {
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 700;
-  color: #1e293b;
+  color: #23262d;
   display: inline;
 }
 
@@ -1085,13 +1068,13 @@ const getRatingDistribution = (ratings) => {
 
 .rating-value {
   font-weight: 700;
-  color: #1e293b;
-  font-size: 1rem;
+  color: #23262d;
+  font-size: 1.0625rem;
 }
 
 .rating-count {
-  color: #94a3b8;
-  font-size: 0.875rem;
+  color: #858a96;
+  font-size: 1rem;
 }
 
 .vehicle-right {
@@ -1102,9 +1085,9 @@ const getRatingDistribution = (ratings) => {
 }
 
 .rating-number {
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 700;
-  color: #1e293b;
+  color: #23262d;
 }
 
 .rating-progress {
@@ -1120,7 +1103,7 @@ const getRatingDistribution = (ratings) => {
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(135deg, #facc15 0%, #d97706 100%);
+  background: #ffd02e;
   border-radius: 4px;
   transition: width 0.5s ease;
 }
@@ -1131,9 +1114,9 @@ const getRatingDistribution = (ratings) => {
 }
 
 .reviews-title {
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 700;
-  color: #475569;
+  color: #4c505b;
   margin: 0 0 16px 0;
   display: flex;
   align-items: center;
@@ -1143,15 +1126,15 @@ const getRatingDistribution = (ratings) => {
 .reviews-title svg {
   width: 20px;
   height: 20px;
-  color: #2563eb;
+  color: #1639b8;
 }
 
 .rating-item {
   padding: 18px;
   background: #fff;
-  border-radius: 20px;
+  border-radius: 6px;
   margin-bottom: 14px;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 12px 30px rgba(20, 22, 27, 0.06);
 }
 
 .rating-item:last-child {
@@ -1172,7 +1155,7 @@ const getRatingDistribution = (ratings) => {
 }
 
 .rating-info .customer-name {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   margin: 0;
 }
 
@@ -1181,8 +1164,8 @@ const getRatingDistribution = (ratings) => {
 }
 
 .empty-subtitle {
-  font-size: 0.875rem;
-  color: #94a3b8;
+  font-size: 1rem;
+  color: #858a96;
   margin-top: 4px;
 }
 
@@ -1208,14 +1191,14 @@ const getRatingDistribution = (ratings) => {
   align-items: center;
   justify-content: center;
   padding: 80px 20px;
-  color: #64748b;
+  color: #636874;
 }
 
 .spinner {
   width: 48px;
   height: 48px;
-  border: 4px solid #e2e8f0;
-  border-top-color: #2563eb;
+  border: 4px solid #d9dbe0;
+  border-top-color: #1639b8;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -1228,7 +1211,7 @@ const getRatingDistribution = (ratings) => {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.7);
+  background: rgba(20, 22, 27, 0.7);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -1239,7 +1222,7 @@ const getRatingDistribution = (ratings) => {
 
 .modal-content {
   background: #fff;
-  border-radius: 24px;
+  border-radius: 6px;
   width: 100%;
   max-width: 500px;
   overflow: hidden;
@@ -1251,13 +1234,13 @@ const getRatingDistribution = (ratings) => {
   align-items: center;
   justify-content: space-between;
   padding: 24px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #d9dbe0;
 }
 
 .modal-header h2 {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #1e293b;
+  color: #23262d;
   margin: 0;
 }
 
@@ -1268,16 +1251,16 @@ const getRatingDistribution = (ratings) => {
   align-items: center;
   justify-content: center;
   border: none;
-  border-radius: 12px;
-  background: #f8fafc;
-  color: #64748b;
+  border-radius: 4px;
+  background: #f7f7f9;
+  color: #636874;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .close-btn:hover {
-  background: #e2e8f0;
-  color: #1e293b;
+  background: #d9dbe0;
+  color: #23262d;
 }
 
 .close-btn svg {
@@ -1294,16 +1277,16 @@ const getRatingDistribution = (ratings) => {
 }
 
 .review-text {
-  color: #475569;
-  font-size: 0.9375rem;
+  color: #4c505b;
+  font-size: 1rem;
   margin: 8px 0 0;
 }
 
 .reply-form label {
   display: block;
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 600;
-  color: #475569;
+  color: #4c505b;
   margin-bottom: 8px;
 }
 
@@ -1311,17 +1294,17 @@ const getRatingDistribution = (ratings) => {
   width: 100%;
   min-height: 140px;
   padding: 16px;
-  border: 2px solid #e2e8f0;
-  border-radius: 12px;
-  font-size: 0.9375rem;
-  color: #1e293b;
+  border: 2px solid #d9dbe0;
+  border-radius: 4px;
+  font-size: 1rem;
+  color: #23262d;
   resize: vertical;
   transition: border-color 0.2s;
 }
 
 .reply-form textarea:focus {
   outline: none;
-  border-color: #2563eb;
+  border-color: #1639b8;
 }
 
 .modal-footer {
@@ -1329,41 +1312,92 @@ const getRatingDistribution = (ratings) => {
   justify-content: flex-end;
   gap: 12px;
   padding: 20px 24px;
-  border-top: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border-top: 1px solid #d9dbe0;
+  background: #f7f7f9;
 }
 
 .cancel-btn {
   padding: 12px 24px;
-  border: 2px solid #e2e8f0;
-  border-radius: 12px;
+  border: 2px solid #d9dbe0;
+  border-radius: 4px;
   background: #fff;
-  color: #64748b;
-  font-size: 0.9375rem;
+  color: #636874;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .cancel-btn:hover {
-  background: #f1f5f9;
-  border-color: #cbd5e1;
+  background: #f1f2f4;
+  border-color: #c3c6cd;
 }
 
 .save-btn {
   padding: 12px 24px;
   border: none;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #2563eb 0%, #2563eb 100%);
+  border-radius: 4px;
+  background: #1639b8;
   color: #fff;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .save-btn:hover {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  background: #1639b8;
   transform: translateY(-1px);
+}
+
+.table-avatar {
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .tab-navigation {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .tabs-left {
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    flex: none;
+  }
+
+  .search-bar,
+  .search-input-wrapper,
+  .search-input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .feedback-table-row.header {
+    display: none;
+  }
+
+  .feedback-table-row {
+    grid-template-columns: 1fr auto;
+    gap: 8px 16px;
+    padding: 16px 0;
+  }
+
+  .feedback-table-row .cell.provider {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+
+  .feedback-table-row .cell.date,
+  .feedback-table-row .cell.comment {
+    justify-self: end;
+  }
+
+  .feedback-table-row .cell.vehicle-name {
+    order: -1;
+  }
 }
 </style>

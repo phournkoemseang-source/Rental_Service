@@ -53,8 +53,8 @@ const logoClass = computed(() => [
 .app-logo__mark {
   width: 56px;
   height: 56px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #39A9E1, #2563eb);
+  border-radius: 6px;
+  background: linear-gradient(135deg, #39A9E1, #1639b8);
   color: #fff;
   display: inline-flex;
   align-items: center;
@@ -80,7 +80,7 @@ const logoClass = computed(() => [
   font-size: 0.65rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #64748b;
+  color: #636874;
 }
 
 .app-logo__image {

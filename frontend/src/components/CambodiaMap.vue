@@ -1,5 +1,9 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { provinceName } from '@/utils/provinces'
+
+const { locale } = useI18n()
 
 const props = defineProps({
   shops: { type: Array, default: () => [] },
@@ -263,9 +267,9 @@ onMounted(async () => {
       class="map-tooltip"
       :style="{ left: tooltipPos.x + 'px', top: tooltipPos.y + 'px' }"
     >
-      <strong>{{ tooltipInfo.name }}</strong>
+      <strong>{{ provinceName(tooltipInfo.name, locale) }}</strong>
       <span v-if="tooltipInfo.shopCount > 0">
-        {{ tooltipInfo.shopCount }} {{ tooltipInfo.shopCount === 1 ? 'shop' : 'shops' }}
+        {{ $t('shopCountLabel', tooltipInfo.shopCount) }}
       </span>
       <span v-else>{{ $t('noShopsYet') }}</span>
     </div>
@@ -292,23 +296,20 @@ onMounted(async () => {
 
 
 .province-path {
-  fill: #e8edf3;
-  stroke: #c5cdd8;
-  stroke-width: 0.8;
+  fill: #dde3f9;
+  stroke: #fff;
+  stroke-width: 1.6;
   cursor: pointer;
   transition: fill 0.25s ease, stroke 0.25s ease;
 }
 
 .province-path:hover,
 .province-path.hovered {
-  fill: #d4dce8;
-  stroke: #94a3b8;
+  fill: #9db0ec;
 }
 
 .province-path.selected {
-  fill: #dbeafe;
-  stroke: #2563eb;
-  stroke-width: 1.5;
+  fill: #1639b8;
 }
 
 .shop-pin-group {
@@ -321,7 +322,7 @@ onMounted(async () => {
 }
 
 .shop-pin-group.pin-selected {
-  filter: drop-shadow(0 2px 6px rgba(37, 99, 235, 0.5));
+  filter: drop-shadow(0 2px 6px rgba(22, 57, 184, 0.5));
 }
 
 .pin-shadow {
@@ -329,24 +330,24 @@ onMounted(async () => {
 }
 
 .pin-body {
-  fill: #2563eb;
-  stroke: #fff;
+  fill: #ffd02e;
+  stroke: #14161b;
   stroke-width: 1.5;
   transition: fill 0.2s ease;
 }
 
 .shop-pin-group:hover .pin-body {
-  fill: #1d4ed8;
+  fill: #ffde6b;
 }
 
 .pin-dot {
-  fill: #fff;
+  fill: #14161b;
 }
 
 .map-tooltip {
   position: absolute;
   background: #fff;
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 8px 14px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
   pointer-events: none;
@@ -359,12 +360,12 @@ onMounted(async () => {
 }
 
 .map-tooltip strong {
-  color: #1e293b;
+  color: #23262d;
   font-weight: 700;
 }
 
 .map-tooltip span {
-  color: #64748b;
+  color: #636874;
   font-size: 0.8rem;
 }
 </style>

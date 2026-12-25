@@ -1,947 +1,159 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
-import { useI18n } from "vue-i18n";
-import { shopApi, cityApi } from "@/services/api";
-import { useToast } from "@/composables/useToast";
-import { extractCoordinatesFromMapUrl } from "@/utils/shopLocation";
-import "../../css/Myshop.css";
+import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { shopApi } from '@/services/api'
+import { useToast } from '@/composables/useToast'
+import { shrinkImage } from '@/utils/shrinkImage'
+import ShopSetup from '@/components/shop/ShopSetup.vue'
+import '@/css/ShopSetup.css'
 
-const emit = defineEmits(["changed", "navigate"]);
-const { t } = useI18n();
-const toast = useToast();
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const emit = defineEmits(['changed', 'navigate'])
+const { t } = useI18n()
+const toast = useToast()
 
-const CAMBODIA_PROVINCES = [
-  'Banteay Meanchey', 'Battambang', 'Kampong Cham', 'Kampong Chhnang',
-  'Kampong Speu', 'Kampong Thom', 'Kampot', 'Kandal', 'Kep',
-  'Koh Kong', 'Kratie', 'Mondulkiri', 'Oddar Meanchey', 'Pailin',
-  'Phnom Penh', 'Preah Sihanouk', 'Preah Vihear', 'Prey Veng',
-  'Pursat', 'Ratanakiri', 'Siem Reap', 'Stung Treng', 'Svay Rieng',
-  'Takeo', 'Tboung Khmum'
-]
+const shop = ref(null)
+const loading = ref(true)
+const failed = ref(false)
+const setupStep = ref(0)
+const savingPhoto = ref(false)
+const photoBroken = ref(false)
+const photoInput = ref(null)
 
-const provinces = ref([...CAMBODIA_PROVINCES])
+const photo = computed(() => (photoBroken.value ? '' : shop.value?.img_url_full || ''))
+const place = computed(() => shop.value?.city?.name || shop.value?.location || '')
+const fullAddress = computed(() => {
+  const address = shop.value?.address || ''
+  return !place.value || address.includes(place.value) ? address : [address, place.value].filter(Boolean).join(', ')
+})
+const hasPin = computed(() => Boolean(shop.value?.latitude && shop.value?.longitude))
+const isLive = computed(() => String(shop.value?.status || '').toLowerCase() === 'active')
+const mapSrc = computed(() => {
+  const lat = Number(shop.value?.latitude)
+  const lng = Number(shop.value?.longitude)
+  return `https://www.openstreetmap.org/export/embed.html?bbox=${lng - 0.01},${lat - 0.006},${lng + 0.01},${lat + 0.006}&layer=mapnik&marker=${lat},${lng}`
+})
 
-const shop = ref(null);
-const shopLoaded = ref(false);
-const ownerName = ref("");
-const ownerEmail = ref("");
-const ownerVerified = ref(false);
-const detectingLocation = ref(false);
+const items = computed(() => [
+  { key: 'photo', icon: 'fa-camera', done: Boolean(photo.value), value: '', run: () => photoInput.value?.click() },
+  { key: 'phone', icon: 'fa-phone', done: Boolean(shop.value?.phone), value: shop.value?.phone, run: () => { setupStep.value = 1 } },
+  { key: 'place', icon: 'fa-location-dot', done: hasPin.value, value: fullAddress.value, run: () => { setupStep.value = 2 } },
+  { key: 'qr', icon: 'fa-qrcode', done: Boolean(shop.value?.qr_img_url_full), value: '', run: () => emit('navigate', 'payment-qr') }
+])
+const missing = computed(() => items.value.filter((item) => !item.done).length)
 
-// Computed property to check if shop exists
-const hasShop = computed(() => !!shop.value);
-
-const showCreateModal = ref(false);
-const showSingleShopAlert = ref(false);
-const loading = ref(false);
-const error = ref("");
-const shopImageFile = ref(null);
-const shopImagePreview = ref("");
-const changeImagePreview = ref("");
-const shopImageLoadFailed = ref(false);
-const shopImageInputRef = ref(null);
-const isShopImageDragOver = ref(false);
-const changeImageInputRef = ref(null);
-const isUpdatingImage = ref(false);
-
-const createForm = reactive({
-  name: "",
-  phone: "",
-  description: "",
-  address: "",
-  location: "",
-  latitude: "",
-  longitude: "",
-  map_url: "",
-  instagram: "",
-  facebook: "",
-  img_url: "",
-});
-
-const getCachedShop = (ownerId) => {
-  if (!ownerId) return null;
+const load = async () => {
+  failed.value = false
   try {
-    const raw = localStorage.getItem(`myshop_cache_${ownerId}`);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed : null;
+    const { data } = await shopApi.getMyShop()
+    shop.value = data?.id ? data : null
+    photoBroken.value = false
   } catch {
-    return null;
-  }
-};
-
-const setCachedShop = (ownerId, shopData) => {
-  if (!ownerId) return;
-  try {
-    if (!shopData) {
-      localStorage.removeItem(`myshop_cache_${ownerId}`);
-      return;
-    }
-    localStorage.setItem(`myshop_cache_${ownerId}`, JSON.stringify(shopData));
-  } catch {
-    // Ignore cache write errors.
-  }
-};
-
-const getStoredUser = () => {
-  try {
-    const rawUser = localStorage.getItem("user");
-    if (!rawUser) return null;
-    const parsed = JSON.parse(rawUser);
-    return parsed && typeof parsed === "object" ? parsed : null;
-  } catch {
-    return null;
-  }
-};
-
-const getUserId = () => {
-  const rawUser = localStorage.getItem("user");
-  if (!rawUser) return 1;
-
-  try {
-    const parsed = JSON.parse(rawUser);
-    return parsed.id || 1;
-  } catch {
-    return 1;
-  }
-};
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || `${window.location.origin}/api`;
-const API_ROOT = API_BASE_URL.replace(/\/api\/?$/, "").replace(/\/$/, "");
-
-const getShopImageUrl = (url) => {
-  if (!url) return "";
-  // If it's already a data URL or full URL, return as-is
-  const value = String(url).trim();
-  if (!value) return "";
-  if (/^(data:image|blob:)/i.test(value)) return value;
-  if (/^https?:\/\//i.test(value)) return value;
-  // For relative paths, normalize common Laravel storage variants
-  const cleanUrl = value.replace(/^\/+/, "");
-  if (cleanUrl.startsWith("storage/app/public/")) {
-    return `${API_ROOT}/storage/${cleanUrl.replace(/^storage\/app\/public\//, "")}`;
-  }
-  if (cleanUrl.startsWith("app/public/")) {
-    return `${API_ROOT}/storage/${cleanUrl.replace(/^app\/public\//, "")}`;
-  }
-  if (cleanUrl.startsWith("storage/")) return `${API_ROOT}/${cleanUrl}`;
-  if (cleanUrl.startsWith("public/")) {
-    return `${API_ROOT}/storage/${cleanUrl.replace(/^public\//, "")}`;
-  }
-  return `${API_ROOT}/storage/${cleanUrl}`;
-};
-
-const loadMyShop = async () => {
-  const ownerId = getUserId();
-  const storedUser = getStoredUser();
-  ownerName.value = storedUser?.name || "N/A";
-  ownerEmail.value = storedUser?.email || "";
-  ownerVerified.value = Boolean(storedUser?.is_verified);
-
-  shop.value = null;
-  const cachedShop = getCachedShop(ownerId);
-  if (cachedShop) {
-    shop.value = cachedShop;
-  }
-
-  try {
-    const response = await shopApi.getMyShop();
-    const data = response.data;
-    if (!data || (response.status && response.status === 204)) {
-      shop.value = null;
-      setCachedShop(ownerId, null);
-      return;
-    }
-
-    shop.value = data;
-    shopImageLoadFailed.value = false;
-    setCachedShop(ownerId, data);
-    ownerName.value =
-      shop.value?.owner_name ||
-      shop.value?.owner?.name ||
-      storedUser?.name ||
-      "N/A";
-    ownerEmail.value =
-      shop.value?.owner_email ||
-      storedUser?.email ||
-      ownerEmail.value ||
-      "";
-  } catch (e) {
-    console.error("Failed to load shop", e);
-    if (!cachedShop) {
-      shop.value = null;
-    }
-    ownerName.value = storedUser?.name || "N/A";
-    toast.error(t("failedToLoadShop"));
+    failed.value = true
   } finally {
-    shopLoaded.value = true;
-  }
-};
-
-const resetForm = () => {
-  createForm.name = "";
-  createForm.phone = "";
-  createForm.description = "";
-  createForm.address = "";
-  createForm.location = "";
-  createForm.latitude = "";
-  createForm.longitude = "";
-  createForm.map_url = "";
-  createForm.instagram = "";
-  createForm.facebook = "";
-  createForm.img_url = "";
-  shopImageFile.value = null;
-  if (shopImagePreview.value) {
-    URL.revokeObjectURL(shopImagePreview.value);
-    shopImagePreview.value = "";
-  }
-  error.value = "";
-};
-
-const validateCreateForm = () => {
-  const name = createForm.name.trim();
-  const address = createForm.address.trim();
-  const phone = createForm.phone.trim();
-  const description = createForm.description.trim();
-
-  if (!name || !address || !phone || !description) {
-    return false;
-  }
-
-  // Basic phone validation - just check length
-  return phone.length >= 7;
-};
-
-const syncCoordinatesFromMapUrl = () => {
-  const coords = extractCoordinatesFromMapUrl(createForm.map_url)
-  if (!coords) return
-  createForm.latitude = String(coords.lat)
-  createForm.longitude = String(coords.lng)
-}
-
-const detectCurrentLocation = () => {
-  if (detectingLocation.value) return
-  if (!navigator?.geolocation) {
-    error.value = t("geolocationNotSupported")
-    return
-  }
-
-  detectingLocation.value = true
-  error.value = ""
-
-  navigator.geolocation.getCurrentPosition(
-    (position) => {
-      createForm.latitude = String(position.coords.latitude)
-      createForm.longitude = String(position.coords.longitude)
-      detectingLocation.value = false
-    },
-    () => {
-      detectingLocation.value = false
-      error.value = t("unableToGetLocation")
-    },
-    { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
-  )
-}
-
-watch(
-  () => createForm.map_url,
-  () => {
-    syncCoordinatesFromMapUrl()
-  }
-)
-
-const isAcceptableImage = (file) => {
-  if (!file) return false;
-  if (!String(file.type || "").startsWith("image/")) {
-    toast.error(t("selectValidImageFile"));
-    return false;
-  }
-  if (file.size > MAX_IMAGE_BYTES) {
-    toast.error(t("imageTooLarge5mb"));
-    return false;
-  }
-  return true;
-};
-
-const applyShopImageFile = (file) => {
-  if (!isAcceptableImage(file)) return;
-  if (shopImagePreview.value) {
-    URL.revokeObjectURL(shopImagePreview.value);
-  }
-  shopImageFile.value = file;
-  createForm.img_url = "";
-  shopImagePreview.value = URL.createObjectURL(file);
-  error.value = "";
-};
-
-const onShopImageChange = (event) => {
-  const file = event.target.files?.[0] || null;
-  applyShopImageFile(file);
-};
-
-const onShopImageDrop = (event) => {
-  isShopImageDragOver.value = false;
-  const file = event.dataTransfer?.files?.[0] || null;
-  applyShopImageFile(file);
-};
-
-const openCreateModal = () => {
-  resetForm();
-  // Pre-fill phone from user if available
-  const storedUser = getStoredUser();
-  if (storedUser?.phone) {
-    createForm.phone = storedUser.phone;
-  }
-  showCreateModal.value = true;
-};
-
-const handleCreateClick = () => {
-  if (hasShop.value) {
-    showSingleShopAlert.value = true;
-    return;
-  }
-  openCreateModal();
-};
-
-const closeCreateModal = () => {
-  showCreateModal.value = false;
-  error.value = "";
-};
-
-const triggerChangeImagePicker = () => {
-  if (changeImageInputRef.value) {
-    changeImageInputRef.value.value = "";
-    changeImageInputRef.value.click();
-  }
-};
-
-const setChangeImagePreview = (file) => {
-  if (changeImagePreview.value) {
-    URL.revokeObjectURL(changeImagePreview.value);
-    changeImagePreview.value = "";
-  }
-  if (!file) return;
-  changeImagePreview.value = URL.createObjectURL(file);
-};
-
-const updateShopImage = async (file) => {
-  if (!shop.value?.id) return;
-  if (!isAcceptableImage(file)) return;
-
-  isUpdatingImage.value = true;
-  error.value = "";
-  shopImageLoadFailed.value = false;
-
-  try {
-    const payload = new FormData();
-    payload.append("img_url", file);
-
-    const { data } = await shopApi.update(shop.value.id, payload);
-    const updatedShop = data?.data || data || null;
-    if (updatedShop && typeof updatedShop === "object") {
-      shop.value = updatedShop;
-      setCachedShop(getUserId(), updatedShop);
-    }
-    await loadMyShop();
-    if (changeImagePreview.value) {
-      URL.revokeObjectURL(changeImagePreview.value);
-      changeImagePreview.value = "";
-    }
-    toast.success(t("coverUpdated"));
-    emit("changed");
-  } catch (e) {
-    toast.error(e?.response?.data?.message || t("coverUpdateFailed"));
-    console.error("Update shop image error", e);
-  } finally {
-    isUpdatingImage.value = false;
-  }
-};
-
-const onChangeShopImage = async (event) => {
-  const file = event.target.files?.[0] || null;
-  if (!isAcceptableImage(file)) return;
-  setChangeImagePreview(file);
-  await updateShopImage(file);
-};
-
-const onShopImageError = () => {
-  shopImageLoadFailed.value = true;
-};
-
-const shopImageSrc = computed(() => {
-  if (changeImagePreview.value) return changeImagePreview.value;
-  if (shopImageLoadFailed.value) return "";
-  const raw =
-    shop.value?.img_url ||
-    shop.value?.image_url ||
-    shop.value?.image ||
-    shop.value?.cover ||
-    "";
-  return getShopImageUrl(raw);
-});
-
-const removeShopImage = async () => {
-  if (!shop.value?.id) return;
-
-  isUpdatingImage.value = true;
-  error.value = "";
-  if (changeImagePreview.value) {
-    URL.revokeObjectURL(changeImagePreview.value);
-    changeImagePreview.value = "";
-  }
-
-  try {
-    const payload = new FormData();
-    payload.append("remove_img", "1");
-    const { data } = await shopApi.update(shop.value.id, payload);
-    const updatedShop = data?.data || data || null;
-    if (updatedShop && typeof updatedShop === "object") {
-      shop.value = updatedShop;
-      setCachedShop(getUserId(), updatedShop);
-    }
-    await loadMyShop();
-    toast.success(t("coverRemoved"));
-    emit("changed");
-  } catch (e) {
-    toast.error(e?.response?.data?.message || t("coverRemoveFailed"));
-    console.error("Delete shop image error", e);
-  } finally {
-    isUpdatingImage.value = false;
-  }
-};
-
-const createShop = async () => {
-  if (loading.value) return;
-  if (createForm.map_url && (!createForm.latitude || !createForm.longitude)) {
-    syncCoordinatesFromMapUrl();
-  }
-
-  if (!validateCreateForm()) {
-    error.value = t("createShopRequiredFields");
-    return;
-  }
-
-  loading.value = true;
-  error.value = "";
-
-  try {
-    let payload;
-    // if an image file has been selected, use FormData to send multipart request
-    if (shopImageFile.value) {
-      payload = new FormData();
-      payload.append("owner_id", getUserId());
-      payload.append("name", createForm.name.trim());
-      payload.append("description", createForm.description.trim());
-      payload.append("address", createForm.address.trim());
-      if (createForm.location)
-        payload.append("location", createForm.location.trim());
-      if (createForm.latitude) payload.append("latitude", createForm.latitude);
-      if (createForm.longitude)
-        payload.append("longitude", createForm.longitude);
-      if (createForm.map_url) payload.append("map_url", createForm.map_url.trim());
-      payload.append("phone", createForm.phone.trim());
-      // the backend expects the field name img_url
-      payload.append("img_url", shopImageFile.value);
-    } else {
-      payload = {
-        owner_id: getUserId(),
-        name: createForm.name.trim(),
-        description: createForm.description.trim(),
-        address: createForm.address.trim(),
-        location: createForm.location.trim() || null,
-        latitude: createForm.latitude || null,
-        longitude: createForm.longitude || null,
-        map_url: createForm.map_url.trim() || null,
-        phone: createForm.phone.trim(),
-        img_url: createForm.img_url || null,
-      };
-    }
-
-    const { data: created } = await shopApi.create(payload);
-    const createdShop = created?.data || created || null;
-    if (createdShop && typeof createdShop === "object") {
-      shop.value = createdShop;
-      setCachedShop(getUserId(), createdShop);
-    }
-    await loadMyShop();
-
-    showCreateModal.value = false;
-    resetForm();
-    toast.success(t("yourShopWasCreated"));
-    // Let the dashboard reload so the onboarding disappears everywhere
-    emit("changed");
-  } catch (e) {
-    error.value = e?.response?.data?.message || t("createShopFailed");
-    console.error("Create shop error", e);
-    if (e?.response?.status === 422 && !shop.value) {
-      // e.g. "You already have a shop." — re-sync with the server
-      await loadMyShop();
-      if (shop.value) {
-        showCreateModal.value = false;
-        toast.error(error.value);
-        emit("changed");
-      }
-    }
-  } finally {
-    loading.value = false;
-  }
-};
-
-const shopStatusLabel = computed(() =>
-  String(shop.value?.status || "").toLowerCase() === "active" ? t("active") : t("inactive")
-);
-const qrImageSrc = computed(() => shop.value?.qr_img_url_full || "");
-
-const loadCities = async () => {
-  try {
-    const response = await cityApi.getAll()
-    const cities = response.data?.data || response.data || []
-    if (Array.isArray(cities) && cities.length) {
-      const apiNames = cities.map(c => c.name).filter(Boolean)
-      const merged = Array.from(new Set([...CAMBODIA_PROVINCES, ...apiNames]))
-      provinces.value = merged
-    }
-  } catch {
-    // fall back to hardcoded list
+    loading.value = false
   }
 }
 
-onMounted(async () => {
-  await Promise.all([loadMyShop(), loadCities()]);
-});
+const onPhoto = async (event) => {
+  const file = event.target.files?.[0]
+  event.target.value = ''
+  if (!file || !shop.value?.id) return
+  savingPhoto.value = true
+  try {
+    const payload = new FormData()
+    payload.append('img_url', await shrinkImage(file))
+    // Without these the server looks the pin up again from the address.
+    if (hasPin.value) {
+      payload.append('latitude', shop.value.latitude)
+      payload.append('longitude', shop.value.longitude)
+    }
+    await shopApi.update(shop.value.id, payload)
+    await load()
+    toast.success(t('shopSetup.photoSaved'))
+    emit('changed')
+  } catch (error) {
+    toast.error(error?.response?.data?.message || t('shopSetup.photoFailed'))
+  } finally {
+    savingPhoto.value = false
+  }
+}
 
-onBeforeUnmount(() => {
-  if (shopImagePreview.value) {
-    URL.revokeObjectURL(shopImagePreview.value);
-  }
-  if (changeImagePreview.value) {
-    URL.revokeObjectURL(changeImagePreview.value);
-  }
-});
+const onSaved = async () => {
+  const created = !shop.value
+  setupStep.value = 0
+  await load()
+  toast.success(created ? t('shopCreatedSuccess') : t('shopUpdatedSuccess'))
+  emit('changed')
+}
+
+onMounted(load)
 </script>
 
 <template>
-  <div class="myshop-page">
-    <div class="page-header">
-      <h1>{{ $t('myShop') }}</h1>
-      <button v-if="shopLoaded && !shop" class="create-btn" @click="handleCreateClick">{{ $t('createShop2') }}</button>
-      <button v-else-if="shop" class="create-btn" type="button" @click="emit('navigate', 'settings')">{{ $t('editShopDetails') }}</button>
+  <div class="mine">
+    <p v-if="loading" class="mine-note">{{ $t('loading') }}</p>
+
+    <div v-else-if="failed" class="mine-note">
+      <p>{{ $t('loadShopFailed') }}</p>
+      <button type="button" class="setup-btn setup-btn--main" @click="load">{{ $t('retry') }}</button>
     </div>
 
-    <div v-if="!shop && !shopLoaded" class="empty-state">
-      <p>{{ $t('loading') }}</p>
+    <div v-else-if="!shop" class="mine-start">
+      <i class="fa-solid fa-store" aria-hidden="true"></i>
+      <h2>{{ $t('shopSetup.startTitle') }}</h2>
+      <p>{{ $t('shopSetup.startText') }}</p>
+      <button type="button" class="setup-btn setup-btn--main" @click="setupStep = 1">{{ $t('shopSetup.createTitle') }}</button>
     </div>
 
-    <div v-else-if="!shop" class="empty-state">
-      <h3>{{ $t('noShopInformationYet') }}</h3>
-      <p>{{ $t('createShopInfo') }}</p>
-    </div>
+    <template v-else>
+      <input ref="photoInput" type="file" accept="image/*" hidden @change="onPhoto" />
 
-    <div v-else class="shop-card">
-      <div class="shop-settings-card">
-        <div class="shop-settings-header">
-          <div class="settings-title">
-            <span class="settings-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8">
-                <path d="M12 3v2.2"></path>
-                <path d="M12 18.8V21"></path>
-                <path d="M4.22 5.64l1.56 1.56"></path>
-                <path d="M17.22 16.64l1.56 1.56"></path>
-                <path d="M3 12h2.2"></path>
-                <path d="M18.8 12H21"></path>
-                <path d="M4.22 18.36l1.56-1.56"></path>
-                <path d="M17.22 7.36l1.56-1.56"></path>
-                <circle cx="12" cy="12" r="5"></circle>
-              </svg>
-            </span>
-            <div>
-              <h2>{{ $t('ownershipSetting') }}</h2>
-              <p>{{ $t('manageYourShopProfileDetailsAndContactInfo') }}</p>
-            </div>
-          </div>
-          <span
-            class="status-badge"
-            :class="(shop.status || 'inactive').toLowerCase()"
-          >
-            <span>{{ shopStatusLabel }}</span>
-          </span>
-        </div>
-
-        <div class="shop-settings-profile">
-          <div class="shop-avatar-stack">
-            <img
-              v-if="shopImageSrc"
-              :src="shopImageSrc"
-:alt="shop.name || $t('shopCover')"
-              class="shop-cover-image"
-              @error="onShopImageError"
-            />
-            <div v-else class="shop-cover-placeholder">
-              <svg
-                viewBox="0 0 32 32"
-                width="32"
-                height="32"
-                fill="none"
-                stroke="#94a3b8"
-                stroke-width="1.5"
-              >
-                <rect x="3" y="3" width="26" height="26" rx="4" ry="4"></rect>
-                <circle cx="10.5" cy="10.5" r="2"></circle>
-                <polyline points="27 20 17 10 5 22"></polyline>
-              </svg>
-            </div>
-            <input
-              ref="changeImageInputRef"
-              type="file"
-              accept="image/*"
-              class="hidden-file-input"
-              @change="onChangeShopImage"
-            />
-          </div>
-          <div class="profile-actions">
-            <button
-              v-if="!shop"
-              type="button"
-              class="profile-btn primary"
-              @click="handleCreateClick"
-            >{{ $t('createShop2') }}</button>
-            <button
-              v-else
-              type="button"
-              class="profile-btn primary"
-              :disabled="isUpdatingImage"
-              @click="triggerChangeImagePicker"
-            >
-              {{ isUpdatingImage ? $t('saving') : $t('changeCover') }}
-            </button>
-            <button
-              v-if="shop"
-              type="button"
-              class="profile-btn ghost"
-              :disabled="isUpdatingImage || !shopImageSrc"
-              @click="removeShopImage"
-            >{{ $t('removeCover') }}</button>
-          </div>
-        </div>
-        <p v-if="error && !showCreateModal" class="error-text">
-          {{ error }}
-        </p>
-
-        <div class="settings-form-grid">
-          <label class="settings-field">
-            <span>{{ $t('fullName') }}</span>
-            <input type="text" :value="ownerName" readonly />
-          </label>
-          <label class="settings-field">
-            <span>{{ $t('emailAddress') }}</span>
-            <div class="input-with-badge">
-              <input type="email" :value="ownerEmail" readonly />
-              <span v-if="ownerVerified" class="verified-badge">{{ $t('verified') }}</span>
-            </div>
-          </label>
-          <label class="settings-field">
-            <span>{{ $t('shopName') }}</span>
-            <input type="text" :value="shop.name || ''" readonly />
-          </label>
-          <label class="settings-field">
-            <span>{{ $t('provinceCity2') }}</span>
-            <div class="province-display">
-              <i class="fa-solid fa-location-dot province-icon"></i>
-              <span class="province-value">{{ shop.city?.name || shop.location || '—' }}</span>
-            </div>
-          </label>
-          <label class="settings-field">
-            <span>{{ $t('status') }}</span>
-            <input type="text" :value="shopStatusLabel" readonly />
-          </label>
-          <label class="settings-field">
-            <span>{{ $t('phoneNumber') }}</span>
-            <input type="text" :value="shop.phone || ''" readonly />
-          </label>
-          <label class="settings-field full">
-            <span>{{ $t('shopAddress2') }}</span>
-            <textarea rows="2" :value="shop.address || ''" readonly></textarea>
-          </label>
-        </div>
-
-        <!-- Payment QR code (read-only; managed in Settings) -->
-        <div class="shop-qr-preview">
-          <div class="shop-qr-preview__text">
-            <h3 class="location-preview-title">
-              <i class="fa-solid fa-qrcode" aria-hidden="true"></i>{{ $t('paymentQrCode') }}</h3>
-            <p>{{ qrImageSrc ? $t('paymentQrCodeHint') : $t('noQrUploadedHint') }}</p>
-            <button type="button" class="profile-btn ghost" @click="emit('navigate', 'settings')">{{ $t('changeInSettings') }}</button>
-          </div>
-          <img v-if="qrImageSrc" :src="qrImageSrc" :alt="$t('paymentQrCode')" class="shop-qr-preview__img" />
-        </div>
-
-        <!-- Shop Location Preview -->
-        <div v-if="shop && (shop.latitude || shop.longitude || shop.address)" class="shop-location-preview">
-          <h3 class="location-preview-title">
-            <i class="fa-solid fa-map-location-dot"></i>{{ $t('shopLocation2') }}</h3>
-          <div class="location-preview-content">
-            <div class="location-preview-info">
-              <p v-if="shop.address" class="location-address">
-                <i class="fa-solid fa-location-dot"></i>
-                {{ shop.address }}
-              </p>
-              <p v-if="shop.latitude && shop.longitude" class="location-coords">
-                <i class="fa-solid fa-crosshairs"></i>
-                {{ shop.latitude }}, {{ shop.longitude }}
-              </p>
-              <a
-                v-if="shop.latitude && shop.longitude"
-                :href="`https://www.google.com/maps?q=${shop.latitude},${shop.longitude}`"
-                target="_blank"
-                rel="noopener"
-                class="location-map-link"
-              >
-                <i class="fa-solid fa-arrow-up-right-from-square"></i>{{ $t('openInGoogleMaps') }}</a>
-            </div>
-            <div class="location-preview-map">
-              <iframe
-                v-if="shop.latitude && shop.longitude"
-                :src="`https://www.openstreetmap.org/export/embed.html?bbox=${Number(shop.longitude)-0.01},${Number(shop.latitude)-0.01},${Number(shop.longitude)+0.01},${Number(shop.latitude)+0.01}&layer=mapnik&marker=${shop.latitude},${shop.longitude}`"
-                width="100%"
-                height="200"
-                style="border: 0; border-radius: 12px;"
-                loading="lazy"
-:title="$t('shopLocation2')"
-              ></iframe>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div
-      v-if="showCreateModal"
-      class="modal-overlay"
-      @click.self="closeCreateModal"
-    >
-      <div class="modal-card create-shop-modal">
-        <div class="modal-header create-shop-header">
-          <div>
-            <h3>{{ $t('createNewShop') }}</h3>
-            <p class="shop-header-sub">{{ $t('addANewRentalShopPendingApprovalByDefault') }}</p>
-          </div>
-          <button
-            type="button"
-            class="close-btn"
-            @click="closeCreateModal"
-            :aria-label="$t('close')"
-          >
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
+      <section class="mine-card">
+        <div class="mine-photo" :class="{ empty: !photo }">
+          <img v-if="photo" :src="photo" :alt="shop.name" @error="photoBroken = true" />
+          <button type="button" :disabled="savingPhoto" @click="photoInput.click()">
+            <i class="fa-solid fa-camera" aria-hidden="true"></i>
+            {{ savingPhoto ? $t('saving') : photo ? $t('shopSetup.changePhoto') : $t('shopSetup.addPhoto') }}
           </button>
         </div>
-
-        <form class="create-shop-form" @submit.prevent="createShop">
-          <div class="shop-modal-grid">
-            <article class="shop-preview-card">
-              <div class="shop-preview-image">
-                <img
-                  v-if="shopImagePreview"
-                  :src="shopImagePreview"
-                  alt="Shop preview"
-                />
-                <div v-else class="shop-preview-placeholder">
-                  <svg
-                    viewBox="0 0 80 80"
-                    fill="none"
-                    stroke="#94a3b8"
-                    stroke-width="1.5"
-                  >
-                    <rect x="14" y="20" width="52" height="36" rx="12" />
-                    <path d="M24 36h32" />
-                    <path d="M32 28h16" />
-                  </svg>
-                </div>
-              </div>
-              <div class="shop-preview-info">
-                <h4>{{ createForm.name || "Untitled shop" }}</h4>
-                <p>{{ createForm.description || "Add a location and contact details" }}</p>
-                <p class="shop-preview-meta">
-                  {{ createForm.address || "City, Country" }}
-                </p>
-              </div>
-              <div class="shop-preview-status">
-                <span>{{ $t('status') }}</span>
-                <strong>{{ $t('pending') }}</strong>
-              </div>
-            </article>
-
-            <section class="shop-panel">
-              <label
-                class="upload-card"
-                :class="{ active: isShopImageDragOver }"
-                @dragover.prevent="isShopImageDragOver = true"
-                @dragleave.prevent="isShopImageDragOver = false"
-                @drop.prevent="onShopImageDrop"
-              >
-                <input
-                  ref="shopImageInputRef"
-                  type="file"
-                  accept="image/*"
-                  class="hidden-file-input"
-                  @change="onShopImageChange"
-                />
-                <div class="upload-content">
-                  <div class="upload-icon">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="#2563eb"
-                      stroke-width="1.6"
-                    >
-                      <path d="M12 5v14m0-14l-4 4m4-4l4 4"></path>
-                      <path d="M6 19h12a2 2 0 1 0 2-2v-5"></path>
-                    </svg>
-                  </div>
-                  <div>
-                    <p class="upload-title">{{ $t('uploadShopCover') }}</p>
-                    <p class="upload-sub">{{ $t('dropAnImageOrClickToBrowseFiles') }}</p>
-                  </div>
-                </div>
-              </label>
-
-              <div class="field-grid">
-                <label class="form-field">
-                  <span>{{ $t('shopName3') }}</span>
-                  <input
-                    v-model="createForm.name"
-                    type="text"
-:placeholder="$t('shopNamePlaceholder')"
-                  />
-                </label>
-                <label class="form-field full">
-                  <span>{{ $t('googleMapUrl') }}</span>
-                  <input
-                    v-model="createForm.map_url"
-                    type="url"
-                    placeholder="Paste your Google Maps link here"
-                  />
-                  <small v-if="createForm.latitude && createForm.longitude" class="form-helpert">
-                    {{ $t('coordinatesValue', { lat: createForm.latitude, lng: createForm.longitude }) }}
-                  </small>
-                </label>
-                <label class="form-field">
-                  <span>{{ $t('address') }}</span>
-                  <input
-                    v-model="createForm.address"
-                    type="text"
-                    placeholder="Street, building, village"
-                  />
-                </label>
-                <label class="form-field">
-                  <span>{{ $t('provinceCity2') }}</span>
-                  <select v-model="createForm.location" class="province-select">
-                    <option value="" disabled>{{ $t('selectAProvince') }}</option>
-                    <option v-for="p in provinces" :key="p" :value="p">{{ p }}</option>
-                  </select>
-                </label>
-                <label class="form-field">
-                  <span>{{ $t('latitude') }}</span>
-                  <div class="input-with-action">
-                    <input
-                      v-model="createForm.latitude"
-                      type="number"
-                      step="any"
-                      placeholder="Auto"
-                      readonly
-                    />
-                    <button
-                      type="button"
-                      class="gps-btn"
-                      :disabled="detectingLocation"
-                      @click="detectCurrentLocation"
-                      :title="detectingLocation ? $t('detectingLocation') : $t('useMyCurrentLocation')"
-                      :aria-label="$t('useMyCurrentLocation')"
-                    >
-                      <i class="fa-solid fa-crosshairs"></i>
-                    </button>
-                  </div>
-                </label>
-                <label class="form-field">
-                  <span>{{ $t('longitude') }}</span>
-                  <div class="input-with-action">
-                    <input
-                      v-model="createForm.longitude"
-                      type="number"
-                      step="any"
-                      placeholder="Auto"
-                      readonly
-                    />
-                    <button
-                      type="button"
-                      class="gps-btn"
-                      :disabled="detectingLocation"
-                      @click="detectCurrentLocation"
-                      :title="detectingLocation ? $t('detectingLocation') : $t('useMyCurrentLocation')"
-                      :aria-label="$t('useMyCurrentLocation')"
-                    >
-                      <i class="fa-solid fa-crosshairs"></i>
-                    </button>
-                  </div>
-                </label>
-                <label class="form-field">
-                  <span>{{ $t('shopPhone') }}</span>
-                  <input
-                    v-model="createForm.phone"
-                    type="text"
-                    placeholder="+855..."
-                  />
-                </label>
-                <label class="form-field full">
-                  <span>{{ $t('shopDescription') }}</span>
-                  <textarea
-                    v-model="createForm.description"
-                    rows="4"
-                    placeholder="Describe the shop, services or fleet."
-                  ></textarea>
-                </label>
-              </div>
-            </section>
-          </div>
-
-          <p v-if="error" class="error-text form-error">{{ error }}</p>
-
-          <div class="form-actions">
-            <button type="button" class="ghost-btn" @click="closeCreateModal">{{ $t('cancel') }}</button>
-            <button type="button" class="primary-btn" :disabled="loading" @click="createShop">
-              {{ loading ? $t('saving') : $t('createShop') }}
+        <div class="mine-info">
+          <span class="mine-status" :class="{ live: isLive }">
+            {{ isLive ? $t('shopSetup.live') : $t('shopSetup.waiting') }}
+          </span>
+          <h2>{{ shop.name }}</h2>
+          <p v-if="shop.phone" class="mine-phone"><i class="fa-solid fa-phone" aria-hidden="true"></i> {{ shop.phone }}</p>
+          <p v-if="fullAddress"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ fullAddress }}</p>
+          <p v-if="shop.description" class="mine-about">{{ shop.description }}</p>
+          <div class="mine-actions">
+            <button type="button" class="setup-btn setup-btn--main" @click="setupStep = 1">
+              <i class="fa-solid fa-pen" aria-hidden="true"></i> {{ $t('editShopDetails') }}
             </button>
+            <router-link class="setup-btn" :to="`/shop/${shop.id}/vehicles`">
+              <i class="fa-solid fa-eye" aria-hidden="true"></i> {{ $t('shopSetup.seeAsCustomer') }}
+            </router-link>
           </div>
-        </form>
-      </div>
-    </div>
-
-    <div
-      v-if="showSingleShopAlert"
-      class="alert-overlay"
-      @click.self="showSingleShopAlert = false"
-    >
-      <div class="alert-modal">
-        <div class="alert-icon">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="8" x2="12" y2="12"></line>
-            <line x1="12" y1="16" x2="12.01" y2="16"></line>
-          </svg>
         </div>
-        <h3>{{ $t('oneShopOnly') }}</h3>
-        <p>{{ $t('youCanOnlyCreateOneShopPerAccount') }}</p>
-        <button class="alert-btn" @click="showSingleShopAlert = false">{{ $t('ok') }}</button>
-      </div>
-    </div>
+      </section>
+
+      <section class="mine-list">
+        <h3>{{ missing ? $t('shopSetup.missingTitle', { count: missing }) : $t('shopSetup.completeTitle') }}</h3>
+        <ul>
+          <li v-for="item in items" :key="item.key" :class="{ done: item.done }">
+            <i class="fa-solid" :class="item.icon" aria-hidden="true"></i>
+            <div>
+              <strong>{{ $t(`shopSetup.items.${item.key}.title`) }}</strong>
+              <span>{{ item.done ? item.value || $t('shopSetup.ready') : $t(`shopSetup.items.${item.key}.why`) }}</span>
+            </div>
+            <button type="button" class="setup-btn" :class="{ 'setup-btn--main': !item.done }" @click="item.run">
+              {{ item.done ? $t('shopSetup.change') : $t('shopSetup.add') }}
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <iframe v-if="hasPin" class="mine-map" :src="mapSrc" :title="$t('shopLocation2')" loading="lazy"></iframe>
+    </template>
+
+    <ShopSetup v-if="setupStep" :shop="shop" :start-step="setupStep" @close="setupStep = 0" @saved="onSaved" />
   </div>
 </template>

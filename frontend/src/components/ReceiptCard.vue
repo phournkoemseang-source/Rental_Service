@@ -159,7 +159,7 @@ const paymentStatusLabel = computed(() => {
   padding: 10px;
   /* keep container transparent so the modal's white background shows fully */
   background-color: transparent;
-  font-family: 'Inter', 'Kantumruy Pro', sans-serif;
+  font-family: var(--font-sans);
 }
 
 .receipt-card {
@@ -167,15 +167,15 @@ const paymentStatusLabel = computed(() => {
   max-width: 480px;
   background: white;
   margin-top: 14px;
-  border-radius: 24px;
+  border-radius: 6px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
   overflow: hidden;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d9dbe0;
 }
 
 /* Blue Header Style */
 .receipt-header-blue {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  background: #1639b8;
   padding: 25px;
   display: flex;
   justify-content: space-between;
@@ -201,7 +201,7 @@ const paymentStatusLabel = computed(() => {
 }
 
 .receipt-title-kh-white {
-  font-family: 'Kantumruy Pro', sans-serif;
+  font-family: var(--font-sans);
   color: white;
   font-weight: 700;
   font-size: 18px;
@@ -211,20 +211,20 @@ const paymentStatusLabel = computed(() => {
 .amount-section-highlight {
   padding: 30px 25px;
   text-align: center;
-  background-color: #f8fbff;
-  border-bottom: 1px dashed #cbd5e1;
+  background-color: #ffffff;
+  border-bottom: 1px dashed #c3c6cd;
 }
 
 .amount-label-kh {
   font-size: 12px;
-  color: #64748b;
+  color: #636874;
   margin-bottom: 10px;
 }
 
 .main-amount-blue {
   font-size: 42px;
   font-weight: 900;
-  color: #0f172a;
+  color: #14161b;
   margin-bottom: 15px;
 }
 
@@ -232,13 +232,13 @@ const paymentStatusLabel = computed(() => {
   font-size: 24px;
   vertical-align: super;
   margin-right: 4px;
-  color: #2563eb;
+  color: #1639b8;
 }
 
 .payment-status-badge-fancy {
   display: inline-block;
   padding: 6px 16px;
-  border-radius: 20px;
+  border-radius: 6px;
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -267,12 +267,12 @@ const paymentStatusLabel = computed(() => {
 }
 
 .detail-label-kh {
-  color: #64748b;
+  color: #636874;
 }
 
 .detail-value {
   font-weight: 600;
-  color: #1e293b;
+  color: #23262d;
 }
 
 .detail-row.discount .detail-value {
@@ -281,7 +281,7 @@ const paymentStatusLabel = computed(() => {
 
 .total-divider {
   height: 1px;
-  background-color: #e2e8f0;
+  background-color: #d9dbe0;
   margin: 15px 0;
 }
 
@@ -293,7 +293,7 @@ const paymentStatusLabel = computed(() => {
 
 .bold-blue {
   font-weight: 900;
-  color: #2563eb;
+  color: #1639b8;
   font-size: 20px;
 }
 
@@ -311,7 +311,7 @@ const paymentStatusLabel = computed(() => {
 
 .info-label-kh-small {
   font-size: 10px;
-  color: #94a3b8;
+  color: #858a96;
   margin-bottom: 5px;
   text-transform: uppercase;
   font-weight: 800;
@@ -321,7 +321,7 @@ const paymentStatusLabel = computed(() => {
 .info-value-dark {
   font-size: 13px;
   font-weight: 700;
-  color: #334155;
+  color: #3c4049;
 }
 
 .info-value-dark.verified {
@@ -336,37 +336,37 @@ const paymentStatusLabel = computed(() => {
 }
 
 .plate-tag {
-  background: #f1f5f9;
+  background: #f1f2f4;
   padding: 3px 8px;
-  border-radius: 6px;
-  border: 1px solid #e2e8f0;
-  font-family: 'JetBrains Mono', monospace;
+  border-radius: 4px;
+  border: 1px solid #d9dbe0;
+  font-family: var(--font-sans);
   font-size: 12px;
 }
 
 .map-icon-blue {
-  color: #2563eb;
+  color: #1639b8;
   margin-right: 4px;
 }
 
 /* Footer Style */
 .receipt-footer-fancy {
-  background-color: #f8fafc;
+  background-color: #f7f7f9;
   padding: 25px;
   text-align: center;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #f1f2f4;
 }
 
 .footer-brand-dark {
   font-weight: 800;
-  color: #475569;
+  color: #4c505b;
   margin-bottom: 5px;
   font-size: 16px;
 }
 
 .support-email-gray {
   font-size: 12px;
-  color: #64748b;
+  color: #636874;
   margin-bottom: 15px;
 }
 
@@ -374,14 +374,14 @@ const paymentStatusLabel = computed(() => {
   display: flex;
   justify-content: center;
   gap: 20px;
-  color: #2563eb;
+  color: #1639b8;
   font-size: 20px;
   margin-bottom: 15px;
 }
 
 .thanks-note {
   font-size: 11px;
-  color: #94a3b8;
+  color: #858a96;
   font-style: italic;
 }
 

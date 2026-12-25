@@ -83,7 +83,7 @@ const onConfirm = () => {
 .confirm-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.35);
+  background: rgba(20, 22, 27, 0.35);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -95,9 +95,9 @@ const onConfirm = () => {
 .confirm-card {
   width: min(92vw, 420px);
   background: #ffffff;
-  border-radius: 32px;
+  border-radius: 6px;
   padding: 32px 28px;
-  box-shadow: 0 30px 60px rgba(15, 23, 42, 0.2);
+  box-shadow: 0 30px 60px rgba(20, 22, 27, 0.2);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -121,18 +121,18 @@ const onConfirm = () => {
   font-size: 1.4rem;
   margin: 0;
   font-weight: 700;
-  color: #0f172a;
+  color: #14161b;
 }
 
 .confirm-message {
   margin: 0;
-  color: #475569;
+  color: #4c505b;
   font-size: 1rem;
   line-height: 1.5;
 }
 
 .confirm-pill {
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 4px 16px;
   background: #fee2e2;
   color: #dc2626;
@@ -143,7 +143,7 @@ const onConfirm = () => {
 
 .confirm-note {
   margin: 0;
-  color: #64748b;
+  color: #636874;
   font-size: 0.85rem;
   line-height: 1.4;
 }
@@ -157,7 +157,7 @@ const onConfirm = () => {
 }
 
 .confirm-btn {
-  border-radius: 999px;
+  border-radius: 4px;
   min-height: 44px;
   padding: 0 28px;
   font-weight: 600;
@@ -168,9 +168,9 @@ const onConfirm = () => {
 }
 
 .confirm-btn--ghost {
-  background: #f8fafc;
-  color: #0f172a;
-  border-color: #e2e8f0;
+  background: #f7f7f9;
+  color: #14161b;
+  border-color: #d9dbe0;
 }
 
 .confirm-btn--ghost:hover {
@@ -178,8 +178,8 @@ const onConfirm = () => {
 }
 
 .confirm-card--primary .confirm-icon__circle {
-  background: #eff6ff;
-  color: #2563eb;
+  background: #eef1fc;
+  color: #1639b8;
 }
 
 .confirm-card--warning .confirm-icon__circle {
@@ -188,8 +188,8 @@ const onConfirm = () => {
 }
 
 .confirm-card--primary .confirm-pill {
-  background: #eff6ff;
-  color: #2563eb;
+  background: #eef1fc;
+  color: #1639b8;
 }
 
 .confirm-card--warning .confirm-pill {
@@ -198,14 +198,14 @@ const onConfirm = () => {
 }
 
 .confirm-btn--primary {
-  background: #2563eb;
+  background: #1639b8;
   color: #fff;
-  border-color: #2563eb;
+  border-color: #1639b8;
 }
 
 .confirm-btn--primary:hover {
-  background: #1d4ed8;
-  border-color: #1d4ed8;
+  background: #0f2a8f;
+  border-color: #0f2a8f;
 }
 
 .confirm-btn--warning {

@@ -1,0 +1,259 @@
+/*
+ * Admin area: the same look as the shop owner area (css/shop-modern.css) and the home page.
+ * Imported last by views/admin/AdminLayout.vue.
+ */
+.admin-app {
+  --o-bg: #f7f7f9;
+  --o-card: #fff;
+  --o-ink: #14161b;
+  --o-text: #3c4049;
+  --o-muted: #5a5f6b;
+  --o-line: #d9dbe0;
+  --o-rule: #14161b;
+  --o-blue: #1639b8;
+  --o-tint: #eef1fc;
+  --o-tint-text: #0f2a8f;
+  --color-text-muted: #5a5f6b;
+  --color-text-secondary: #5a5f6b;
+  background: var(--o-bg);
+}
+
+/* ── Header ── */
+.admin-app .admin-topbar { min-height: 84px; padding: 0 32px; gap: 20px; background: var(--o-card); border-bottom: 1px solid var(--o-line); backdrop-filter: none; }
+.topbar-titles { flex: 1 1 0; min-width: 0; }
+.admin-app .topbar-titles h1 { margin: 0; overflow: hidden; font-family: var(--font-serif); font-size: 1.75rem; font-weight: 400; line-height: 1.35; color: var(--o-ink); white-space: nowrap; text-overflow: ellipsis; }
+.admin-app .topbar-titles p { margin: 0; overflow: hidden; font-size: 1rem; color: var(--o-muted); white-space: nowrap; text-overflow: ellipsis; }
+.admin-app .topbar-search { flex: 0 1 250px; min-width: 150px; height: 46px; padding: 0 14px; border-radius: 4px; background: var(--o-card); }
+.admin-app .topbar-search input { height: 100%; font-size: 1rem; }
+.admin-app .topbar-actions { flex: none; gap: 6px; margin: 0; }
+.admin-app .admin-topbar .icon-btn { width: 44px; height: 44px; border: 0; border-radius: 4px; background: transparent; color: var(--o-text); font-size: 1.2rem; }
+.admin-app .admin-topbar .icon-btn:hover { background: var(--o-tint); color: var(--o-tint-text); }
+.admin-app .admin-topbar .notif-dot { top: 0; right: 0; min-width: 20px; padding: 0 5px; font-size: 0.8125rem; font-weight: 700; line-height: 20px; }
+.admin-app .topbar-user { position: relative; padding: 0; margin-left: 6px; border: 0; border-radius: 0; background: none; }
+.user-trigger { display: flex; align-items: center; gap: 8px; padding: 3px 8px 3px 3px; border: 0; border-radius: 999px; background: none; color: var(--o-muted); cursor: pointer; }
+.user-trigger:hover { background: var(--o-tint); }
+.user-trigger > i { font-size: 0.7rem; }
+.admin-app .user-avatar { width: 40px; height: 40px; font-size: 0.9rem; }
+.user-menu { position: absolute; top: calc(100% + 10px); right: 0; z-index: 40; width: 290px; padding: 8px; border: 1px solid var(--o-line); border-radius: 6px; background: var(--o-card); box-shadow: 0 10px 40px rgba(20, 22, 27, 0.14); }
+.user-menu__who { display: grid; gap: 2px; padding: 10px 12px 14px; margin-bottom: 6px; border-bottom: 1px solid var(--o-line); overflow-wrap: anywhere; }
+.user-menu__who strong { font-size: 1.0625rem; color: var(--o-ink); }
+.user-menu__who span, .user-menu__who small { font-size: 0.95rem; color: var(--o-muted); }
+.user-menu > a, .user-menu > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-radius: 4px; background: none; font: inherit; font-size: 1rem; color: var(--o-ink); text-align: left; text-decoration: none; cursor: pointer; }
+.user-menu > a:hover, .user-menu > button:hover { background: var(--o-tint); color: var(--o-tint-text); }
+.user-menu > * > i { width: 18px; text-align: center; }
+
+/* ── Side menu ── */
+.admin-app .admin-sidebar { padding: 18px 12px 14px; }
+.admin-app .admin-brand { padding: 0 0 18px; margin: 0 0 8px; border: 0; }
+.admin-app .admin-nav { gap: 2px; padding: 0; }
+.admin-app .admin-nav-item, .admin-app .admin-logout { min-height: 48px; gap: 14px; padding: 0 14px; font-size: 1.0625rem; color: #e4e6ea; }
+.admin-app .admin-nav-item i { font-size: 1.1rem; }
+.admin-app .admin-logout { flex: none; border: 0; font-family: inherit; color: #fda4a4; text-align: left; }
+
+/* ── Page ── */
+.admin-app .admin-content-inner { box-sizing: border-box; max-width: 1384px; padding: 28px 32px 20px; gap: 28px; animation: none; } /* an animated parent would trap dialogs under the header */
+.admin-app .admin-page, .admin-app .report-page { gap: 28px; }
+.admin-app .admin-footer { padding-top: 20px; font-size: 0.95rem; }
+.admin-app .page-head { justify-content: flex-end; }
+.admin-app .admin-content :is(.btn, .btn-primary, .btn-remove, .primary-pill) { min-height: 46px; padding: 0 20px; border-radius: 4px; font-size: 1rem; }
+.admin-app .admin-content .btn-block { width: auto; max-width: none; }
+.admin-app .data-table .btn { min-height: 42px; padding: 0 16px; }
+.admin-app .icon-action { width: 42px; height: 42px; border-radius: 4px; font-size: 1.05rem; color: var(--o-text); }
+.admin-app .icon-action:hover { border-color: transparent; background: var(--o-tint); color: var(--o-tint-text); }
+.admin-app .icon-action.danger:hover { background: #fef2f2; color: #dc2626; }
+
+/* Sections sit on the page under an ink rule, not in boxes */
+.admin-app .admin-content :is(.card, .report-card, .profile-photo-card, .personal-info-card) { min-width: 0; padding: 0; margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible; }
+.admin-app .admin-content .card-head { align-items: flex-end; padding: 0 0 12px; margin: 0; border-bottom: 2px solid var(--o-rule); }
+.admin-app .admin-content :is(.card-title, .card-head h2, .category-overview-head h2, .card-header) { margin: 0; padding: 0; border: 0; font-family: var(--font-serif); font-size: 1.45rem; font-weight: 400; line-height: 1.4; color: var(--o-ink); }
+.admin-app .card-subtitle { font-size: 1rem; color: var(--o-muted); }
+.admin-app .card-chip { padding: 4px 10px; font-size: 0.95rem; }
+.admin-app .card-toolbar { padding: 0 0 14px; border-bottom: 2px solid var(--o-rule); }
+.admin-app .tabs { flex-wrap: wrap; gap: 4px; padding: 0; background: none; }
+.admin-app .tab, .admin-app .btn-chip, .admin-app .category-filters .category-chip { min-height: 44px; padding: 0 16px; border: 0; border-radius: 4px; background: transparent; font-size: 1rem; font-weight: 600; color: var(--o-text); box-shadow: none; }
+.admin-app .admin-content .filters .btn-chip { padding: 0 14px; border: 1px solid var(--o-line); background: var(--o-card); color: var(--o-ink); }
+.admin-app :is(.tab, .category-filters .category-chip):hover { background: var(--o-tint); color: var(--o-tint-text); }
+.admin-app :is(.tab, .category-filters .category-chip).active, .admin-app .admin-content .filters .btn-chip.is-active { background: var(--o-blue); color: #fff; }
+.admin-app .tab.active .badge { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.admin-app .filter-menu button { min-height: 44px; font-size: 1rem; }
+
+/* ── Tables ── */
+.admin-app .data-table th { padding: 14px 12px; background: none; font-size: 0.95rem; font-weight: 600; color: var(--o-muted); white-space: nowrap; }
+.admin-app .data-table td { padding: 13px 12px; font-size: 1rem; }
+.admin-app .data-table tr:last-child td { border-bottom: 1px solid var(--o-line); }
+.admin-app .data-table tr:hover td { background: rgba(22, 57, 184, 0.03); }
+@media (min-width: 1181px) {
+  .admin-app .data-table .shop-cell { display: table-cell; white-space: nowrap; }
+  .admin-app .data-table .shop-cell > * { vertical-align: middle; }
+  .admin-app .data-table .shop-cell > :is(.shop-icon, .user-bubble) { display: inline-grid; margin-right: 14px; }
+  .admin-app .data-table .shop-cell > .shop-meta { display: inline-flex; }
+}
+.admin-app .data-table .shop-cell { gap: 14px; }
+.admin-app .shop-icon.square { width: 52px; height: 52px; }
+.admin-app .shop-icon.square i { font-size: 1.15rem; }
+.admin-app .shop-name { font-size: 1.0625rem; color: var(--o-ink); }
+.admin-app .shop-id { font-size: 0.95rem; color: var(--o-muted); }
+.admin-app .user-bubble { width: 46px; height: 46px; font-size: 0.95rem; }
+.admin-app .badge { display: inline-block; margin-left: 0; padding: 4px 10px; font-size: 0.95rem; font-weight: 600; line-height: 1.4; text-transform: lowercase; white-space: nowrap; }
+.admin-app .badge::first-letter { text-transform: uppercase; }
+.admin-app .badge-green { background: #dcfce7; color: #166534; }
+.admin-app .badge-yellow { background: #fef3c7; color: #92400e; }
+.admin-app .badge-red { background: #fee2e2; color: #991b1b; }
+.admin-app .table-footer { padding: 18px 0 0; border: 0; font-size: 1rem; }
+.admin-app .pager-btn { min-width: 44px; height: 44px; font-size: 1rem; border-radius: 4px; }
+
+/* ── Figures: one ruled row ── */
+.admin-app .admin-content :is(.stat-grid, .split-stats, .kpi-modern-grid) { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; margin: 0; border-top: 2px solid var(--o-rule); border-bottom: 1px solid var(--o-line); }
+.admin-app .admin-content :is(.stat-card, .stat-wide, .kpi-card) { padding: 18px 20px 20px; border: 0; border-left: 1px solid var(--o-line); border-radius: 0; background: transparent; box-shadow: none; transform: none; }
+.admin-app .admin-content :is(.stat-card, .stat-wide, .kpi-card):first-child { padding-left: 0; border-left: 0; }
+.admin-app .admin-content .kpi-card.pending { background: transparent; }
+.admin-app .admin-content .stat-card { position: relative; display: flex; flex-direction: column; gap: 4px; }
+.admin-app .admin-content .stat-card .stat-label { order: -1; }
+.admin-app .admin-content .stat-card .stat-top { order: 2; min-height: 24px; margin: 0; }
+.admin-app .admin-content .stat-card:hover .stat-label { color: var(--o-blue); text-decoration: underline; text-underline-offset: 4px; }
+.admin-app .admin-content :is(.stat-card, .stat-wide) .stat-icon, .admin-app .admin-content .kpi-icon { display: none; }
+.admin-app .admin-content :is(.stat-label, .kpi-label, .ie-label) { font-size: 1rem; font-weight: 500; color: var(--o-muted); }
+.admin-app .admin-content :is(.stat-value, .wide-value, .kpi-value, .ie-value) { margin: 0; font-size: 1.9rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; color: var(--o-ink); }
+.admin-app .admin-content .wide-value, .admin-app .admin-content .kpi-value { margin-top: 4px; }
+.admin-app .admin-content .stat-trend { padding: 0; background: none; font-size: 0.95rem; }
+
+/* ── Welcome banner (dashboard) ── */
+.admin-app .front { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46%); min-height: 270px; overflow: hidden; border-radius: 6px; background: #1639b8; color: #fff; }
+.admin-app .front-text { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 32px 36px; }
+.admin-app .front h2 { margin: 0 0 10px; font-family: var(--font-serif); font-size: clamp(1.7rem, 2.6vw, 2.4rem); font-weight: 400; line-height: 1.3; color: #fff; text-wrap: balance; }
+.admin-app .front-text p { margin: 0; font-size: 1.0625rem; color: #dde3f9; }
+.admin-app .front-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.admin-app .front-btn { min-height: 48px; padding: 0 20px; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 4px; background: transparent; font: inherit; font-size: 1.0625rem; font-weight: 600; color: #fff; cursor: pointer; }
+.admin-app .front-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.admin-app .front-btn--main, .admin-app .front-btn--main:hover { border-color: #ffd02e; background: #ffd02e; color: #14161b; }
+.admin-app .front-list { display: flex; flex-direction: column; justify-content: center; padding: 14px 32px; background: #0f2a8f; }
+.admin-app .front-item { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 66px; padding: 6px 0; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.22); background: none; font: inherit; font-size: 1.0625rem; font-weight: 600; color: #fff; text-align: left; cursor: pointer; }
+.admin-app .front-item:last-child { border-bottom: 0; }
+.admin-app .front-item strong { font-size: 1.9rem; line-height: 1.2; color: #ffd02e; }
+.admin-app .front-item:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.admin-app .front :is(button):focus-visible { outline: 3px solid #ffd02e; outline-offset: 2px; }
+.admin-app .front-clear { margin: 0; font-size: 1.0625rem; font-weight: 600; color: #fff; }
+.admin-app .front-clear i { margin-right: 10px; color: #ffd02e; }
+
+/* ── Charts and side lists ── */
+.admin-app .admin-content :is(.grid-2, .report-grid, .financial-grid) { gap: 40px; }
+.admin-app .admin-content :is(.daily-revenue-chart, .chart-svg) { margin-top: 18px; }
+.admin-app .fleet-list { padding: 6px 0 0; gap: 0; }
+.admin-app .fleet-row { min-height: 56px; border-bottom: 1px solid var(--o-line); }
+.admin-app .fleet-left { min-width: 130px; }
+.admin-app .fleet-name, .admin-app .fleet-pct { font-size: 1rem; }
+.admin-app .chart-bars { padding: 20px 0 0; }
+.admin-app .chart-bars .bar { border-radius: 4px 4px 0 0; }
+.admin-app .chart-bars .bar-fill { border-radius: 4px 4px 0 0; }
+.admin-app .admin-content :is(.daily-legend-item, .legend-chip) { background: none; font-size: 0.95rem; font-weight: 500; color: var(--o-text); }
+
+.admin-app .admin-content svg { overflow: visible; }
+.admin-app .admin-content .daily-revenue-chart .daily-axis-label { font-size: 13px; font-weight: 500; }
+.admin-app .admin-content .chart-svg .axis-label { font-size: 14px; }
+.admin-app .admin-content .circle-filter-row { display: none; } /* the buttons below it do the same */
+.admin-app .admin-content .category-list { margin-top: 14px; }
+.admin-app .admin-content .category-list .category-chip { min-height: 44px; border: 1px solid var(--o-line); background: var(--o-card); font-size: 0.95rem; color: var(--o-ink); transform: none; }
+.admin-app .admin-content .category-list .category-chip.active { border-color: var(--o-blue); background: var(--o-tint); color: var(--o-tint-text); }
+.admin-app .admin-content .status-item { min-height: 44px; font-size: 1rem; }
+.admin-app .admin-content .ie-card { border: 1px solid var(--o-line); box-shadow: none; }
+.admin-app .admin-content .metric-card { padding: 14px 16px; background: var(--o-card); transform: none; }
+.admin-app .admin-content .metric-card.active { background: var(--o-blue); }
+
+/* ── Reports, notifications, settings, profile ── */
+.admin-app .admin-content .report-page { display: flex; flex-direction: column; }
+.admin-app .admin-content .category-overview-head { margin-bottom: 16px; }
+.admin-app .admin-content .admin-notifications-page { padding: 0; }
+.admin-app .admin-content .admin-notifications-page__header { justify-content: space-between; }
+.admin-app .admin-content .notification-search { min-height: 48px; padding: 0 14px; }
+.admin-app .admin-content .notification-search__input { min-width: 0; font-size: 1rem; }
+.admin-app .admin-content .ghost-pill { min-height: 44px; font-size: 1rem; }
+.admin-app .admin-content .notification-card { grid-template-columns: 46px 1fr; gap: 14px; padding: 16px; }
+.admin-app .admin-content .notification-card__avatar { width: 46px; height: 46px; }
+.admin-app .admin-content .notification-card__title { font-size: 1.0625rem; }
+.admin-app .admin-content .notification-card :is(.notification-card__text, .notification-card__meta) { font-size: 1rem; color: var(--o-muted); }
+.admin-app .admin-content .content-grid { gap: 48px; }
+.admin-app .admin-content :is(.preferences-card, .roles-card, .personal-info-card) { padding-top: 18px; border-top: 2px solid var(--o-rule); }
+.admin-app .admin-content .right-column { gap: 40px; }
+.admin-app .admin-content .preferences-card .card-title, .admin-app .admin-content .personal-info-card .card-header { margin-bottom: 18px; }
+.admin-app .admin-content .roles-list { gap: 0; }
+.admin-app .admin-content .role-item { min-height: 58px; padding: 0; border: 0; border-bottom: 1px solid var(--o-line); border-radius: 0; background: none; }
+.admin-app .admin-content .role-name { font-size: 1.0625rem; }
+.admin-app .admin-content .security-status { background: none; }
+.admin-app .admin-content .personal-info-card :is(input, textarea) { min-height: 50px; border: 1px solid var(--o-line); background: var(--o-card); font-size: 1rem; }
+
+/* ── Dialogs ── */
+.admin-app .modal { max-height: calc(100vh - 40px); overflow-y: auto; box-sizing: border-box; padding: 28px; border-radius: 6px; }
+.admin-app .modal-title { font-family: var(--font-serif); font-size: 1.45rem; font-weight: 400; color: var(--o-ink); }
+.admin-app .modal-sub { font-size: 1rem; }
+.admin-app .form-grid { gap: 18px 16px; }
+.admin-app .field-label { font-size: 1rem; color: var(--o-ink); }
+.admin-app .field :is(input, select, textarea) { box-sizing: border-box; width: 100%; min-height: 48px; font-size: 1rem; border-radius: 4px; background: var(--o-card); }
+.admin-app .field input[readonly] { font-weight: 600; color: var(--o-ink); background: var(--o-bg); }
+
+/* ── Phones: menu along the bottom, tables become cards ── */
+@media (max-width: 1439px) {
+  .admin-app { grid-template-columns: 76px minmax(0, 1fr); }
+  .admin-app .admin-brand, .admin-app .admin-nav-item span, .admin-app .admin-logout span { display: none; }
+  .admin-app .admin-nav-item, .admin-app .admin-logout { justify-content: center; padding: 0; }
+  .admin-app .data-table :is(th, td) { padding-left: 8px; padding-right: 8px; }
+}
+@media (max-width: 1100px) {
+  .admin-app .topbar-titles p { display: none; }
+}
+@media (max-width: 1180px) {
+  .admin-app .data-table, .admin-app .data-table tbody { display: block; }
+  .admin-app .data-table thead { display: none; }
+  .admin-app .data-table tr { display: block; padding: 14px 0; border-bottom: 1px solid var(--o-line); }
+  .admin-app .data-table tr:last-child td { border: 0; }
+  .admin-app .data-table td { display: flex; justify-content: flex-end; align-items: center; gap: 16px; padding: 5px 0; border: 0; text-align: right; }
+  .admin-app .data-table td[data-label]::before { content: attr(data-label); flex: none; margin-right: auto; font-weight: 400; color: var(--o-muted); text-align: left; }
+  .admin-app .data-table td.shop-cell { justify-content: flex-start; padding-bottom: 8px; text-align: left; }
+  .admin-app .data-table td:is(.shop-cell, .actions)::before { display: none; }
+  .admin-app .data-table td.actions { justify-content: flex-end; flex-wrap: wrap; gap: 4px; }
+  .admin-app .data-table td[colspan] { justify-content: center; text-align: center; }
+}
+@media (max-width: 980px) {
+  .admin-app .admin-topbar { padding: 0 20px; }
+  .admin-app .admin-content-inner { padding: 24px 20px; }
+  .admin-app .admin-content :is(.grid-2, .report-grid, .financial-grid) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 768px) {
+  .admin-app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: 100dvh; }
+  .admin-app .admin-main { grid-row: 1; height: auto; min-height: 0; }
+  .admin-app .admin-sidebar { grid-row: 2; position: static; flex-direction: row; height: auto; padding: 6px 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .admin-app .admin-nav { flex: none; flex-direction: row; margin: 0; }
+  .admin-app .admin-nav-item { flex-direction: column; justify-content: center; gap: 4px; min-width: 76px; min-height: 54px; padding: 0 8px; }
+  .admin-app .admin-nav-item span { display: block; font-size: 0.8125rem; white-space: nowrap; }
+  .admin-app .admin-nav-item.active { box-shadow: inset 0 3px 0 #ffd02e; }
+  .admin-app .admin-logout { display: none; }
+  .admin-app .admin-topbar { min-height: 64px; padding: 8px 10px 8px 16px; gap: 8px; }
+  .admin-app .topbar-titles h1 { font-size: 1.3rem; line-height: 1.25; white-space: normal; }
+  .admin-app .topbar-search { order: 3; flex: 1 0 100%; max-width: none; }
+  .admin-app .topbar-actions { gap: 0; }
+  .admin-app .user-trigger > i { display: none; }
+  .admin-app .user-trigger { padding: 2px; }
+  .admin-app .user-avatar { width: 36px; height: 36px; }
+  .admin-app .admin-content-inner { padding: 20px 16px; }
+  .admin-app .page-head > *, .admin-app .page-head .btn { width: 100%; justify-content: center; }
+
+  .admin-app .front { grid-template-columns: minmax(0, 1fr); }
+  .admin-app .front-text { padding: 24px 20px; }
+  .admin-app .front-btn { flex: 1 1 auto; }
+  .admin-app .front-list { padding: 8px 20px; }
+
+  .admin-app .admin-content :is(.stat-grid, .split-stats, .kpi-modern-grid) { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+  .admin-app .admin-content :is(.stat-card, .stat-wide, .kpi-card) { padding: 14px 12px; }
+  .admin-app .admin-content :is(.stat-card, .stat-wide, .kpi-card):nth-child(odd) { padding-left: 0; border-left: 0; }
+  .admin-app .admin-content :is(.stat-card, .stat-wide, .kpi-card):nth-child(n + 3) { border-top: 1px solid var(--o-line); }
+  .admin-app .admin-content :is(.stat-value, .wide-value, .kpi-value, .ie-value) { font-size: 1.55rem; }
+
+  .admin-app .table-footer { justify-content: center; }
+  .admin-app .admin-content .daily-revenue-chart .daily-axis-label, .admin-app .admin-content .chart-svg[viewBox^='0 0 760'] .axis-label { font-size: 21px; }
+  .admin-app .admin-content :is(.category-metric-grid) { grid-template-columns: 1fr 1fr; }
+  .admin-app .admin-content .category-metric-grid .metric-card:first-child { grid-column: 1 / -1; }
+  .admin-app .admin-content .profile-photo-card { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+  .admin-app .admin-content .profile-photo-card > :is(button, .security-status) { box-sizing: border-box; width: 100%; text-align: left; justify-content: center; }
+  .admin-app .admin-content .content-grid { gap: 32px; }
+  .admin-app .modal-backdrop { padding: 12px; }
+  .admin-app .modal { padding: 20px 16px; max-height: calc(100dvh - 24px); }
+}

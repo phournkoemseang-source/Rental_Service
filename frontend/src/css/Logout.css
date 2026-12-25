@@ -3,12 +3,12 @@
 	color: #fff;
 	border: 0;
 	padding: 8px 12px;
-	border-radius: 8px;
+	border-radius: 4px;
 	cursor: pointer
 }
 
 button {
-	border-radius: 8px;
+	border-radius: 4px;
 	padding: 8px 12px;
 	border: 0;
 	cursor: pointer

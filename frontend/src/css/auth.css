@@ -7,7 +7,7 @@
 /* Left Side - Image/Branding */
 .auth-image-side {
   flex: 1;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  background: #1639b8;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -64,7 +64,7 @@
   font-size: 16px;
   padding: 12px 24px;
   background: rgba(255, 255, 255, 0.15);
-  border-radius: 30px;
+  border-radius: 6px;
   backdrop-filter: blur(10px);
 }
 
@@ -93,7 +93,7 @@
   font-size: 14px;
   cursor: pointer;
   padding: 8px 16px;
-  border-radius: 6px;
+  border-radius: 4px;
   transition: all 0.3s ease;
 }
 
@@ -124,7 +124,7 @@
   background: #fee;
   color: #c33;
   padding: 12px 16px;
-  border-radius: 8px;
+  border-radius: 4px;
   font-size: 14px;
   margin-bottom: 20px;
 }
@@ -151,7 +151,7 @@
 .role-select {
   padding: 14px 16px;
   border: 2px solid #e5e5e5;
-  border-radius: 10px;
+  border-radius: 4px;
   font-size: 15px;
   transition: all 0.3s ease;
   background: #fff;
@@ -159,7 +159,7 @@
 
 .form-group input:focus,
 .role-select:focus {
-  border-color: #2563eb;
+  border-color: #1639b8;
   outline: none;
   box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
 }
@@ -214,11 +214,11 @@
 .checkbox-label input[type="checkbox"] {
   width: 18px;
   height: 18px;
-  accent-color: #2563eb;
+  accent-color: #1639b8;
 }
 
 .forgot-link {
-  color: #2563eb;
+  color: #1639b8;
   text-decoration: none;
   font-weight: 500;
 }
@@ -229,10 +229,10 @@
 
 .auth-button {
   padding: 16px;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  background: #1639b8;
   color: white;
   border: none;
-  border-radius: 10px;
+  border-radius: 4px;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
@@ -260,7 +260,7 @@
 .switch-button {
   background: none;
   border: none;
-  color: #2563eb;
+  color: #1639b8;
   font-weight: 600;
   cursor: pointer;
   font-size: 15px;

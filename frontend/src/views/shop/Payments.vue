@@ -1,4 +1,5 @@
 <script setup>
+import { localDate, term } from '@/utils/localize'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from '@/composables/useToast'
@@ -99,18 +100,18 @@ const formatDateLabel = (value) => {
   if (!value) return ''
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
-  return new Intl.DateTimeFormat('en-US', {
+  return localDate(date, {
     month: 'short',
     day: 'numeric',
     year: 'numeric'
-  }).format(date)
+  })
 }
 
 const formatTimeLabel = (value) => {
   if (!value) return ''
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
-  return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(date)
+  return localDate(date, { hour: 'numeric', minute: '2-digit' })
 }
 
 const mapPaymentToRow = (payment) => {
@@ -345,14 +346,6 @@ const removeSelectedPayments = async () => {
 
 <template>
   <div class="payments-shell">
-    <section class="payments-hero">
-      <div class="hero-copy">
-        <span class="hero-kicker">{{ $t('shopFinance') }}</span>
-        <h1>{{ $t('paymentsOverview') }}</h1>
-        <p>{{ $t('trackBookingRevenueMonitorPaymentActivityAndReviewShopCollectionStatusInOnePlace') }}</p>
-      </div>
-    </section>
-
     <section class="stats-grid">
       <article class="stat-card stat-card--green">
         <div class="stat-icon">
@@ -475,7 +468,7 @@ const removeSelectedPayments = async () => {
             </tr>
 
             <tr v-for="payment in filtered" :key="`${payment.id}-${payment.bookingId}`" class="payment-row">
-              <td class="select-cell" data-label="Select">
+              <td class="select-cell" :data-label="$t('select')">
                 <input
                   class="select-checkbox"
                   type="checkbox"
@@ -485,32 +478,32 @@ const removeSelectedPayments = async () => {
                   @change="togglePaymentSelection(payment)"
                 />
               </td>
-              <td class="primary-cell" data-label="Payment">
+              <td class="primary-cell" :data-label="$t('payment2')">
                 <div class="cell-stack">
                   <strong :class="{ 'cell-placeholder': payment.idMissing }">{{ payment.id }}</strong>
                   <span :class="{ 'cell-placeholder': payment.bookingIdMissing }">{{ payment.bookingId }}</span>
                 </div>
               </td>
-              <td data-label="Customer">
+              <td :data-label="$t('customer')">
                 <div class="cell-stack">
                   <strong :class="{ 'cell-placeholder': payment.customerNameMissing }">{{ payment.customerName }}</strong>
                   <span :class="{ 'cell-placeholder': payment.customerEmailMissing }">{{ payment.customerEmail }}</span>
                 </div>
               </td>
-              <td data-label="Vehicle">
+              <td :data-label="$t('vehicle')">
                 <div class="cell-stack">
                   <strong :class="{ 'cell-placeholder': payment.vehicleNameMissing }">{{ payment.vehicleName }}</strong>
-                  <span :class="{ 'cell-placeholder': payment.vehicleTypeMissing }">{{ payment.vehicleType }}</span>
+                  <span :class="{ 'cell-placeholder': payment.vehicleTypeMissing }">{{ term(payment.vehicleType) }}</span>
                 </div>
               </td>
-              <td data-label="Date">
+              <td :data-label="$t('date')">
                 <div class="cell-stack">
                   <strong :class="{ 'cell-placeholder': payment.dateLabelMissing }">{{ payment.dateLabel }}</strong>
                   <span v-if="payment.timeLabel">{{ payment.timeLabel }}</span>
                 </div>
               </td>
-              <td class="amount-cell" data-label="Amount">{{ formatCurrency(payment.amount) }}</td>
-              <td class="status-cell" data-label="Status">
+              <td class="amount-cell" :data-label="$t('amount')">{{ formatCurrency(payment.amount) }}</td>
+              <td class="status-cell" :data-label="$t('status')">
                 <span :class="['payments-status-badge', payment.statusKey]">
                   {{ payment.status }}
                 </span>

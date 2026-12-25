@@ -183,8 +183,8 @@ const goBack = () => {
       type="button"
       class="global-back-btn"
       @click="goBack"
-      aria-label="Go back"
-      title="Go back"
+      :aria-label="$t('uiGoBack')"
+      :title="$t('uiGoBack')"
     >
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
@@ -227,13 +227,13 @@ body,
   align-items: center;
   gap: 8px;
   border: none;
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 10px 14px;
   font-weight: 700;
   font-size: 0.88rem;
-  color: #0f2b66;
+  color: #0f2a8f;
   background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.18);
+  box-shadow: 0 12px 28px rgba(20, 22, 27, 0.18);
   backdrop-filter: blur(8px);
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -246,7 +246,7 @@ body,
 
 .global-back-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 14px 30px rgba(2, 6, 23, 0.22);
+  box-shadow: 0 14px 30px rgba(20, 22, 27, 0.22);
 }
 
 @media (max-width: 640px) {

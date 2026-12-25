@@ -17,6 +17,24 @@
       </div>
     </div>
 
+    <!-- Shop front: the owner's own photo and name -->
+    <header v-if="hasShop" class="front">
+      <div class="front-text">
+        <h2>{{ $t('welcomeBack', { name: ownerName }) }}</h2>
+        <p class="front-shop">{{ shop?.name }}</p>
+        <p v-if="shop?.address" class="front-address">{{ shop.address }}</p>
+        <div class="front-actions">
+          <button type="button" class="front-btn front-btn--main" @click="$emit('add-vehicle')">{{ $t('addNewVehicle') }}</button>
+          <button type="button" class="front-btn" @click="$emit('navigate', 'my-shop')">{{ $t('manageMyShop') }}</button>
+        </div>
+      </div>
+      <img v-if="shopPhoto && !photoFailed" class="front-photo" :src="shopPhoto" :alt="shop?.name || ''" @error="photoFailed = true" />
+      <button v-else type="button" class="front-photo front-photo--empty" @click="$emit('edit-shop')">
+        <i class="fa-solid fa-camera" aria-hidden="true"></i>
+        {{ $t('shopSetup.addPhoto') }}
+      </button>
+    </header>
+
     <!-- Shop not active yet: explain the admin review -->
     <div v-if="hasShop && isShopWaitingReview" class="guide-banner guide-banner--info" role="status">
       <span class="guide-banner-icon" aria-hidden="true">
@@ -158,22 +176,10 @@
         </div>
       </div>
 
-      <!-- Big Action Cards -->
+      <div class="dash-columns">
+      <section>
       <h3 class="section-title">{{ $t('quickActions') }}</h3>
       <div class="action-cards">
-        <button type="button" class="action-card" @click="$emit('add-vehicle')">
-          <span class="action-card-icon action-card-icon--blue">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="28" height="28">
-              <circle cx="6.5" cy="17.5" r="3.5"/>
-              <circle cx="17.5" cy="17.5" r="3.5"/>
-              <path d="M7 17.5h4.5l2.5-4.5h3.5"/>
-              <path d="M14 13h2.8l1.8 3.2"/>
-            </svg>
-          </span>
-          <span class="action-card-title">{{ $t('addNewVehicle') }}</span>
-          <span class="action-card-desc">{{ $t('addVehicleDesc') }}</span>
-        </button>
-
         <button type="button" class="action-card" @click="$emit('navigate', 'bookings')">
           <span class="action-card-icon action-card-icon--green">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="28" height="28">
@@ -184,18 +190,6 @@
           </span>
           <span class="action-card-title">{{ $t('viewBookings') }}</span>
           <span class="action-card-desc">{{ $t('viewBookingsDesc') }}</span>
-        </button>
-
-        <button type="button" class="action-card" @click="$emit('navigate', 'my-shop')">
-          <span class="action-card-icon action-card-icon--orange">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="28" height="28">
-              <rect x="5" y="3" width="14" height="18" rx="2"/>
-              <path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>
-              <path d="M11 21v-3h2v3"/>
-            </svg>
-          </span>
-          <span class="action-card-title">{{ $t('manageMyShop') }}</span>
-          <span class="action-card-desc">{{ $t('manageShopDesc') }}</span>
         </button>
 
         <button type="button" class="action-card" @click="$emit('navigate', 'payments')">
@@ -211,7 +205,8 @@
         </button>
       </div>
 
-      <!-- Recent Activity -->
+      </section>
+      <section>
       <h3 class="section-title">{{ $t('recentActivity') }}</h3>
       <div class="activity-list">
         <div v-if="isLoading" class="activity-empty">{{ $t('loadingActivity') }}</div>
@@ -226,6 +221,8 @@
           </div>
         </div>
       </div>
+      </section>
+      </div>
     </div>
   </section>
 </template>
@@ -239,6 +236,7 @@ const { t } = useI18n()
 const props = defineProps({
   hasShop: Boolean,
   shop: { type: Object, default: null },
+  ownerName: { type: String, default: '' },
   pendingBookings: { type: Number, default: 0 },
   totalBookings: { type: Number, default: 0 },
   totalEarnings: { type: Number, default: 0 },
@@ -264,6 +262,10 @@ const shopStatus = computed(() => String(props.shop?.status || '').trim().toLowe
 const isShopWaitingReview = computed(() => ['pending', 'inactive'].includes(shopStatus.value))
 
 const hasPhoto = computed(() => hasValue(props.shop?.img_url) || hasValue(props.shop?.img_url_full))
+const shopPhoto = computed(() => props.shop?.img_url_full || props.shop?.img_url || '')
+const photoFailed = ref(false)
+watch(shopPhoto, () => { photoFailed.value = false })
+const hasPhone = computed(() => hasValue(props.shop?.phone))
 const hasLocation = computed(() =>
   hasValue(props.shop?.map_url) || (hasValue(props.shop?.latitude) && hasValue(props.shop?.longitude))
 )
@@ -282,13 +284,14 @@ const steps = computed(() => [
   },
   {
     key: 'profile',
-    done: props.hasShop && hasPhoto.value && hasLocation.value,
+    done: props.hasShop && hasPhoto.value && hasPhone.value && hasLocation.value,
     title: t('ownerGuide.stepProfileTitle'),
     desc: t('ownerGuide.stepProfileDesc'),
     doneDesc: t('ownerGuide.stepProfileDone'),
     action: t('ownerGuide.stepProfileAction'),
     needsShop: true,
-    run: () => emit('edit-shop')
+    // Open the form on the first thing that is still missing.
+    run: () => emit('edit-shop', !hasPhone.value ? 1 : !hasLocation.value ? 2 : 3)
   },
   {
     key: 'qr',
@@ -379,7 +382,7 @@ const stepIcons = {
   padding: 40px 32px 36px;
   margin-bottom: 16px;
   background: #ffffff;
-  border-radius: 20px;
+  border-radius: 6px;
   border: 1px solid #eef0f4;
   width: 100%;
   position: relative;
@@ -394,7 +397,7 @@ const stepIcons = {
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #2563eb, #2563eb);
+  background: #1639b8;
 }
 
 .onboarding-main {
@@ -408,13 +411,13 @@ const stepIcons = {
 .onboarding-icon {
   width: 72px;
   height: 72px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  border-radius: 6px;
+  background: #1639b8;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #fff;
-  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.25);
+  box-shadow: none;
   margin-bottom: 20px;
 }
 
@@ -426,14 +429,14 @@ const stepIcons = {
 .onboarding-card h2 {
   font-size: 1.5rem;
   font-weight: 800;
-  color: #0f172a;
+  color: #14161b;
   margin: 0 0 12px;
   letter-spacing: -0.02em;
 }
 
 .onboarding-card p {
-  font-size: 0.95rem;
-  color: #475569;
+  font-size: 1rem;
+  color: #4c505b;
   max-width: 460px;
   margin: 0 0 28px;
   line-height: 1.6;
@@ -444,23 +447,23 @@ const stepIcons = {
   align-items: center;
   gap: 10px;
   padding: 14px 32px;
-  border-radius: 14px;
+  border-radius: 6px;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 1rem;
   cursor: pointer;
   border: none;
   transition: all 250ms ease;
 }
 
 .action-btn--primary {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  background: #1639b8;
   color: #fff;
-  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.3);
+  box-shadow: none;
 }
 
 .action-btn--primary:hover {
   transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 10px 30px rgba(37, 99, 235, 0.4);
+  box-shadow: none;
 }
 
 .action-btn--primary:active {
@@ -479,7 +482,7 @@ const stepIcons = {
 .stepper-track {
   width: 100%;
   max-width: 720px;
-  background: #f8fafc;
+  background: #f7f7f9;
   border-radius: 16px;
   padding: 24px 20px;
   border: 1px solid #eef0f4;
@@ -509,21 +512,21 @@ const stepIcons = {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  background: #1639b8;
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 1rem;
   flex-shrink: 0;
   z-index: 1;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  box-shadow: none;
 }
 
 .step-label {
-  font-size: 0.8rem;
-  color: #334155;
+  font-size: 0.9375rem;
+  color: #3c4049;
   font-weight: 600;
   text-align: center;
   line-height: 1.4;
@@ -536,7 +539,7 @@ const stepIcons = {
   left: 50%;
   width: 100%;
   height: 2px;
-  background: #cbd5e1;
+  background: #c3c6cd;
   z-index: 0;
 }
 
@@ -550,22 +553,22 @@ const stepIcons = {
   align-items: center;
   gap: 12px;
   padding: 14px 16px;
-  border-radius: 14px;
-  border: 1px solid #dbeafe;
-  background: #eff6ff;
+  border-radius: 6px;
+  border: 1px solid #dde3f9;
+  background: #eef1fc;
   margin-bottom: 16px;
 }
 
 .guide-banner-icon {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 4px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: #dbeafe;
-  color: #2563eb;
+  background: #dde3f9;
+  color: #1639b8;
 }
 
 .guide-banner-text {
@@ -577,13 +580,13 @@ const stepIcons = {
 }
 
 .guide-banner-text strong {
-  font-size: 0.88rem;
-  color: #0f172a;
+  font-size: 1rem;
+  color: #14161b;
 }
 
 .guide-banner-text span {
-  font-size: 0.8rem;
-  color: #475569;
+  font-size: 0.9375rem;
+  color: #4c505b;
   line-height: 1.45;
 }
 
@@ -609,8 +612,8 @@ const stepIcons = {
 
 .guide-card {
   background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
+  border: 1px solid #d9dbe0;
+  border-radius: 6px;
   padding: 18px 18px 8px;
   margin-bottom: 24px;
 }
@@ -624,32 +627,32 @@ const stepIcons = {
 }
 
 .guide-title {
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 800;
-  color: #0f172a;
+  color: #14161b;
   margin: 0 0 2px;
 }
 
 .guide-subtitle {
-  font-size: 0.8rem;
-  color: #64748b;
+  font-size: 0.9375rem;
+  color: #636874;
   margin: 0;
 }
 
 .guide-count {
   flex-shrink: 0;
-  font-size: 0.78rem;
+  font-size: 0.9375rem;
   font-weight: 700;
-  color: #2563eb;
-  background: #eff6ff;
-  border-radius: 999px;
+  color: #1639b8;
+  background: #eef1fc;
+  border-radius: 4px;
   padding: 4px 10px;
 }
 
 .guide-progress {
   height: 8px;
   border-radius: 999px;
-  background: #f1f5f9;
+  background: #f1f2f4;
   overflow: hidden;
   margin-bottom: 8px;
 }
@@ -657,7 +660,7 @@ const stepIcons = {
 .guide-progress-fill {
   height: 100%;
   border-radius: inherit;
-  background: #2563eb;
+  background: #1639b8;
   transition: width 400ms ease;
 }
 
@@ -672,7 +675,7 @@ const stepIcons = {
   align-items: center;
   gap: 12px;
   padding: 12px 4px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f1f2f4;
 }
 
 .guide-step:last-child {
@@ -680,8 +683,8 @@ const stepIcons = {
 }
 
 .guide-step.is-next {
-  background: #f8fafc;
-  border-radius: 12px;
+  background: #f7f7f9;
+  border-radius: 4px;
   padding: 12px 10px;
   border-bottom-color: transparent;
 }
@@ -694,16 +697,16 @@ const stepIcons = {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.8rem;
+  font-size: 0.9375rem;
   font-weight: 700;
-  border: 2px solid #cbd5e1;
-  color: #64748b;
+  border: 2px solid #c3c6cd;
+  color: #636874;
   background: #fff;
 }
 
 .guide-step.is-next .guide-step-mark {
-  border-color: #2563eb;
-  color: #2563eb;
+  border-color: #1639b8;
+  color: #1639b8;
 }
 
 .guide-step.is-done .guide-step-mark {
@@ -715,13 +718,13 @@ const stepIcons = {
 .guide-step-icon {
   width: 34px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: 4px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #eff6ff;
-  color: #2563eb;
+  background: #eef1fc;
+  color: #1639b8;
 }
 
 .guide-step-icon :deep(svg) {
@@ -730,8 +733,8 @@ const stepIcons = {
 }
 
 .guide-step.is-done .guide-step-icon {
-  background: #f1f5f9;
-  color: #94a3b8;
+  background: #f1f2f4;
+  color: #858a96;
 }
 
 .guide-step-body {
@@ -741,9 +744,9 @@ const stepIcons = {
 
 .guide-step-title {
   margin: 0 0 2px;
-  font-size: 0.88rem;
+  font-size: 1rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #14161b;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -751,24 +754,22 @@ const stepIcons = {
 }
 
 .guide-step.is-done .guide-step-title {
-  color: #64748b;
+  color: #636874;
 }
 
 .guide-step-desc {
   margin: 0;
-  font-size: 0.78rem;
-  color: #64748b;
+  font-size: 0.9375rem;
+  color: #636874;
   line-height: 1.45;
 }
 
 .guide-step-tag {
-  font-size: 0.66rem;
+  font-size: 0.875rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #2563eb;
-  background: #dbeafe;
-  border-radius: 999px;
+  color: #1639b8;
+  background: #dde3f9;
+  border-radius: 4px;
   padding: 2px 8px;
 }
 
@@ -780,9 +781,9 @@ const stepIcons = {
 .guide-btn {
   flex-shrink: 0;
   font-family: inherit;
-  font-size: 0.8rem;
+  font-size: 0.9375rem;
   font-weight: 700;
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 9px 14px;
   cursor: pointer;
   border: 1px solid transparent;
@@ -791,22 +792,22 @@ const stepIcons = {
 }
 
 .guide-btn--primary {
-  background: #2563eb;
+  background: #1639b8;
   color: #fff;
 }
 
 .guide-btn--primary:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: #0f2a8f;
 }
 
 .guide-btn--ghost {
   background: #fff;
-  color: #2563eb;
-  border-color: #dbeafe;
+  color: #1639b8;
+  border-color: #dde3f9;
 }
 
 .guide-btn--ghost:hover:not(:disabled) {
-  background: #eff6ff;
+  background: #eef1fc;
 }
 
 .guide-btn:disabled {
@@ -815,7 +816,7 @@ const stepIcons = {
 }
 
 .guide-btn:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #1639b8;
   outline-offset: 2px;
 }
 
@@ -829,8 +830,8 @@ const stepIcons = {
 
 .stat-card {
   background: #fff;
-  border-radius: 14px;
-  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  border: 1px solid #d9dbe0;
   padding: 14px 16px;
   text-align: center;
   transition: transform 200ms ease, box-shadow 200ms ease;
@@ -845,38 +846,36 @@ const stepIcons = {
   width: 32px;
   height: 32px;
   margin: 0 auto 8px;
-  border-radius: 8px;
+  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.stat-icon--blue { background: #eff6ff; color: #2563eb; }
+.stat-icon--blue { background: #eef1fc; color: #1639b8; }
 .stat-icon--green { background: #f0fdf4; color: #16a34a; }
 .stat-icon--orange { background: #fffbeb; color: #d97706; }
-.stat-icon--purple { background: #eff6ff; color: #2563eb; }
+.stat-icon--purple { background: #eef1fc; color: #1639b8; }
 
 .stat-value {
   font-size: 1.15rem;
   font-weight: 800;
-  color: #0f172a;
+  color: #14161b;
   line-height: 1.1;
   margin-bottom: 2px;
 }
 
 .stat-label {
-  font-size: 0.65rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  color: #858a96;
 }
 
 /* ─── Section Title ──────────────────────────────────────────── */
 .section-title {
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #14161b;
   margin-bottom: 12px;
 }
 
@@ -895,8 +894,8 @@ const stepIcons = {
   gap: 8px;
   padding: 16px;
   background: #fff;
-  border-radius: 14px;
-  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  border: 1px solid #d9dbe0;
   cursor: pointer;
   transition: all 200ms ease;
   text-align: left;
@@ -906,13 +905,13 @@ const stepIcons = {
 .action-card:hover {
   transform: translateY(-3px);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
-  border-color: #2563eb;
+  border-color: #1639b8;
 }
 
 .action-card-icon {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -923,43 +922,43 @@ const stepIcons = {
   height: 20px;
 }
 
-.action-card-icon--blue { background: #eff6ff; color: #2563eb; }
+.action-card-icon--blue { background: #eef1fc; color: #1639b8; }
 .action-card-icon--green { background: #f0fdf4; color: #16a34a; }
 .action-card-icon--orange { background: #fffbeb; color: #d97706; }
-.action-card-icon--purple { background: #eff6ff; color: #2563eb; }
+.action-card-icon--purple { background: #eef1fc; color: #1639b8; }
 
 .action-card-title {
-  font-size: 0.85rem;
+  font-size: 0.9375rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #14161b;
 }
 
 .action-card-desc {
-  font-size: 0.75rem;
-  color: #64748b;
+  font-size: 0.875rem;
+  color: #636874;
   line-height: 1.4;
 }
 
 /* ─── Activity List ──────────────────────────────────────────── */
 .activity-list {
   background: #fff;
-  border-radius: 14px;
-  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  border: 1px solid #d9dbe0;
   padding: 12px;
 }
 
 .activity-empty {
   text-align: center;
   padding: 24px;
-  color: #94a3b8;
-  font-size: 0.82rem;
+  color: #858a96;
+  font-size: 0.9375rem;
 }
 
 .activity-item {
   display: flex;
   gap: 10px;
   padding: 8px 0;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f1f2f4;
 }
 
 .activity-item:last-child {
@@ -970,7 +969,7 @@ const stepIcons = {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #2563eb;
+  background: #1639b8;
   margin-top: 4px;
   flex-shrink: 0;
 }
@@ -980,14 +979,14 @@ const stepIcons = {
 }
 
 .activity-action {
-  font-size: 0.8rem;
-  color: #1e293b;
+  font-size: 0.9375rem;
+  color: #23262d;
   margin-bottom: 2px;
 }
 
 .activity-time {
-  font-size: 0.72rem;
-  color: #94a3b8;
+  font-size: 0.875rem;
+  color: #858a96;
 }
 
 /* ─── Responsive ─────────────────────────────────────────────── */
@@ -1016,13 +1015,13 @@ const stepIcons = {
   }
   .onboarding-card {
     padding: 36px 20px 44px;
-    border-radius: 20px;
+    border-radius: 6px;
   }
   .onboarding-card h2 {
     font-size: 1.3rem;
   }
   .onboarding-card p {
-    font-size: 0.88rem;
+    font-size: 1rem;
   }
   .stepper-track {
     padding: 20px 14px;
@@ -1054,12 +1053,12 @@ const stepIcons = {
   }
   .action-btn {
     padding: 12px 24px;
-    font-size: 0.88rem;
+    font-size: 1rem;
   }
   .step-circle {
     width: 36px;
     height: 36px;
-    font-size: 0.85rem;
+    font-size: 0.9375rem;
   }
 }
 
@@ -1078,10 +1077,65 @@ const stepIcons = {
     margin: 0;
   }
   .stat-value {
-    font-size: 1.05rem;
+    font-size: 1.0625rem;
   }
   .shop-dashboard {
     padding: 10px;
   }
+}
+
+/* ─── Shop front and ruled lists (same look as the home page) ─── */
+.front { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 42%); min-height: 270px; margin-bottom: 28px; overflow: hidden; border-radius: 6px; background: #1639b8; color: #fff; }
+.front-text { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 32px 36px; }
+.front h2 { margin: 0 0 10px; font-family: var(--font-serif); font-size: clamp(1.7rem, 2.6vw, 2.4rem); font-weight: 400; line-height: 1.3; color: #fff; text-wrap: balance; }
+.front p { margin: 0; color: #fff; }
+.front .front-shop { font-size: 1.2rem; font-weight: 600; }
+.front .front-address { font-size: 1.0625rem; color: #dde3f9; }
+.front-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.front-btn { min-height: 48px; padding: 0 20px; font: inherit; font-size: 1.0625rem; font-weight: 600; color: #fff; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 4px; background: transparent; }
+.front-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.front-btn--main, .front-btn--main:hover { color: #14161b; border-color: #ffd02e; background: #ffd02e; }
+.front-btn:focus-visible, .front-photo--empty:focus-visible { outline: 3px solid #ffd02e; outline-offset: 2px; }
+.front-photo { display: block; width: 100%; height: 100%; min-height: 0; max-height: 340px; object-fit: cover; }
+.front-photo--empty { max-height: none; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; font: inherit; font-size: 1.0625rem; font-weight: 600; color: #fff; cursor: pointer; border: 0; background: #0f2a8f; }
+.front-photo--empty i { font-size: 2rem; color: #ffd02e; }
+
+.guide-card { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.guide-title, .section-title { font-family: var(--font-serif); font-size: 1.45rem; font-weight: 400; line-height: 1.4; color: var(--o-ink); }
+.guide-subtitle, .guide-step-desc { font-size: 1rem; color: var(--o-muted); }
+.guide-steps { border-top: 2px solid var(--o-rule); }
+.guide-step, .guide-step.is-next { padding: 16px 0; border-radius: 0; border-bottom: 1px solid var(--o-line); background: transparent; }
+.guide-step-title, .guide-banner-text strong { font-size: 1.0625rem; color: var(--o-ink); }
+.guide-step-tag { text-transform: none; letter-spacing: 0; }
+.guide-step-icon { display: none; }
+.guide-step-mark { width: 34px; height: 34px; }
+.guide-progress { height: 6px; margin-bottom: 18px; }
+
+.dash-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 48px; }
+.section-title { margin: 0 0 12px; }
+.action-cards { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; border-top: 2px solid var(--o-rule); }
+.dash-columns .action-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 16px; align-items: center; padding: 18px 0; border: 0; border-bottom: 1px solid var(--o-line); border-radius: 0; background: transparent; box-shadow: none; transform: none; }
+.action-card-icon { grid-row: 1 / 3; width: 46px; height: 46px; background: var(--o-tint); color: var(--o-tint-text); }
+.action-card-title { font-size: 1.0625rem; color: var(--o-ink); }
+.action-card:hover .action-card-title { text-decoration: underline; text-underline-offset: 4px; }
+.action-card-desc { font-size: 1rem; color: var(--o-muted); }
+.dash-columns .activity-list { padding: 0; border: 0; border-top: 2px solid var(--o-rule); border-radius: 0; background: transparent; }
+.activity-item { padding: 14px 0; border-color: var(--o-line); }
+.activity-dot { display: none; }
+.activity-content { display: flex; justify-content: space-between; gap: 16px; }
+.activity-action { margin: 0; font-size: 1.0625rem; color: var(--o-ink); }
+.activity-time { flex: none; font-size: 1rem; color: var(--o-muted); }
+
+@media (max-width: 1000px) {
+  .dash-columns { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+}
+@media (max-width: 768px) {
+  .shop-dashboard { padding: 0; }
+  .front { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .front-photo { order: -1; height: 190px; }
+  .front-photo--empty { height: 130px; }
+  .front-text { padding: 22px 20px 24px; }
+  .front-btn { flex: 1 1 auto; }
+  .guide-step .guide-btn { width: calc(100% - 46px); margin-left: 46px; }
 }
 </style>

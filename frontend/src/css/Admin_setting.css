@@ -1,5 +1,4 @@
 /* Font Import */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
 /* ========================================
    Admin Settings - Modern Dashboard Style
@@ -9,28 +8,28 @@
 /* CSS Variables - Dashboard Design System */
 .main-content {
   /* Primary Colors - Cyan Theme */
-  --mp-cyan: #0ea5e9;
-  --mp-cyan-2: #0ea5e9;
-  --mp-blue-900: #0b1220;
-  --mp-blue-850: #0d172a;
-  --mp-blue-800: #0f1d34;
-  --mp-slate-950: #020617;
-  --mp-slate-900: #0f172a;
-  --mp-slate-800: #1e293b;
-  --mp-slate-700: #334155;
-  --mp-slate-600: #475569;
-  --mp-slate-500: #64748b;
-  --mp-slate-300: #cbd5e1;
-  --mp-slate-200: #e2e8f0;
-  --mp-slate-100: #f1f5f9;
+  --mp-cyan: #1639b8;
+  --mp-cyan-2: #1639b8;
+  --mp-blue-900: #17191e;
+  --mp-blue-850: #14161b;
+  --mp-blue-800: #17191e;
+  --mp-slate-950: #14161b;
+  --mp-slate-900: #14161b;
+  --mp-slate-800: #23262d;
+  --mp-slate-700: #3c4049;
+  --mp-slate-600: #4c505b;
+  --mp-slate-500: #636874;
+  --mp-slate-300: #c3c6cd;
+  --mp-slate-200: #d9dbe0;
+  --mp-slate-100: #f1f2f4;
   
   /* Background & Card */
   --mp-bg: #f5f7fb;
   --mp-card: #ffffff;
-  --mp-border: rgba(15, 23, 42, 0.08);
-  --mp-text: #0f172a;
-  --mp-muted: #64748b;
-  --mp-shadow: 0 14px 35px rgba(2, 6, 23, 0.08);
+  --mp-border: rgba(20, 22, 27, 0.08);
+  --mp-text: #14161b;
+  --mp-muted: #636874;
+  --mp-shadow: 0 14px 35px rgba(20, 22, 27, 0.08);
   
   /* Status Colors */
   --success: #16a34a;
@@ -40,14 +39,14 @@
   --danger: #dc2626;
   --danger-light: #fb7185;
   /* Shared brand primary – same blue used by Customer & Shop Owner settings */
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --primary-light: rgba(37, 99, 235, 0.12);
+  --primary: #1639b8;
+  --primary-hover: #0f2a8f;
+  --primary-light: rgba(22, 57, 184, 0.12);
   
   /* Shadows */
-  --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 14px 35px rgba(2, 6, 23, 0.08);
-  --shadow-lg: 0 18px 44px rgba(2, 6, 23, 0.10);
+  --shadow-sm: 0 2px 10px rgba(20, 22, 27, 0.06);
+  --shadow-md: 0 14px 35px rgba(20, 22, 27, 0.08);
+  --shadow-lg: 0 18px 44px rgba(20, 22, 27, 0.10);
   
   /* Spacing */
   --spacing-xs: 0.25rem;
@@ -59,9 +58,9 @@
   
   /* Border Radius */
   --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 18px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
   --radius-full: 9999px;
   
   /* Transitions */
@@ -135,13 +134,13 @@
 }
 
 .card:hover {
-  border-color: rgba(14, 165, 233, 0.25);
+  border-color: rgba(22, 57, 184, 0.25);
   box-shadow: var(--shadow-lg);
 }
 
 .card-title {
   margin: 0 0 16px;
-  font-size: 16px;
+  font-size: 1.0625rem;
   font-weight: 800;
   color: var(--mp-text);
 }
@@ -162,7 +161,7 @@
 .profile-avatar-large {
   width: 100px;
   height: 100px;
-  background: linear-gradient(135deg, var(--mp-cyan), #0ea5e9);
+  background: linear-gradient(135deg, var(--mp-cyan), #1639b8);
   border-radius: var(--radius-full);
   display: flex;
   align-items: center;
@@ -171,7 +170,7 @@
   font-size: 2rem;
   font-weight: 700;
   margin-bottom: 16px;
-  box-shadow: 0 8px 24px rgba(14, 165, 233, 0.3);
+  box-shadow: none;
   border: 3px solid rgba(255, 255, 255, 0.2);
   overflow: hidden;
 }
@@ -190,19 +189,19 @@
 }
 
 .profile-email {
-  font-size: 0.875rem;
+  font-size: 1rem;
   color: var(--mp-muted);
   margin-bottom: 4px;
 }
 
 .profile-meta {
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--mp-muted);
   margin-bottom: 8px;
 }
 
 .profile-bio {
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--mp-muted);
   margin-bottom: 16px;
   line-height: 1.5;
@@ -213,15 +212,15 @@
   width: 100%;
   height: 44px;
   padding: 0 16px;
-  background: linear-gradient(180deg, var(--primary), var(--primary-hover));
+  background: var(--color-primary);
   color: white;
-  border: 1px solid rgba(37, 99, 235, 0.55);
+  border: 1px solid rgba(22, 57, 184, 0.55);
   border-radius: var(--radius-md);
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
   transition: all var(--transition-fast);
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+  box-shadow: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -229,10 +228,10 @@
 }
 
 .btn-primary:hover {
-  background: linear-gradient(180deg, var(--primary-hover), #1e40af);
-  border-color: rgba(37, 99, 235, 0.35);
+  background: var(--color-primary);
+  border-color: rgba(22, 57, 184, 0.35);
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+  box-shadow: none;
 }
 
 /* Profile Stats */
@@ -261,11 +260,9 @@
 }
 
 .stat-label {
-  font-size: 0.6875rem;
+  font-size: 0.875rem;
   color: var(--mp-muted);
   margin-top: 4px;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
 }
 
 .stat-divider {
@@ -315,7 +312,7 @@
 }
 
 .preference-label {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--mp-text);
 }
@@ -334,12 +331,12 @@
 .toggle-btn {
   padding: 9px 12px;
   background: var(--mp-card);
-  border: 1px solid var(--toggle-border, #d5e7eb);
-  font-size: 0.9rem;
+  border: 1px solid var(--toggle-border, #d9dbe0);
+  font-size: 1rem;
   font-weight: 600;
   color: var(--mp-muted);
   cursor: pointer;
-  border-radius: 10px;
+  border-radius: 4px;
   transition: all var(--transition-fast);
 }
 
@@ -349,10 +346,10 @@
 }
 
 .toggle-btn.active {
-  background: linear-gradient(180deg, var(--primary), var(--primary-hover));
+  background: var(--color-primary);
   border-color: var(--primary-hover);
   color: #ffffff;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+  box-shadow: none;
 }
 
 /* ========================================
@@ -392,7 +389,7 @@
   background: rgba(22, 163, 74, 0.12);
   border: 1px solid rgba(22, 163, 74, 0.18);
   color: var(--success-light);
-  font-size: 0.6875rem;
+  font-size: 0.875rem;
   font-weight: 800;
   border-radius: var(--radius-full);
   display: inline-flex;
@@ -405,7 +402,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 16px;
-  background: rgba(148, 163, 184, 0.08);
+  background: rgba(133, 138, 150, 0.08);
   border-radius: var(--radius-md);
 }
 
@@ -415,14 +412,14 @@
 }
 
 .security-title {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--mp-text);
   margin-bottom: 4px;
 }
 
 .security-desc {
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--mp-muted);
 }
 
@@ -448,7 +445,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(148, 163, 184, 0.3);
+  background: rgba(133, 138, 150, 0.3);
   border-radius: var(--radius-full);
   transition: all var(--transition-fast);
 }
@@ -492,19 +489,19 @@
   align-items: center;
   justify-content: space-between;
   padding: 14px 16px;
-  background: rgba(148, 163, 184, 0.08);
+  background: rgba(133, 138, 150, 0.08);
   border-radius: var(--radius-md);
   transition: all var(--transition-fast);
   border: 1px solid transparent;
 }
 
 .role-item:hover {
-  background: rgba(148, 163, 184, 0.14);
-  border-color: rgba(14, 165, 233, 0.15);
+  background: rgba(133, 138, 150, 0.14);
+  border-color: rgba(22, 57, 184, 0.15);
 }
 
 .role-name {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--mp-text);
 }
@@ -513,7 +510,7 @@
 .role-badge {
   height: 26px;
   padding: 0 12px;
-  font-size: 0.6875rem;
+  font-size: 0.875rem;
   font-weight: 800;
   border-radius: var(--radius-full);
   display: inline-flex;
@@ -522,9 +519,9 @@
 }
 
 .role-badge.admin {
-  background: rgba(37, 99, 235, 0.12);
-  border: 1px solid rgba(37, 99, 235, 0.18);
-  color: #2563eb;
+  background: rgba(22, 57, 184, 0.12);
+  border: 1px solid rgba(22, 57, 184, 0.18);
+  color: #1639b8;
 }
 
 .role-badge.shop {
@@ -572,9 +569,9 @@
 }
 
 .status-icon.last-login {
-  background: rgba(37, 99, 235, 0.12);
-  border-color: rgba(37, 99, 235, 0.18);
-  color: #2563eb;
+  background: rgba(22, 57, 184, 0.12);
+  border-color: rgba(22, 57, 184, 0.18);
+  color: #1639b8;
 }
 
 .status-icon.sessions {
@@ -597,11 +594,9 @@
 }
 
 .status-label {
-  font-size: 0.6875rem;
+  font-size: 0.875rem;
   color: var(--mp-muted);
   margin-bottom: 4px;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
 }
 
 .status-value {
@@ -613,7 +608,7 @@
 }
 
 .status-detail {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   color: var(--mp-muted);
 }
 
@@ -621,7 +616,7 @@
 .progress-container {
   width: 100%;
   height: 6px;
-  background: rgba(148, 163, 184, 0.18);
+  background: rgba(133, 138, 150, 0.18);
   border-radius: var(--radius-full);
   margin: 8px 0;
   overflow: hidden;

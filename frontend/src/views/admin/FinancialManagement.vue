@@ -1,4 +1,5 @@
 <script setup>
+import { shortMonths, term } from '@/utils/localize'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAdminStore, isRevenueBooking } from '../../stores/adminStore.js'
@@ -13,12 +14,12 @@ const LAST_PAYOUT_KEY = 'chong_choul_last_payout_date'
 const CATEGORY_ALL = 'all'
 const CATEGORY_ORDER = ['MOTORBIKE', 'CAR', 'BICYCLE', 'OTHER']
 const CATEGORY_META = {
-  MOTORBIKE: { label: 'Motorbike Rental', color: '#2563eb' },
-  CAR: { label: 'Car Rental', color: '#0ea5e9' },
+  MOTORBIKE: { label: 'Motorbike Rental', color: '#1639b8' },
+  CAR: { label: 'Car Rental', color: '#1639b8' },
   BICYCLE: { label: 'Bicycle', color: '#16a34a' },
-  OTHER: { label: 'Other', color: '#94a3b8' },
+  OTHER: { label: 'Other', color: '#858a96' },
 }
-const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const monthNames = shortMonths()
 const money0 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 const money2 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
@@ -73,11 +74,11 @@ const normalizeCategory = (type) => {
 }
 
 const categoryLabel = (key) => {
-  if (key === CATEGORY_ALL) return 'All Categories'
-  return CATEGORY_META[key]?.label || 'Other'
+  if (key === CATEGORY_ALL) return term('All Categories')
+  return term(CATEGORY_META[key]?.label || 'Other')
 }
 
-const categoryColor = (key) => CATEGORY_META[key]?.color || '#94a3b8'
+const categoryColor = (key) => CATEGORY_META[key]?.color || '#858a96'
 
 const loadLocal = () => {
   lastPayoutDate.value = localStorage.getItem(LAST_PAYOUT_KEY) || '—'
@@ -262,7 +263,7 @@ const distributionItems = computed(() => {
 
 const distributionTotal = computed(() => distributionItems.value.reduce((sum, item) => sum + item.amount, 0))
 const distributionChips = computed(() => [
-  { key: CATEGORY_ALL, label: categoryLabel(CATEGORY_ALL), amount: distributionTotal.value, color: '#2563eb' },
+  { key: CATEGORY_ALL, label: categoryLabel(CATEGORY_ALL), amount: distributionTotal.value, color: '#1639b8' },
   ...distributionItems.value,
 ])
 
@@ -274,7 +275,7 @@ const categorySummaryCards = computed(() => {
     return {
       key,
       label: categoryLabel(key),
-      color: key === CATEGORY_ALL ? '#2563eb' : categoryColor(key),
+      color: key === CATEGORY_ALL ? '#1639b8' : categoryColor(key),
       shopsToPay: pending.length,
       amount: pending.reduce((sum, row) => sum + row.payout, 0),
       active: selectedCategory.value === key,
@@ -450,7 +451,7 @@ const statusItems = computed(() => {
   return [
     { key: 'ready', label: t('adminPanel.finance.statusReady'), count: ready, percentage: Math.round((ready / total) * 100), color: '#16a34a' },
     { key: 'review', label: t('adminPanel.finance.markedPaid'), count: review, percentage: Math.round((review / total) * 100), color: '#d97706' },
-    { key: 'hold', label: t('adminPanel.finance.noEarnings'), count: hold, percentage: holdPct, color: '#94a3b8' },
+    { key: 'hold', label: t('adminPanel.finance.noEarnings'), count: hold, percentage: holdPct, color: '#858a96' },
   ]
 })
 
@@ -648,10 +649,6 @@ onMounted(async () => {
 
 <template>
     <section class="admin-page financial-page">
-      <header class="page-head clean-head">
-        <h1 class="page-title">{{ $t('adminProcessPayouts') }}</h1>
-      </header>
-
     <div v-if="admin.loadError" class="admin-state-banner" role="alert">
       <span>{{ $t('adminPanel.common.loadFailed', { error: admin.loadError }) }}</span>
       <button type="button" class="btn btn-ghost" :disabled="admin.isLoading" @click="retryLoad">{{ $t('adminPanel.common.retry') }}</button>
@@ -736,7 +733,7 @@ onMounted(async () => {
             :y1="18 + (n - 1) * 62.5"
             x2="742"
             :y2="18 + (n - 1) * 62.5"
-            stroke="#e2e8f0"
+            stroke="#d9dbe0"
             stroke-dasharray="4 4"
           />
 
@@ -814,7 +811,7 @@ onMounted(async () => {
         </div>
                 <div class="donut-wrap" @mouseleave="hoveredDonutCategory = ''">
           <svg class="chart-svg" viewBox="0 0 220 220">
-            <circle cx="110" cy="110" r="72" fill="none" stroke="#e2e8f0" stroke-width="16" />
+            <circle cx="110" cy="110" r="72" fill="none" stroke="#d9dbe0" stroke-width="16" />
             <g transform="rotate(-90 110 110)">
               <circle
                 v-for="segment in distributionSegments"
@@ -875,7 +872,7 @@ onMounted(async () => {
             :y1="18 + (n - 1) * 58.5"
             x2="740"
             :y2="18 + (n - 1) * 58.5"
-            stroke="#e2e8f0"
+            stroke="#d9dbe0"
             stroke-dasharray="4 4"
           />
 
@@ -894,7 +891,7 @@ onMounted(async () => {
             v-if="trendChart.linePath"
             :d="trendChart.linePath"
             fill="none"
-            stroke="#2563eb"
+            stroke="#1639b8"
             stroke-width="3"
             stroke-linecap="round"
             class="line-main"
@@ -904,7 +901,7 @@ onMounted(async () => {
           <path
             v-if="trendChart.areaPath"
             :d="trendChart.areaPath"
-            fill="rgba(37, 99, 235, 0.14)"
+            fill="rgba(22, 57, 184, 0.14)"
             class="line-area"
           />
 
@@ -933,7 +930,7 @@ onMounted(async () => {
 
         <div class="status-wrap">
           <svg class="chart-svg" viewBox="0 0 190 190">
-            <circle cx="95" cy="95" r="56" fill="none" stroke="#e2e8f0" stroke-width="16" />
+            <circle cx="95" cy="95" r="56" fill="none" stroke="#d9dbe0" stroke-width="16" />
             <g transform="rotate(-90 95 95)">
               <circle
                 v-for="segment in statusSegments"
@@ -966,13 +963,13 @@ onMounted(async () => {
       <div class="card-head table-head-clean">
         <h2 class="card-title">{{ $t('pendingPayoutsList') }}</h2>
         <div class="filters">
-          <button type="button" class="btn-export" @click="exportCSV" title="Download CSV report">
+          <button type="button" class="btn-export" @click="exportCSV" :title="$t('uiDownloadCSVReport')">
             <i class="fa-solid fa-download" aria-hidden="true"></i>
             <span>{{ $t('exportCsv') }}</span>
           </button>
-          <label class="chip-select" title="Choose day or month">
+          <label class="chip-select" :title="$t('uiChooseDayOrMonth')">
             <i class="fa-regular fa-calendar" aria-hidden="true"></i>
-            <select v-model="periodMode" aria-label="Choose period mode">
+            <select v-model="periodMode" :aria-label="$t('uiChoosePeriodMode')">
               <option value="day">{{ $t('perDayToday') }}</option>
               <option value="month">{{ $t('perMonthThisMonth') }}</option>
               <option value="all">{{ $t('allTime') }}</option>
@@ -980,9 +977,9 @@ onMounted(async () => {
             <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
           </label>
 
-          <label class="chip-select" title="Choose shop category">
+          <label class="chip-select" :title="$t('uiChooseShopCategory')">
             <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-            <select v-model="selectedCategory" aria-label="Choose shop category">
+            <select v-model="selectedCategory" :aria-label="$t('uiChooseShopCategory')">
               <option v-for="category in categoryOptions" :key="category" :value="category">
                 {{ categoryLabel(category) }}
               </option>
@@ -1003,20 +1000,20 @@ onMounted(async () => {
           </thead>
           <tbody>
             <tr v-for="row in pagedRows" :key="row.id">
-              <td class="shop-cell">
+              <td :data-label="$t('shopName2')" class="shop-cell">
                 <span class="user-bubble" aria-hidden="true">{{ initials(row.name) }}</span>
                 <div class="shop-meta">
                   <div class="shop-name">{{ row.name }}</div>
                   <div class="shop-id">{{ categoryLabel(row.category) }} - ID: {{ row.id }}</div>
                 </div>
               </td>
-              <td class="num">
+              <td :data-label="$t('totalEarnings2')" class="num">
                 <strong>{{ fmtMoney(row.gross) }}</strong>
-                <div class="muted small">{{ row.bookingsCount }} booking(s)</div>
+                <div class="muted small">{{ $t('bookingCountLabel', row.bookingsCount) }}</div>
               </td>
-              <td class="num"><span class="money-neg">-{{ fmtMoney(row.commission) }}</span></td>
-              <td class="num"><span class="money-pos">{{ fmtMoney(row.payout) }}</span></td>
-              <td class="actions">
+              <td :data-label="$t('platformCommission2')" class="num"><span class="money-neg">-{{ fmtMoney(row.commission) }}</span></td>
+              <td :data-label="$t('netPayout2')" class="num"><span class="money-pos">{{ fmtMoney(row.payout) }}</span></td>
+              <td :data-label="$t('action')" class="actions">
                 <button
                   type="button"
                   class="btn btn-soft"
@@ -1036,9 +1033,7 @@ onMounted(async () => {
       </div>
       <div class="table-footer">
         <div class="muted">
-          SHOWING {{ payoutRows.length ? ((page - 1) * perPage + 1) : 0 }}
-          TO {{ Math.min(page * perPage, payoutRows.length) }}
-          OF {{ payoutRows.length }} SHOPS
+          {{ $t('showingRange', { from: payoutRows.length ? (page - 1) * perPage + 1 : 0, to: Math.min(page * perPage, payoutRows.length), total: payoutRows.length }) }}
         </div>
         <div class="pager">
           <button type="button" class="pager-btn" :disabled="page === 1" :aria-label="$t('adminPanel.common.prevPage')" @click="page -= 1">&lt;</button>
@@ -1073,14 +1068,14 @@ onMounted(async () => {
 
 <style scoped>
 .financial-page {
-  --report-bg: #f8fafc;
+  --report-bg: #f7f7f9;
   --report-card: #ffffff;
-  --report-stroke: #e2e8f0;
-  --report-text: #0f172a;
-  --report-muted: #64748b;
-  --report-primary: #2563eb;
-  background: radial-gradient(circle at 18% -25%, #dbeafe 0%, transparent 42%), var(--report-bg);
-  border-radius: 18px;
+  --report-stroke: #d9dbe0;
+  --report-text: #14161b;
+  --report-muted: #636874;
+  --report-primary: #1639b8;
+  background: transparent;
+  border-radius: 6px;
   padding: 2px;
   color: var(--report-text);
 }
@@ -1127,7 +1122,7 @@ onMounted(async () => {
 
 .axis-label {
   font-size: 12px;
-  fill: #64748b;
+  fill: #636874;
   font-weight: 600;
 }
 
@@ -1139,7 +1134,7 @@ onMounted(async () => {
   animation: bar-grow 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.bar-earnings { fill: #2563eb; }
+.bar-earnings { fill: #1639b8; }
 .bar-commission { fill: #d97706; }
 .bar-net { fill: #16a34a; }
 
@@ -1150,15 +1145,15 @@ onMounted(async () => {
 
 .bar-tooltip rect,
 .trend-tooltip rect {
-  fill: rgba(15, 23, 42, 0.92);
-  stroke: rgba(148, 163, 184, 0.25);
+  fill: rgba(20, 22, 27, 0.92);
+  stroke: rgba(133, 138, 150, 0.25);
   stroke-width: 1;
 }
 
-.tooltip-title { fill: #e2e8f0; font-size: 12.5px; font-weight: 700; }
+.tooltip-title { fill: #d9dbe0; font-size: 12.5px; font-weight: 700; }
 .tooltip-net { fill: #16a34a; font-size: 12px; font-weight: 700; }
 .tooltip-commission { fill: #d97706; font-size: 12px; font-weight: 700; }
-.tooltip-earnings { fill: #2563eb; font-size: 12px; font-weight: 700; }
+.tooltip-earnings { fill: #1639b8; font-size: 12px; font-weight: 700; }
 
 .legend-row {
   display: flex;
@@ -1170,11 +1165,11 @@ onMounted(async () => {
 
 .legend-chip {
   border: none;
-  background: #eff6ff;
-  color: #1e293b;
+  background: #eef1fc;
+  color: #23262d;
   font-weight: 700;
-  font-size: 0.8rem;
-  border-radius: 999px;
+  font-size: 0.9375rem;
+  border-radius: 4px;
   padding: 0.32rem 0.66rem;
   display: inline-flex;
   align-items: center;
@@ -1188,7 +1183,7 @@ onMounted(async () => {
   display: inline-block;
 }
 
-.dot.earnings { background: #2563eb; }
+.dot.earnings { background: #1639b8; }
 .dot.commission { background: #d97706; }
 .dot.net { background: #16a34a; }
 
@@ -1209,18 +1204,18 @@ onMounted(async () => {
 }
 
 .donut-value { font-weight: 800; font-size: 1.1rem; }
-.donut-label { color: var(--report-muted); font-size: 0.78rem; }
+.donut-label { color: var(--report-muted); font-size: 0.9375rem; }
 
 .donut-tooltip {
   position: absolute;
   left: 50%;
   bottom: 8px;
   transform: translateX(-50%);
-  background: rgba(15, 23, 42, 0.92);
-  border: 1px solid rgba(148, 163, 184, 0.26);
-  border-radius: 10px;
+  background: rgba(20, 22, 27, 0.92);
+  border: 1px solid rgba(133, 138, 150, 0.26);
+  border-radius: 4px;
   padding: 0.45rem 0.65rem;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 700;
   box-shadow: 0 14px 26px rgba(2, 8, 23, 0.3);
 }
@@ -1245,8 +1240,8 @@ onMounted(async () => {
   background: var(--report-primary);
   color: #fff;
   padding: 0.5rem 0.66rem;
-  border-radius: 999px;
-  font-size: 0.83rem;
+  border-radius: 4px;
+  font-size: 0.9375rem;
   font-weight: 700;
   display: inline-flex;
   gap: 0.42rem;
@@ -1256,14 +1251,14 @@ onMounted(async () => {
 }
 
 .category-chip.muted {
-  color: #334155;
-  background: #e2e8f0;
+  color: #3c4049;
+  background: #d9dbe0;
 }
 
 .category-chip.active {
-  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.24);
+  box-shadow: none;
   transform: translateY(-1px);
-  border-color: rgba(37, 99, 235, 0.35);
+  border-color: rgba(22, 57, 184, 0.35);
 }
 
 .line-main {
@@ -1277,7 +1272,7 @@ onMounted(async () => {
 }
 
 .line-point {
-  fill: #2563eb;
+  fill: #1639b8;
   stroke: #fff;
   stroke-width: 2;
   cursor: pointer;
@@ -1300,7 +1295,7 @@ onMounted(async () => {
   align-items: center;
   gap: 0.85rem;
   padding: 1rem 1.1rem;
-  border-radius: 16px;
+  border-radius: 6px;
   border: 1px solid var(--report-stroke);
   background: #fff;
   box-shadow: 0 4px 12px rgba(15, 36, 64, 0.06);
@@ -1314,21 +1309,21 @@ onMounted(async () => {
 
 .ie-income { border-left: 4px solid #16a34a; }
 .ie-expense { border-left: 4px solid #dc2626; }
-.ie-total { border-left: 4px solid #2563eb; }
+.ie-total { border-left: 4px solid #1639b8; }
 
 .ie-icon {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: 4px;
   display: grid;
   place-items: center;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   flex-shrink: 0;
 }
 
 .ie-income .ie-icon { background: #f0fdf4; color: #16a34a; }
 .ie-expense .ie-icon { background: #fef2f2; color: #dc2626; }
-.ie-total .ie-icon { background: #eff6ff; color: #2563eb; }
+.ie-total .ie-icon { background: #eef1fc; color: #1639b8; }
 
 .ie-body {
   display: flex;
@@ -1337,10 +1332,8 @@ onMounted(async () => {
 }
 
 .ie-label {
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--report-muted);
 }
 
@@ -1351,7 +1344,7 @@ onMounted(async () => {
 }
 
 .ie-arrow {
-  font-size: 1rem;
+  font-size: 1.0625rem;
   color: var(--report-muted);
   flex-shrink: 0;
 }
@@ -1370,7 +1363,7 @@ onMounted(async () => {
   align-items: center;
   column-gap: 0.6rem;
   padding: 0.34rem 0.2rem;
-  color: #1e293b;
+  color: #23262d;
   font-weight: 600;
 }
 
@@ -1383,9 +1376,9 @@ onMounted(async () => {
   align-items: center;
   gap: 10px;
   min-height: 40px;
-  border-radius: 12px;
+  border-radius: 4px;
   border: 1px solid var(--mp-border);
-  background: rgba(148, 163, 184, 0.1);
+  background: rgba(133, 138, 150, 0.1);
   color: var(--mp-text);
   padding: 0 12px;
 }
@@ -1404,7 +1397,7 @@ onMounted(async () => {
 
 .chip-select i:last-child {
   color: var(--mp-muted);
-  font-size: 12px;
+  font-size: 0.875rem;
 }
 
 .btn-export {
@@ -1412,27 +1405,27 @@ onMounted(async () => {
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  border-radius: 10px;
+  border-radius: 4px;
   border: 1px solid var(--report-stroke);
   background: #fff;
   color: var(--report-text);
   font-weight: 700;
-  font-size: 0.82rem;
+  font-size: 0.9375rem;
   cursor: pointer;
   transition: all 0.18s ease;
   white-space: nowrap;
 }
 
 .btn-export:hover {
-  background: #eff6ff;
+  background: #eef1fc;
   border-color: var(--report-primary);
   color: var(--report-primary);
   transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.15);
+  box-shadow: none;
 }
 
 .btn-export i {
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
 
 .table-empty {

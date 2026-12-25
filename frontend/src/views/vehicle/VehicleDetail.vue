@@ -1,4 +1,5 @@
 <script setup>
+import { localDate, term } from '@/utils/localize'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -16,7 +17,7 @@ const { t, locale } = useI18n()
 const PLACEHOLDER_IMAGE =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#f1f5f9"/><g fill="none" stroke="#94a3b8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><circle cx="130" cy="190" r="38"/><circle cx="270" cy="190" r="38"/><path d="M130 190l45-70h50l45 70M175 120h-25M225 120l20-25h25"/></g></svg>'
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#f1f2f4"/><g fill="none" stroke="#858a96" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><circle cx="130" cy="190" r="38"/><circle cx="270" cy="190" r="38"/><path d="M130 190l45-70h50l45 70M175 120h-25M225 120l20-25h25"/></g></svg>'
   )
 const onImageError = (event) => {
   if (event?.target && event.target.src !== PLACEHOLDER_IMAGE) event.target.src = PLACEHOLDER_IMAGE
@@ -260,7 +261,7 @@ const ratingDistribution = computed(() => {
 const formatDate = (dateStr) => {
   if (!dateStr) return ''
   try {
-    return new Date(dateStr).toLocaleDateString(locale.value === 'kh' ? 'km-KH' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+    return localDate(new Date(dateStr), { year: 'numeric', month: 'short', day: 'numeric' })
   } catch { return dateStr }
 }
 
@@ -425,7 +426,7 @@ watch(
                   :src="mapEmbedUrl"
                   width="100%"
                   height="240"
-                  style="border: 0; border-radius: 12px;"
+                  style="border: 0; border-radius: 4px;"
                   loading="lazy"
                   referrerpolicy="no-referrer-when-downgrade"
 :title="$t('shopLocation')"
@@ -442,10 +443,10 @@ watch(
             <div class="vehicle-head">
               <h1 class="vehicle-title">{{ vehicle.name || [vehicle.brand, vehicle.model].filter(Boolean).join(' ') }}</h1>
               <div class="vehicle-meta-tags">
-                <span v-if="vehicle.type" class="meta-tag">{{ vehicle.type }}</span>
+                <span v-if="vehicle.type" class="meta-tag">{{ term(vehicle.type) }}</span>
                 <span v-if="vehicle.brand" class="meta-tag">{{ vehicle.brand }}</span>
-                <span v-if="vehicle.transmission" class="meta-tag">{{ vehicle.transmission }}</span>
-                <span v-if="vehicle.fuel_type" class="meta-tag">{{ vehicle.fuel_type }}</span>
+                <span v-if="vehicle.transmission" class="meta-tag">{{ term(vehicle.transmission) }}</span>
+                <span v-if="vehicle.fuel_type" class="meta-tag">{{ term(vehicle.fuel_type) }}</span>
               </div>
             </div>
 
@@ -493,7 +494,7 @@ watch(
                     :title="$t('chatOnWhatsApp')"
                     :aria-label="$t('chatOnWhatsApp')"
                   >
-                    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp
                   </a>
                   <a
                     :href="`tel:${shop.phone}`"
@@ -501,7 +502,7 @@ watch(
                     :title="$t('callShop')"
                     :aria-label="$t('callShop')"
                   >
-                    <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                    <i class="fa-solid fa-phone" aria-hidden="true"></i> {{ $t('callShop') }}
                   </a>
                 </div>
               </div>
@@ -706,7 +707,7 @@ watch(
               </div>
               <div class="related-card-body">
                 <strong class="related-card-name">{{ rv.name }}</strong>
-                <span v-if="rv.type" class="related-card-type">{{ rv.type }}</span>
+                <span v-if="rv.type" class="related-card-type">{{ term(rv.type) }}</span>
                 <div class="related-card-price">
                   <span class="related-price-value">${{ rv.price }}</span>
                   <span class="related-price-unit">{{ $t('perDayShort') }}</span>
@@ -717,13 +718,14 @@ watch(
         </template>
       </div>
     </div>
+    <CommonFooter />
   </MobileCustomerLayout>
 </template>
 
 <style scoped>
 .vehicle-detail-page {
   min-height: 100vh;
-  background: #f8fafc;
+  background: #fff;
   padding: 0 0 40px;
 }
 
@@ -735,15 +737,15 @@ watch(
   justify-content: center;
   min-height: 60vh;
   gap: 16px;
-  color: #475569;
+  color: #4c505b;
 }
 .state-box p { font-size: 1rem; }
 .error-state { color: #dc2626; }
 .error-state i { font-size: 2.5rem; }
 .loading-spinner {
   width: 40px; height: 40px;
-  border: 4px solid #e2e8f0;
-  border-top-color: #2563eb;
+  border: 4px solid #d9dbe0;
+  border-top-color: #1639b8;
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -757,8 +759,8 @@ watch(
 .btn-primary {
   padding: 10px 24px;
   border: none;
-  border-radius: 10px;
-  background: #2563eb;
+  border-radius: 4px;
+  background: #1639b8;
   color: #fff;
   font-weight: 600;
   cursor: pointer;
@@ -767,7 +769,7 @@ watch(
 
 /* ── Back Button Bar ── */
 .detail-back-bar {
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 12px 20px 0;
 }
@@ -777,9 +779,9 @@ watch(
   gap: 8px;
   padding: 8px 16px;
   border: none;
-  border-radius: 10px;
+  border-radius: 4px;
   background: #fff;
-  color: #475569;
+  color: #4c505b;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
@@ -788,8 +790,8 @@ watch(
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 .btn-back:hover {
-  background: #f8fafc;
-  color: #2563eb;
+  background: #f7f7f9;
+  color: #1639b8;
   transform: translateX(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
@@ -817,7 +819,7 @@ watch(
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 32px;
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 24px 20px;
 }
@@ -835,9 +837,9 @@ watch(
 
 .main-image-wrap {
   position: relative;
-  border-radius: 20px;
+  border-radius: 6px;
   overflow: hidden;
-  background: #f1f5f9;
+  background: #f1f2f4;
   aspect-ratio: 4 / 3;
 }
 .main-image {
@@ -851,7 +853,7 @@ watch(
   position: absolute;
   top: 12px; right: 12px;
   padding: 5px 14px;
-  border-radius: 20px;
+  border-radius: 6px;
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -872,16 +874,16 @@ watch(
   flex-shrink: 0;
   width: 72px;
   height: 54px;
-  border-radius: 10px;
+  border-radius: 4px;
   border: 2px solid transparent;
   overflow: hidden;
   cursor: pointer;
   padding: 0;
   transition: border-color 0.2s;
-  background: #e2e8f0;
+  background: #d9dbe0;
 }
-.thumb-btn:hover { border-color: #93c5fd; }
-.thumb-btn.active { border-color: #2563eb; }
+.thumb-btn:hover { border-color: #9db0ec; }
+.thumb-btn.active { border-color: #1639b8; }
 .thumb-btn img {
   width: 100%;
   height: 100%;
@@ -891,8 +893,8 @@ watch(
 /* Map Card */
 .map-card {
   background: #fff;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  border: 1px solid #d9dbe0;
   overflow: hidden;
 }
 .map-card-header {
@@ -902,10 +904,10 @@ watch(
   padding: 12px 16px;
   font-weight: 600;
   font-size: 0.9rem;
-  color: #0f172a;
-  border-bottom: 1px solid #f1f5f9;
+  color: #14161b;
+  border-bottom: 1px solid #f1f2f4;
 }
-.map-card-header i { color: #2563eb; }
+.map-card-header i { color: #1639b8; }
 .map-embed-wrap { line-height: 0; }
 .map-directions-link {
   display: flex;
@@ -913,12 +915,12 @@ watch(
   gap: 6px;
   padding: 10px 16px;
   font-size: 0.82rem;
-  color: #2563eb;
+  color: #1639b8;
   text-decoration: none;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #f1f2f4;
   font-weight: 500;
 }
-.map-directions-link:hover { background: #f8fafc; }
+.map-directions-link:hover { background: #f7f7f9; }
 
 /* ── Right: Info + Booking ── */
 .detail-right {
@@ -931,7 +933,7 @@ watch(
 .vehicle-title {
   font-size: 1.6rem;
   font-weight: 800;
-  color: #0f172a;
+  color: #14161b;
   margin: 0 0 8px;
   line-height: 1.2;
 }
@@ -942,9 +944,9 @@ watch(
 }
 .meta-tag {
   padding: 4px 12px;
-  border-radius: 20px;
-  background: #eff6ff;
-  color: #1d4ed8;
+  border-radius: 6px;
+  background: #eef1fc;
+  color: #0f2a8f;
   font-size: 0.78rem;
   font-weight: 600;
 }
@@ -957,12 +959,12 @@ watch(
 }
 .price-value {
   font-size: 2.2rem;
-  font-weight: 800;
-  color: #2563eb;
+  font-weight: 700;
+  color: #14161b;
 }
 .price-unit {
   font-size: 1rem;
-  color: #64748b;
+  color: #636874;
   font-weight: 500;
 }
 
@@ -972,8 +974,8 @@ watch(
   justify-content: space-between;
   align-items: center;
   background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
+  border: 1px solid #d9dbe0;
+  border-radius: 6px;
   padding: 14px 16px;
   gap: 12px;
 }
@@ -986,14 +988,14 @@ watch(
 .shop-avatar-mini {
   width: 48px;
   height: 48px;
-  border-radius: 12px;
-  background: #f1f5f9;
+  border-radius: 4px;
+  background: #f1f2f4;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
-  color: #94a3b8;
+  color: #858a96;
   font-size: 1.2rem;
 }
 .shop-avatar-mini img {
@@ -1009,7 +1011,7 @@ watch(
 }
 .shop-info-text strong {
   font-size: 0.95rem;
-  color: #0f172a;
+  color: #14161b;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1018,7 +1020,7 @@ watch(
 .shop-phone-mini,
 .shop-distance-mini {
   font-size: 0.78rem;
-  color: #64748b;
+  color: #636874;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -1026,7 +1028,7 @@ watch(
 .shop-address-mini i,
 .shop-phone-mini i,
 .shop-distance-mini i {
-  color: #2563eb;
+  color: #1639b8;
   font-size: 0.7rem;
 }
 .shop-info-actions {
@@ -1041,14 +1043,14 @@ watch(
   align-items: center;
   gap: 4px;
   padding: 6px 12px;
-  border-radius: 20px;
+  border-radius: 6px;
   background: #fef3c7;
   color: #92400e;
   font-weight: 700;
   font-size: 0.85rem;
   flex-shrink: 0;
 }
-.shop-rating-badge i { color: #f59e0b; }
+.shop-rating-badge i { color: #c98a00; }
 
 .shop-contact-btns {
   display: flex;
@@ -1077,26 +1079,26 @@ watch(
   box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);
 }
 .phone-btn {
-  background: #2563eb;
+  background: #1639b8;
   color: #fff;
 }
 .phone-btn:hover {
-  background: #1d4ed8;
+  background: #0f2a8f;
   transform: scale(1.1);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+  box-shadow: none;
 }
 
 /* Booking Pane */
 .booking-pane {
   background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
+  border: 1px solid #d9dbe0;
+  border-radius: 6px;
   padding: 20px;
 }
 .pane-title {
   font-size: 1.05rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #14161b;
   margin: 0 0 16px;
 }
 
@@ -1114,27 +1116,27 @@ watch(
 .date-field label {
   font-size: 0.78rem;
   font-weight: 600;
-  color: #475569;
+  color: #4c505b;
 }
 .date-input {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #dbe3f1;
-  border-radius: 10px;
+  border: 1px solid #d9dbe0;
+  border-radius: 4px;
   font-size: 0.9rem;
   font-family: inherit;
-  color: #0f172a;
+  color: #14161b;
   background: #fff;
   box-sizing: border-box;
 }
 .date-input:focus {
   outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  border-color: #1639b8;
+  box-shadow: 0 0 0 3px rgba(22, 57, 184, 0.12);
 }
 .date-arrow {
   padding-bottom: 10px;
-  color: #94a3b8;
+  color: #858a96;
   font-size: 1rem;
 }
 
@@ -1155,7 +1157,7 @@ watch(
 .toggle-track {
   position: relative;
   width: 40px; height: 22px;
-  background: #cbd5e1;
+  background: #c3c6cd;
   border-radius: 11px;
   transition: background 0.2s;
   flex-shrink: 0;
@@ -1170,14 +1172,14 @@ watch(
   box-shadow: 0 1px 3px rgba(0,0,0,0.15);
 }
 .insurance-toggle input:checked + .toggle-track {
-  background: #2563eb;
+  background: #1639b8;
 }
 .insurance-toggle input:checked + .toggle-track .toggle-thumb {
   transform: translateX(18px);
 }
 .toggle-label {
   font-size: 0.85rem;
-  color: #475569;
+  color: #4c505b;
   font-weight: 500;
 }
 
@@ -1185,7 +1187,7 @@ watch(
 .price-breakdown {
   margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #f1f2f4;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1194,17 +1196,17 @@ watch(
   display: flex;
   justify-content: space-between;
   font-size: 0.88rem;
-  color: #475569;
+  color: #4c505b;
 }
 .breakdown-row.total-row {
   padding-top: 10px;
-  border-top: 1px dashed #dbe3f1;
+  border-top: 1px dashed #d9dbe0;
   font-weight: 700;
   font-size: 1rem;
-  color: #0f172a;
+  color: #14161b;
 }
 .total-amount {
-  color: #2563eb;
+  color: #1639b8;
   font-size: 1.2rem;
   font-weight: 800;
 }
@@ -1212,7 +1214,7 @@ watch(
 .select-dates-hint {
   margin-top: 14px;
   font-size: 0.85rem;
-  color: #94a3b8;
+  color: #858a96;
   text-align: center;
 }
 
@@ -1224,8 +1226,8 @@ watch(
   width: 100%;
   padding: 14px;
   border: none;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  border-radius: 4px;
+  background: #1639b8;
   color: #fff;
   font-size: 1.05rem;
   font-weight: 700;
@@ -1236,11 +1238,11 @@ watch(
   justify-content: center;
   gap: 8px;
   transition: transform 0.15s, box-shadow 0.2s;
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+  box-shadow: none;
 }
 .btn-book-now:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+  box-shadow: none;
 }
 .btn-book-now:active {
   transform: translateY(0);
@@ -1254,8 +1256,8 @@ watch(
 }
 .spec-item {
   background: #fff;
-  border: 1px solid #f1f5f9;
-  border-radius: 10px;
+  border: 1px solid #f1f2f4;
+  border-radius: 4px;
   padding: 10px 14px;
   display: flex;
   flex-direction: column;
@@ -1263,7 +1265,7 @@ watch(
 }
 .spec-label {
   font-size: 0.72rem;
-  color: #94a3b8;
+  color: #858a96;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -1271,25 +1273,25 @@ watch(
 .spec-value {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #0f172a;
+  color: #14161b;
 }
 
 /* Description */
 .description-block {
   background: #fff;
-  border: 1px solid #f1f5f9;
-  border-radius: 14px;
+  border: 1px solid #f1f2f4;
+  border-radius: 6px;
   padding: 16px;
 }
 .description-block h3 {
   font-size: 1rem;
   font-weight: 700;
   margin: 0 0 8px;
-  color: #0f172a;
+  color: #14161b;
 }
 .description-block p {
   font-size: 0.9rem;
-  color: #475569;
+  color: #4c505b;
   line-height: 1.6;
   margin: 0;
 }
@@ -1297,8 +1299,8 @@ watch(
 /* ── Reviews Section ── */
 .reviews-section {
   background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
+  border: 1px solid #d9dbe0;
+  border-radius: 6px;
   padding: 20px;
 }
 .reviews-header {
@@ -1312,7 +1314,7 @@ watch(
   font-size: 1.05rem;
   font-weight: 700;
   margin: 0;
-  color: #0f172a;
+  color: #14161b;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1320,10 +1322,10 @@ watch(
 .reviews-summary-badge {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #475569;
-  background: #f8fafc;
+  color: #4c505b;
+  background: #f7f7f9;
   padding: 4px 12px;
-  border-radius: 20px;
+  border-radius: 6px;
   white-space: nowrap;
 }
 
@@ -1334,7 +1336,7 @@ watch(
   gap: 5px;
   margin-bottom: 18px;
   padding-bottom: 16px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f1f2f4;
 }
 .dist-row {
   display: flex;
@@ -1344,30 +1346,30 @@ watch(
 .dist-label {
   font-size: 0.78rem;
   font-weight: 600;
-  color: #475569;
+  color: #4c505b;
   min-width: 28px;
   display: flex;
   align-items: center;
   gap: 3px;
 }
-.dist-label i { font-size: 0.65rem; color: #f59e0b; }
+.dist-label i { font-size: 0.65rem; color: #c98a00; }
 .dist-bar-bg {
   flex: 1;
   height: 6px;
-  background: #f1f5f9;
+  background: #f1f2f4;
   border-radius: 3px;
   overflow: hidden;
 }
 .dist-bar-fill {
   height: 100%;
-  background: #f59e0b;
+  background: #c98a00;
   border-radius: 3px;
   transition: width 0.4s ease;
 }
 .dist-count {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #94a3b8;
+  color: #858a96;
   min-width: 20px;
   text-align: right;
 }
@@ -1378,14 +1380,14 @@ watch(
   align-items: center;
   gap: 10px;
   padding: 20px 0;
-  color: #94a3b8;
+  color: #858a96;
   font-size: 0.88rem;
   justify-content: center;
 }
 .loading-spinner-sm {
   width: 18px; height: 18px;
-  border: 2px solid #e2e8f0;
-  border-top-color: #2563eb;
+  border: 2px solid #d9dbe0;
+  border-top-color: #1639b8;
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -1397,7 +1399,7 @@ watch(
   align-items: center;
   gap: 8px;
   padding: 24px 0;
-  color: #94a3b8;
+  color: #858a96;
 }
 .reviews-empty i { font-size: 1.5rem; }
 .reviews-empty p { font-size: 0.88rem; margin: 0; }
@@ -1412,19 +1414,19 @@ watch(
   display: flex;
   gap: 12px;
   padding-bottom: 14px;
-  border-bottom: 1px solid #f8fafc;
+  border-bottom: 1px solid #f7f7f9;
 }
 .review-item:last-child { border-bottom: none; padding-bottom: 0; }
 .review-avatar {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #f1f5f9;
+  background: #f1f2f4;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: #94a3b8;
+  color: #858a96;
   overflow: hidden;
   font-size: 1rem;
 }
@@ -1445,11 +1447,11 @@ watch(
 }
 .review-author {
   font-size: 0.88rem;
-  color: #0f172a;
+  color: #14161b;
 }
 .review-date {
   font-size: 0.72rem;
-  color: #94a3b8;
+  color: #858a96;
 }
 .review-stars {
   display: flex;
@@ -1460,21 +1462,21 @@ watch(
   font-size: 0.78rem;
 }
 .star-filled {
-  color: #f59e0b;
+  color: #c98a00;
 }
 .star-empty {
-  color: #e2e8f0;
+  color: #d9dbe0;
 }
 .review-comment {
   font-size: 0.85rem;
-  color: #475569;
+  color: #4c505b;
   line-height: 1.5;
   margin: 0;
 }
 
 /* ── Related Vehicles Section ── */
 .related-section {
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 0 20px 32px;
 }
@@ -1489,11 +1491,11 @@ watch(
   font-size: 1.15rem;
   font-weight: 700;
   margin: 0;
-  color: #0f172a;
+  color: #14161b;
 }
 .related-count {
   font-size: 0.82rem;
-  color: #64748b;
+  color: #636874;
   font-weight: 500;
 }
 
@@ -1502,7 +1504,7 @@ watch(
   align-items: center;
   gap: 10px;
   padding: 24px 0;
-  color: #94a3b8;
+  color: #858a96;
   font-size: 0.88rem;
   justify-content: center;
 }
@@ -1519,15 +1521,15 @@ watch(
   height: 6px;
 }
 .related-scroll::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #f1f2f4;
   border-radius: 3px;
 }
 .related-scroll::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #c3c6cd;
   border-radius: 3px;
 }
 .related-scroll::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #858a96;
 }
 
 .related-card {
@@ -1541,8 +1543,8 @@ watch(
   display: block;
   scroll-snap-align: start;
   background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
+  border: 1px solid #d9dbe0;
+  border-radius: 6px;
   overflow: hidden;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -1550,13 +1552,13 @@ watch(
 .related-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-  border-color: #93c5fd;
+  border-color: #9db0ec;
 }
 
 .related-card-img {
   position: relative;
   height: 130px;
-  background: #f1f5f9;
+  background: #f1f2f4;
   overflow: hidden;
 }
 .related-card-img img {
@@ -1568,7 +1570,7 @@ watch(
   position: absolute;
   top: 8px; right: 8px;
   padding: 3px 10px;
-  border-radius: 16px;
+  border-radius: 6px;
   font-size: 0.62rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -1583,17 +1585,17 @@ watch(
 }
 .related-card-name {
   font-size: 0.88rem;
-  color: #0f172a;
+  color: #14161b;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .related-card-type {
   font-size: 0.72rem;
-  color: #64748b;
-  background: #f1f5f9;
+  color: #636874;
+  background: #f1f2f4;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: 4px;
   align-self: flex-start;
 }
 .related-card-price {
@@ -1604,11 +1606,11 @@ watch(
 .related-price-value {
   font-size: 1.05rem;
   font-weight: 800;
-  color: #2563eb;
+  color: #1639b8;
 }
 .related-price-unit {
   font-size: 0.72rem;
-  color: #94a3b8;
+  color: #858a96;
 }
 
 /* ── Responsive ── */
@@ -1624,4 +1626,8 @@ watch(
   .thumb-btn { width: 56px; height: 42px; }
   .booking-pane { padding: 16px; }
 }
+
+.shop-info-bar { flex-wrap: wrap; gap: 14px; }
+.shop-avatar-mini { width: 84px; height: 64px; }
+.contact-btn { gap: 8px; width: auto; height: 44px; padding: 0 16px; font-size: 0.95rem; font-weight: 600; text-decoration: none; border-radius: 4px; }
 </style>

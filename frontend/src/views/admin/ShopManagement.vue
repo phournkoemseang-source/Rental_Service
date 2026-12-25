@@ -1,10 +1,14 @@
 <script setup>
+import { term } from '@/utils/localize'
 import { API_ORIGIN } from '@/services/apiBase'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAdminStore, isRevenueBooking } from '../../stores/adminStore.js'
 import { useToast } from '../../composables/useToast.js'
 import ConfirmModal from '../../components/ConfirmModal.vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const admin = useAdminStore()
 const route = useRoute()
@@ -101,7 +105,7 @@ const sortedShops = computed(() => {
 const downloadShops = () => {
   const shops = sortedShops.value
   if (!shops.length) {
-    toast.error('No shops to download')
+    toast.error(t('msgNoShopsToDownload'))
     return
   }
   // Create CSV content
@@ -205,7 +209,7 @@ const onCreateImageChange = (event) => {
   const file = event.target.files?.[0]
   if (!file) return
   if (!file.type?.startsWith('image/')) {
-    toast.error('Please select a valid image file.')
+    toast.error(t('msgPleaseSelectAValidImageFile'))
     return
   }
   createImageFile.value = file
@@ -221,7 +225,7 @@ const onEditImageChange = (event) => {
   const file = event.target.files?.[0]
   if (!file) return
   if (!file.type?.startsWith('image/')) {
-    toast.error('Please select a valid image file.')
+    toast.error(t('msgPleaseSelectAValidImageFile'))
     return
   }
   editImageFile.value = file
@@ -254,7 +258,7 @@ const submitCreate = async () => {
   const name = String(createForm.value.name || '').trim()
   const address = String(createForm.value.address || '').trim()
   if (!name || !address) {
-    toast.error('Please fill required fields: Shop Name and Address.')
+    toast.error(t('msgPleaseFillRequiredFieldsShopNameAndAddress'))
     return
   }
 
@@ -284,12 +288,12 @@ const submitCreate = async () => {
     }
 
     await admin.createShop(payload)
-    toast.success('Shop created successfully.')
+    toast.success(t('msgShopCreatedSuccessfully'))
     closeCreate()
     activeTab.value = 'all'
     page.value = 1
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to create shop.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToCreateShop'))
   } finally {
     isCreating.value = false
   }
@@ -325,7 +329,7 @@ const submitEdit = async () => {
   const name = String(editForm.value.name || '').trim()
   const address = String(editForm.value.address || '').trim()
   if (!name || !address) {
-    toast.error('Please fill required fields: Shop Name and Address.')
+    toast.error(t('msgPleaseFillRequiredFieldsShopNameAndAddress'))
     return
   }
 
@@ -352,10 +356,10 @@ const submitEdit = async () => {
     }
 
     await admin.updateShop(id, payload)
-    toast.success('Shop updated successfully.')
+    toast.success(t('msgShopUpdatedSuccessfully'))
     closeEdit()
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to update shop.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToUpdateShop'))
   } finally {
     isUpdating.value = false
   }
@@ -373,9 +377,9 @@ const confirmDelete = async () => {
   try {
     deletingShopId.value = shop.id
     await admin.deleteShop(shop.id)
-    toast.success('Shop deleted.')
+    toast.success(t('msgShopDeleted'))
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to delete shop.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToDeleteShop'))
   } finally {
     deletingShopId.value = null
     showDeleteConfirm.value = false
@@ -388,9 +392,9 @@ const approve = async (shop) => {
   try {
     statusChangingShopId.value = shop.id
     await admin.setShopStatus(shop.id, 'active')
-    toast.success('Shop approved.')
+    toast.success(t('msgShopApproved'))
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to approve shop.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToApproveShop'))
   } finally {
     statusChangingShopId.value = null
   }
@@ -401,9 +405,9 @@ const disable = async (shop) => {
   try {
     statusChangingShopId.value = shop.id
     await admin.setShopStatus(shop.id, 'inactive')
-    toast.info('Shop disabled.')
+    toast.info(t('msgShopDisabled'))
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to disable shop.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToDisableShop'))
   } finally {
     statusChangingShopId.value = null
   }
@@ -457,10 +461,6 @@ onMounted(() => {
 <template>
   <section class="admin-page">
     <header class="page-head">
-      <div>
-        <h1 class="page-title">{{ $t('shopManagement') }}</h1>
-        <p class="page-subtitle">{{ $t('manageVerifyAndMonitorAllRegisteredRentalShops') }}</p>
-      </div>
       <div class="head-actions">
         <button type="button" class="btn btn-primary" @click="openCreate">
           <i class="fa-solid fa-plus" aria-hidden="true"></i>
@@ -506,9 +506,9 @@ onMounted(() => {
           </thead>
           <tbody>
             <tr v-for="shop in pagedShops" :key="shop.id">
-              <td class="shop-cell">
+              <td :data-label="$t('shopName2')" class="shop-cell">
                 <span class="shop-icon square" aria-hidden="true">
-                  <img v-if="shopImage(shop)" class="shop-photo" :src="shopImage(shop)" :alt="shop.name" />
+                  <img v-if="shopImage(shop)" class="shop-photo" @error="$event.target.style.visibility = 'hidden'" :src="shopImage(shop)" :alt="shop.name" />
                   <i v-else class="fa-solid fa-shop"></i>
                 </span>
                 <div class="shop-meta">
@@ -516,22 +516,22 @@ onMounted(() => {
                   <div class="shop-id">ID: {{ shop.id }}</div>
                 </div>
               </td>
-              <td>{{ ownerName(shop) }}</td>
-              <td class="province-cell">
+              <td :data-label="$t('owner2')">{{ ownerName(shop) }}</td>
+              <td :data-label="$t('provinceCity')" class="province-cell">
                 <i class="fa-solid fa-location-dot province-icon"></i>
                 {{ shopProvince(shop) }}
               </td>
-              <td class="num">
+              <td :data-label="$t('fleetCount')" class="num">
                 <strong>{{ fleetCountByShop.get(String(shop.id)) || 0 }}</strong> <span class="muted">{{ $t('vehicles2') }}</span>
               </td>
-              <td class="num">
+              <td :data-label="$t('totalBookings2')" class="num">
                 {{ admin.formatted.fmtNumber(bookingCountByShop.get(String(shop.id)) || 0) }}
               </td>
-              <td class="num revenue-cell">
+              <td :data-label="$t('revenue')" class="num revenue-cell">
                 <strong>{{ formatCurrency(revenueByShop.get(String(shop.id))) }}</strong>
               </td>
-              <td><span :class="statusBadgeClass(shop.status)">{{ statusLabel(shop.status) }}</span></td>
-              <td class="actions">
+              <td :data-label="$t('status2')"><span :class="statusBadgeClass(shop.status)">{{ term(statusLabel(shop.status)) }}</span></td>
+              <td :data-label="$t('actions2')" class="actions">
                 <button type="button" class="icon-action" :title="$t('edit')" :aria-label="$t('edit')" :disabled="isUpdating || isCreating || deletingShopId === shop.id || statusChangingShopId === shop.id" @click="openEdit(shop)"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></button>
                 <button type="button" class="icon-action" :title="$t('delete')" :aria-label="$t('delete')" :disabled="deletingShopId === shop.id || isUpdating || isCreating" @click="requestDelete(shop)"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
                 <button v-if="statusLabel(shop.status) === 'ACTIVE'" type="button" class="icon-action" :title="$t('adminPanel.shops.disable')" :aria-label="$t('adminPanel.shops.disable')" :disabled="statusChangingShopId === shop.id || isUpdating || isCreating" @click="disable(shop)"><i class="fa-regular fa-circle-xmark" aria-hidden="true"></i></button>
@@ -552,8 +552,7 @@ onMounted(() => {
 
       <div class="table-footer">
         <div class="muted">
-          SHOWING {{ (page - 1) * perPage + 1 }} TO {{ Math.min(page * perPage, sortedShops.length) }} OF
-          {{ admin.formatted.fmtNumber(sortedShops.length) }} SHOPS
+          {{ $t('showingRange', { from: sortedShops.length ? (page - 1) * perPage + 1 : 0, to: Math.min(page * perPage, sortedShops.length), total: sortedShops.length }) }}
         </div>
         <div class="pager">
           <button type="button" class="pager-btn" :aria-label="$t('adminPanel.common.prevPage')" :disabled="page === 1" @click="page -= 1">‹</button>
@@ -580,7 +579,7 @@ onMounted(() => {
               <img
                 v-if="createImagePreview"
                 :src="createImagePreview"
-                alt="Shop preview"
+                :alt="$t('uiShopPreview')"
               />
               <div v-else class="create-shop-preview__placeholder">
                 <i class="fa-solid fa-shop"></i>
@@ -588,13 +587,13 @@ onMounted(() => {
             </div>
             <div class="create-shop-preview__info">
               <p class="create-shop-preview__title">
-                {{ createForm.name || 'Untitled shop' }}
+                {{ createForm.name || $t('uiUntitledShop') }}
               </p>
               <p class="create-shop-preview__subtitle">
-                {{ createForm.address || 'Add a location and contact details' }}
+                {{ createForm.address || $t('uiAddALocationAndContactDetails') }}
               </p>
               <p class="create-shop-preview__location">
-                {{ createForm.location || 'City, Country' }}
+                {{ createForm.location || $t('uiCityCountry') }}
               </p>
             </div>
             <div class="create-shop-preview__meta">
@@ -623,13 +622,13 @@ onMounted(() => {
               </label>
               <label class="field">
                 <span class="field-label">{{ $t('address') }}</span>
-                <input v-model="createForm.address" type="text" placeholder="Street, City, Country" />
+                <input v-model="createForm.address" type="text" :placeholder="$t('uiStreetCityCountry')" />
               </label>
             </div>
             <div class="field-grid two-column">
               <label class="field">
                 <span class="field-label">{{ $t('shopLocation') }}</span>
-                <input v-model="createForm.location" type="text" placeholder="City, Country" />
+                <input v-model="createForm.location" type="text" :placeholder="$t('uiCityCountry')" />
               </label>
               <label class="field">
                 <span class="field-label">{{ $t('shopPhone') }}</span>
@@ -641,7 +640,7 @@ onMounted(() => {
               <textarea
                 v-model="createForm.description"
                 rows="4"
-                placeholder="Describe the shop, services or fleet."
+                :placeholder="$t('uiDescribeTheShopServicesOrFleet')"
               ></textarea>
             </label>
           </div>
@@ -650,7 +649,7 @@ onMounted(() => {
         <div class="modal-actions">
           <button type="button" class="btn btn-ghost" :disabled="isCreating" @click="closeCreate">{{ $t('cancel') }}</button>
           <button type="button" class="btn btn-primary" :disabled="isCreating" @click="submitCreate">
-            {{ isCreating ? 'Creating...' : 'Create Shop' }}
+            {{ isCreating ? $t('uiCreating') : $t('createShop2') }}
           </button>
         </div>
       </div>
@@ -691,7 +690,7 @@ onMounted(() => {
             <span class="field-label">{{ $t('shopImage') }}</span>
             <input type="file" accept="image/*" @change="onEditImageChange" />
             <div v-if="editImagePreview || editForm.img_url" class="image-preview">
-              <img :src="editImagePreview || resolveShopImageUrl(editForm.img_url)" alt="Shop preview" />
+              <img :src="editImagePreview || resolveShopImageUrl(editForm.img_url)" :alt="$t('uiShopPreview')" />
             </div>
           </label>
         </div>
@@ -699,7 +698,7 @@ onMounted(() => {
         <div class="modal-actions">
           <button type="button" class="btn btn-ghost" :disabled="isUpdating" @click="closeEdit">{{ $t('cancel') }}</button>
           <button type="button" class="btn btn-primary" :disabled="isUpdating" @click="submitEdit">
-            {{ isUpdating ? 'Saving...' : 'Save Changes' }}
+            {{ isUpdating ? $t('saving') : $t('saveChanges') }}
           </button>
         </div>
       </div>
@@ -707,7 +706,7 @@ onMounted(() => {
 
     <ConfirmModal
       v-model="showDeleteConfirm"
-      title="Delete Shop"
+      :title="$t('uiDeleteShop')"
       :message="deleteShopMessage"
       :helper-text="$t('adminPanel.shops.deleteWarning')"
       cancel-text="Cancel"
@@ -727,13 +726,13 @@ onMounted(() => {
   }
 
   .create-shop-preview {
-    background: #f8fafc;
-    border-radius: 14px;
+    background: #f7f7f9;
+    border-radius: 6px;
     padding: 20px;
     display: flex;
     flex-direction: column;
     gap: 16px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #d9dbe0;
     text-align: center;
   }
 
@@ -741,10 +740,10 @@ onMounted(() => {
     width: 100%;
     padding-top: 56%;
     position: relative;
-    border-radius: 12px;
+    border-radius: 4px;
     overflow: hidden;
     background: #fff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #d9dbe0;
   }
 
   .create-shop-preview__image img {
@@ -761,7 +760,7 @@ onMounted(() => {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #94a3b8;
+    color: #858a96;
     font-size: 32px;
   }
 
@@ -772,15 +771,15 @@ onMounted(() => {
   .create-shop-preview__title {
     margin: 0;
     font-weight: 700;
-    font-size: 1.05rem;
-    color: #0f172a;
+    font-size: 1.0625rem;
+    color: #14161b;
   }
 
   .create-shop-preview__subtitle,
   .create-shop-preview__location {
     margin: 4px 0 0;
-    color: #475569;
-    font-size: 0.9rem;
+    color: #4c505b;
+    font-size: 1rem;
   }
 
   .create-shop-preview__meta {
@@ -788,11 +787,11 @@ onMounted(() => {
     justify-content: space-between;
     align-items: center;
     padding: 12px 16px;
-    border-radius: 10px;
+    border-radius: 4px;
     background: #fff;
-    border: 1px solid #e2e8f0;
-    color: #475569;
-    font-size: 0.85rem;
+    border: 1px solid #d9dbe0;
+    color: #4c505b;
+    font-size: 0.9375rem;
   }
 
   .create-shop-form {
@@ -801,17 +800,17 @@ onMounted(() => {
     gap: 14px;
     background: #ffffff;
     padding: 22px;
-    border-radius: 14px;
-    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    border: 1px solid #d9dbe0;
   }
 
   .create-shop-modal {
     width: min(100%, 960px);
-    border-radius: 16px;
-    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    border: 1px solid #d9dbe0;
     padding: 24px;
     background: #ffffff;
-    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12);
+    box-shadow: 0 20px 40px rgba(20, 22, 27, 0.12);
   }
 
   .create-shop-modal .modal-head {
@@ -820,49 +819,49 @@ onMounted(() => {
     align-items: center;
     margin-bottom: 16px;
     padding-bottom: 14px;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid #f1f2f4;
   }
 
   .create-shop-modal .modal-title {
     font-size: 1.3rem;
     font-weight: 700;
-    color: #0f172a;
+    color: #14161b;
   }
 
   .create-shop-modal .modal-sub {
     margin-top: 4px;
-    font-size: 0.9rem;
-    color: #475569;
+    font-size: 1rem;
+    color: #4c505b;
   }
 
   .modal-head .icon-action {
     width: 32px;
     height: 32px;
-    border-radius: 8px;
-    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    border: 1px solid #d9dbe0;
     background: #ffffff;
-    color: #475569;
+    color: #4c505b;
     display: grid;
     place-items: center;
   }
 
   .modal-head .icon-action:hover {
-    background: #f8fafc;
-    color: #0f172a;
+    background: #f7f7f9;
+    color: #14161b;
   }
 
   .upload-drop {
-    border: 1px dashed #cbd5e1;
-    border-radius: 12px;
+    border: 1px dashed #c3c6cd;
+    border-radius: 4px;
     padding: 24px;
     text-align: center;
-    background: #f8fafc;
+    background: #f7f7f9;
     cursor: pointer;
     transition: border-color 0.15s ease;
   }
 
   .upload-drop:hover {
-    border-color: #2563eb;
+    border-color: #1639b8;
     background: #ffffff;
   }
 
@@ -875,12 +874,12 @@ onMounted(() => {
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    color: #475569;
+    color: #4c505b;
   }
 
   .upload-drop__content i {
     font-size: 28px;
-    color: #2563eb;
+    color: #1639b8;
   }
 
   .field-grid {
@@ -899,17 +898,17 @@ onMounted(() => {
   }
 
   .field label {
-    font-size: 13px;
+    font-size: 0.9375rem;
     font-weight: 500;
-    color: #334155;
+    color: #3c4049;
   }
 
   .field input,
   .field textarea {
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
+    border: 1px solid #c3c6cd;
+    border-radius: 4px;
     padding: 11px 14px;
-    font-size: 0.95rem;
+    font-size: 1rem;
     font-family: inherit;
     background: #ffffff;
     transition: all 0.15s ease;
@@ -918,14 +917,14 @@ onMounted(() => {
   .field input:focus,
   .field textarea:focus {
     outline: none;
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+    border-color: #1639b8;
+    box-shadow: 0 0 0 3px rgba(22, 57, 184, 0.08);
     background: #ffffff;
   }
 
   .field input::placeholder,
   .field textarea::placeholder {
-    color: #94a3b8;
+    color: #858a96;
   }
 
   .field textarea {
@@ -939,18 +938,18 @@ onMounted(() => {
     gap: 10px;
     margin-top: 6px;
     padding-top: 14px;
-    border-top: 1px solid #f1f5f9;
+    border-top: 1px solid #f1f2f4;
   }
   .province-cell {
-    color: #475569;
-    font-size: 0.88rem;
+    color: #4c505b;
+    font-size: 1rem;
     white-space: nowrap;
   }
 
   .province-cell .province-icon {
-    color: #2563eb;
+    color: #1639b8;
     margin-right: 5px;
-    font-size: 0.8rem;
+    font-size: 0.9375rem;
     opacity: 0.7;
   }
 </style>

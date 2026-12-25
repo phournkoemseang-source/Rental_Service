@@ -1,4 +1,5 @@
 <script setup>
+import { localDate, term } from '@/utils/localize'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -120,7 +121,7 @@ const formatCurrency = (val) => {
 
 const formatDate = (dateStr) => {
   if (!dateStr) return '—'
-  return new Date(dateStr).toLocaleDateString('en-US', {
+  return localDate(new Date(dateStr), {
     year: 'numeric',
     month: 'short',
     day: 'numeric'
@@ -200,16 +201,6 @@ watch([query, activeTab], () => {
 
 <template>
   <section class="admin-page">
-    <header class="page-head">
-      <div>
-        <div class="breadcrumb">
-          <span>{{ $t('admin') }}</span> <span class="dot">•</span> <span>{{ $t('management') }}</span>
-        </div>
-        <h1 class="page-title">{{ $t('bookingManagement') }}</h1>
-        <p class="page-subtitle">{{ $t('viewAndMonitorAllCustomerRentalBookingsAcrossThePlatform') }}</p>
-      </div>
-    </header>
-
     <div class="card">
       <div class="card-toolbar">
         <div class="filters">
@@ -255,29 +246,29 @@ watch([query, activeTab], () => {
           </thead>
           <tbody>
             <tr v-for="booking in paginatedBookings" :key="booking.id">
-              <td><span class="muted">#{{ booking.id }}</span></td>
-              <td>
+              <td :data-label="$t('id')"><span class="muted">#{{ booking.id }}</span></td>
+              <td :data-label="$t('customer2')">
                 <div class="shop-meta">
                   <div class="shop-name">{{ booking._userName }}</div>
                   <div class="shop-id">{{ booking._userEmail }}</div>
                 </div>
               </td>
-              <td>
+              <td :data-label="$t('vehicle3')">
                 <div class="shop-meta">
-                  <div class="shop-name">{{ booking._vehicleName || 'Vehicle not assigned' }}</div>
+                  <div class="shop-name">{{ booking._vehicleName || $t('uiVehicleNotAssigned') }}</div>
                   <div class="shop-id">{{ booking._plate }}</div>
                 </div>
               </td>
-              <td>
+              <td :data-label="$t('rentalPeriod')">
                 <div class="shop-meta">
                   <div class="shop-name">{{ formatDate(booking.start_date) }}</div>
                   <div class="shop-id">{{ $t('daysCount', booking._days) }}</div>
                 </div>
               </td>
-              <td class="num"><strong>{{ formatCurrency(booking._total) }}</strong></td>
-              <td class="status-col"><span :class="statusBadgeClass(booking._statusLabel)">{{ booking._statusLabel }}</span></td>
-              <td><span :class="paymentBadgeClass(booking._paymentStatus)">{{ paymentLabel(booking._paymentStatus) }}</span></td>
-              <td class="actions">
+              <td :data-label="$t('total')" class="num"><strong>{{ formatCurrency(booking._total) }}</strong></td>
+              <td :data-label="$t('status2')" class="status-col"><span :class="statusBadgeClass(booking._statusLabel)">{{ term(booking._statusLabel) }}</span></td>
+              <td :data-label="$t('adminPanel.bookings.paymentColumn')"><span :class="paymentBadgeClass(booking._paymentStatus)">{{ paymentLabel(booking._paymentStatus) }}</span></td>
+              <td :data-label="$t('actions2')" class="actions">
                 <button
                   type="button"
                   class="icon-action"
@@ -390,7 +381,7 @@ watch([query, activeTab], () => {
 
             <div class="field">
               <span class="field-label">{{ $t('status') }}</span>
-              <input :value="selectedBooking?._statusLabel || 'PENDING'" readonly />
+              <input :value="term((selectedBooking?._statusLabel || 'PENDING').replace(/^(.)(.*)$/, (_, a, b) => a + b.toLowerCase()))" readonly />
             </div>
 
             <div class="field">
@@ -435,16 +426,16 @@ watch([query, activeTab], () => {
   min-width: 20px;
   margin-left: 6px;
   padding: 0 6px;
-  border-radius: 999px;
-  background: #f1f5f9;
-  color: #64748b;
-  font-size: 0.75rem;
+  border-radius: 4px;
+  background: #f1f2f4;
+  color: #636874;
+  font-size: 0.875rem;
   font-weight: 600;
   text-align: center;
 }
 .tab.active .tab-count {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #dde3f9;
+  color: #0f2a8f;
 }
 .icon-action.danger:hover:not(:disabled) {
   color: #dc2626;

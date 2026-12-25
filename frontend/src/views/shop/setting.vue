@@ -4,7 +4,6 @@
       <main class="panel">
         <section class="content-card">
           <div class="section-head">
-            <p class="section-title">{{ t('ownerSettingsTitle') }}</p>
             <div class="avatar-panel">
               <div class="avatar-row">
                 <img
@@ -81,11 +80,6 @@
                   type="url"
                   :placeholder="t('pasteGoogleMapsLink')"
                 />
-                <small class="form-helper">
-                  {{ form.latitude && form.longitude
-                    ? t('coordinatesValue', { lat: form.latitude, lng: form.longitude })
-                    : t('coordinatesFromMapHint') }}
-                </small>
               </label>
 
               <label class="field full">
@@ -93,39 +87,14 @@
                 <textarea v-model="form.shop_address" rows="4"></textarea>
               </label>
 
-              <label class="field">
-                <span>{{ $t('latitude') }}</span>
-                <div class="input-with-action">
-                  <input v-model="form.latitude" type="number" step="any" :placeholder="t('auto')" readonly />
-                  <button
-                    type="button"
-                    class="gps-btn"
-                    :disabled="detectingLocation"
-                    @click="detectCurrentLocation"
-                    :title="detectingLocation ? t('detectingLocation') : t('useMyCurrentLocation')"
-                    :aria-label="t('useMyCurrentLocation')"
-                  >
-                    <i class="fa-solid fa-crosshairs" aria-hidden="true"></i>
-                  </button>
-                </div>
-              </label>
-
-              <label class="field">
-                <span>{{ $t('longitude') }}</span>
-                <div class="input-with-action">
-                  <input v-model="form.longitude" type="number" step="any" :placeholder="t('auto')" readonly />
-                  <button
-                    type="button"
-                    class="gps-btn"
-                    :disabled="detectingLocation"
-                    @click="detectCurrentLocation"
-                    :title="detectingLocation ? t('detectingLocation') : t('useMyCurrentLocation')"
-                    :aria-label="t('useMyCurrentLocation')"
-                  >
-                    <i class="fa-solid fa-crosshairs" aria-hidden="true"></i>
-                  </button>
-                </div>
-              </label>
+              <div class="field full">
+                <span>{{ $t('shopSetup.pin') }}</span>
+                <button type="button" class="shop-pin-btn" :disabled="detectingLocation" @click="detectCurrentLocation">
+                  <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>
+                  {{ detectingLocation ? $t('detectingLocation') : $t('shopSetup.atShop') }}
+                </button>
+                <small class="form-helper">{{ form.latitude && form.longitude ? $t('shopSetup.pinSet') : $t('shopSetup.pinMissing') }}</small>
+              </div>
             </template>
             <p v-else-if="shopLoaded" class="settings-note full">{{ t('noShopYetSettingsHint') }}</p>
 
@@ -283,6 +252,7 @@
 </template>
 
 <script setup>
+import { shrinkImage } from '@/utils/shrinkImage';
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import api, { shopApi } from '../../services/api';
@@ -297,7 +267,6 @@ const emit = defineEmits(['changed']);
 const { t } = useI18n();
 const toast = useToast();
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const SOUND_KEY_PREFIX = 'settings_notification_sound_';
 
 const loading = ref(false);
@@ -512,22 +481,20 @@ const loadData = async () => {
   form.notification_sound = soundRaw === null ? true : soundRaw === '1';
 };
 
-const isAcceptableImage = (file) => {
-  if (!file) return false;
-  if (!String(file.type || '').startsWith('image/')) {
+// Large phone photos are made smaller here so the server always accepts them.
+const pickImage = async (file) => {
+  if (!file) return null;
+  try {
+    return await shrinkImage(file);
+  } catch {
     toast.error(t('selectValidImageFile'));
-    return false;
+    return null;
   }
-  if (file.size > MAX_IMAGE_BYTES) {
-    toast.error(t('imageTooLarge5mb'));
-    return false;
-  }
-  return true;
 };
 
 const onAvatarChange = async (event) => {
-  const file = event.target.files?.[0] || null;
-  if (!file || !isAcceptableImage(file)) return;
+  const file = await pickImage(event.target.files?.[0]);
+  if (!file) return;
   if (localPreviewUrl.value) {
     URL.revokeObjectURL(localPreviewUrl.value);
   }
@@ -644,8 +611,8 @@ const saveQr = async (formData, successKey) => {
 };
 
 const onQrChange = async (event) => {
-  const file = event.target.files?.[0] || null;
-  if (!file || !isAcceptableImage(file)) return;
+  const file = await pickImage(event.target.files?.[0]);
+  if (!file) return;
   const formData = new FormData();
   formData.append('qr_img_url', file);
   await saveQr(formData, 'qrUploaded');
@@ -762,7 +729,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #2563eb;
+  background: #1639b8;
   color: #ffffff;
   font-size: 2.25rem;
   font-weight: 700;
@@ -771,26 +738,24 @@ onBeforeUnmount(() => {
 
 .settings-group-title {
   margin: 8px 0 0;
-  font-size: 0.8rem;
+  font-size: 0.9375rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #64748b;
+  color: #636874;
 }
 
 .settings-note {
   margin: 0;
   padding: 12px 14px;
-  border-radius: 10px;
-  background: #eff6ff;
-  border: 1px solid #dbeafe;
-  color: #1e293b;
-  font-size: 0.9rem;
+  border-radius: 4px;
+  background: #eef1fc;
+  border: 1px solid #dde3f9;
+  color: #23262d;
+  font-size: 1rem;
 }
 
 .form-helper {
-  color: #64748b;
-  font-size: 0.8rem;
+  color: #636874;
+  font-size: 0.9375rem;
 }
 
 .shop-status-readonly {
@@ -801,15 +766,15 @@ onBeforeUnmount(() => {
 }
 
 .shop-status-readonly small {
-  color: #64748b;
-  font-size: 0.8rem;
+  color: #636874;
+  font-size: 0.9375rem;
 }
 
 .shop-status-badge {
   align-self: flex-start;
   padding: 6px 12px;
-  border-radius: 999px;
-  font-size: 0.85rem;
+  border-radius: 4px;
+  font-size: 0.9375rem;
   font-weight: 700;
 }
 
@@ -819,29 +784,29 @@ onBeforeUnmount(() => {
 }
 
 .shop-status-badge.is-inactive {
-  background: #f1f5f9;
-  color: #475569;
+  background: #f1f2f4;
+  color: #4c505b;
 }
 
 .settings-card {
   margin-top: 18px;
   padding: 18px;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 20px;
+  border: 1px solid #d9dbe0;
+  border-radius: 6px;
 }
 
 .settings-card__head h3 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.0625rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #14161b;
 }
 
 .settings-card__head p {
   margin: 4px 0 14px;
-  font-size: 0.875rem;
-  color: #64748b;
+  font-size: 1rem;
+  color: #636874;
 }
 
 .qr-body {
@@ -854,9 +819,9 @@ onBeforeUnmount(() => {
 .qr-preview {
   width: 180px;
   height: 180px;
-  border-radius: 14px;
-  border: 1px dashed #cbd5e1;
-  background: #f8fafc;
+  border-radius: 6px;
+  border: 1px dashed #c3c6cd;
+  background: #f7f7f9;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -875,8 +840,8 @@ onBeforeUnmount(() => {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  color: #94a3b8;
-  font-size: 0.85rem;
+  color: #858a96;
+  font-size: 0.9375rem;
   text-align: center;
   padding: 12px;
 }
@@ -906,5 +871,12 @@ onBeforeUnmount(() => {
   .password-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.shop-pin-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 50px; padding: 10px 16px; font: inherit; font-weight: 600; color: #1639b8; cursor: pointer; border: 1px solid #1639b8; border-radius: 4px; background: #eef1fc; }
+:global(.page.dark-theme .shop-pin-btn) { color: #bcc8f2; border-color: #8ea4ec; background: #1d2a55; }
+
+@media (max-width: 768px) {
+  .notify-box.language-box { flex-direction: column; align-items: stretch; gap: 14px; }
 }
 </style>

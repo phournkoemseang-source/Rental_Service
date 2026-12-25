@@ -1,9 +1,13 @@
 <script setup>
+import { term } from '@/utils/localize'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import api, { couponApi, shopApi } from '../../services/api.js'
 import { useToast } from '../../composables/useToast.js'
 import ConfirmModal from '../../components/ConfirmModal.vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const toast = useToast()
 const route = useRoute()
@@ -90,7 +94,7 @@ const load = async () => {
     const payload = data?.data?.data || data?.data || data
     items.value = asArray(payload)
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to load coupons.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToLoadCoupons'))
     items.value = []
   } finally {
     loading.value = false
@@ -106,7 +110,7 @@ const loadShops = async () => {
     shops.value = asArray(payload)
   } catch (err) {
     console.error('Failed to load shops:', err)
-    shopsError.value = 'Failed to load shops'
+    shopsError.value = t('msgFailedToLoadShops')
     shops.value = []
   } finally {
     shopsLoading.value = false
@@ -205,7 +209,7 @@ const buildPayload = () => {
 const validatePayloadDates = (payload) => {
   if (!payload.valid_from || !payload.valid_until) return true
   if (payload.valid_until < payload.valid_from) {
-    toast.error('Valid until must be the same day or after valid from.')
+    toast.error(t('msgValidUntilMustBeTheSameDayOrAfterValidFrom'))
     return false
   }
   return true
@@ -275,18 +279,18 @@ const closeModals = () => {
 
 const submitCreate = async () => {
   const code = String(form.value.code || '').trim()
-  if (!code) { toast.error('Coupon code is required.'); return }
-  if (!form.value.valid_from || !form.value.valid_until) { toast.error('Valid from / until is required.'); return }
+  if (!code) { toast.error(t('msgCouponCodeIsRequired')); return }
+  if (!form.value.valid_from || !form.value.valid_until) { toast.error(t('msgValidFromUntilIsRequired')); return }
   try {
     const payload = buildPayload()
     if (!validatePayloadDates(payload)) return
     isSubmitting.value = true
     await couponApi.create(payload)
-    toast.success('Coupon created successfully.')
+    toast.success(t('msgCouponCreatedSuccessfully'))
     closeModals()
     await load()
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to create coupon.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToCreateCoupon'))
   } finally {
     isSubmitting.value = false
   }
@@ -296,18 +300,18 @@ const submitEdit = async () => {
   const id = form.value.id
   if (!id) return
   const code = String(form.value.code || '').trim()
-  if (!code) { toast.error('Coupon code is required.'); return }
-  if (!form.value.valid_from || !form.value.valid_until) { toast.error('Valid from / until is required.'); return }
+  if (!code) { toast.error(t('msgCouponCodeIsRequired')); return }
+  if (!form.value.valid_from || !form.value.valid_until) { toast.error(t('msgValidFromUntilIsRequired')); return }
   try {
     const payload = buildPayload()
     if (!validatePayloadDates(payload)) return
     isSubmitting.value = true
     await couponApi.update(id, payload)
-    toast.success('Coupon updated successfully.')
+    toast.success(t('msgCouponUpdatedSuccessfully'))
     closeModals()
     await load()
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to update coupon.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToUpdateCoupon'))
   } finally {
     isSubmitting.value = false
   }
@@ -326,10 +330,10 @@ const confirmDelete = async () => {
   if (!c?.id) return
   try {
     await couponApi.delete(c.id)
-    toast.success('Coupon deleted.')
+    toast.success(t('couponDeletedSuccess'))
     await load()
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to delete coupon.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToDeleteCoupon'))
   } finally {
     showDeleteConfirm.value = false
     deleteTarget.value = null
@@ -345,10 +349,6 @@ onMounted(async () => {
 <template>
   <section class="admin-page">
     <header class="page-head">
-      <div>
-        <h1 class="page-title">{{ $t('couponManagement') }}</h1>
-        <p class="page-subtitle">{{ $t('createAndManageDiscountCoupons') }}</p>
-      </div>
       <button type="button" class="btn btn-primary btn-block" @click="openCreate">
         <i class="fa-solid fa-plus" aria-hidden="true"></i>
         <span>{{ $t('addCoupon') }}</span>
@@ -359,7 +359,7 @@ onMounted(async () => {
       <div class="card-head">
         <div>
           <h2 class="card-title">{{ $t('coupons') }}</h2>
-          <p class="card-subtitle">{{ filtered.length }} total</p>
+          <p class="card-subtitle">{{ $t('totalCount', { count: filtered.length }) }}</p>
         </div>
       </div>
 
@@ -378,18 +378,18 @@ onMounted(async () => {
           </thead>
           <tbody>
             <tr v-for="c in paged" :key="c.id">
-              <td class="shop-cell">
+              <td :data-label="$t('code2')" class="shop-cell">
                 <span class="shop-icon square" aria-hidden="true"><i class="fa-solid fa-ticket"></i></span>
                 <div class="shop-meta">
                   <div class="shop-name">{{ c.code }}</div>
                   <div class="shop-id">ID: {{ c.id }}</div>
                 </div>
               </td>
-              <td class="num">{{ c.discount_percent !== null ? c.discount_percent + '%' : '—' }}</td>
-<td class="num">{{ c.discount_amount !== null ? '$' + c.discount_amount : '—' }}</td>
-<td class="muted">{{ formatDate(c.valid_from) }} → {{ formatDate(c.valid_until) }}</td>
-<td><span :class="getBadgeClass(getStatus(c))">{{ getStatus(c) }}</span></td>
-              <td class="actions">
+              <td :data-label="$t('percent')" class="num">{{ c.discount_percent !== null ? c.discount_percent + '%' : '—' }}</td>
+<td :data-label="$t('amount2')" class="num">{{ c.discount_amount !== null ? '$' + c.discount_amount : '—' }}</td>
+<td :data-label="$t('valid')" class="muted">{{ formatDate(c.valid_from) }} → {{ formatDate(c.valid_until) }}</td>
+<td :data-label="$t('active3')"><span :class="getBadgeClass(getStatus(c))">{{ term(getStatus(c)) }}</span></td>
+              <td :data-label="$t('actions2')" class="actions">
                 <button type="button" class="icon-action" :title="$t('view')" :aria-label="$t('view')" @click="openView(c)"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
                 <button type="button" class="icon-action" :title="$t('edit')" :aria-label="$t('edit')" @click="openEdit(c)"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></button>
                 <button type="button" class="icon-action" :title="$t('delete')" :aria-label="$t('delete')" @click="requestDelete(c)"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
@@ -401,7 +401,7 @@ onMounted(async () => {
 
       <div class="table-footer">
         <div class="muted">
-          SHOWING {{ (page - 1) * perPage + 1 }} TO {{ Math.min(page * perPage, filtered.length) }} OF {{ filtered.length }} COUPONS
+          {{ $t('showingRange', { from: filtered.length ? (page - 1) * perPage + 1 : 0, to: Math.min(page * perPage, filtered.length), total: filtered.length }) }}
         </div>
         <div class="pager">
           <button type="button" class="pager-btn" :disabled="page === 1" :aria-label="$t('adminPanel.common.prevPage')" @click="page -= 1">‹</button>
@@ -415,7 +415,7 @@ onMounted(async () => {
       <div class="modal">
         <div class="modal-head">
           <div>
-            <div class="modal-title">{{ showEdit ? 'Edit Coupon' : 'Create Coupon' }}</div>
+            <div class="modal-title">{{ showEdit ? $t('editCoupon') : $t('uiCreateCoupon') }}</div>
             <div class="modal-sub">{{ $t('assignTheCouponToAShopAndControlItsValidity') }}</div>
           </div>
           <button type="button" class="icon-action" :title="$t('adminPanel.common.close')" :aria-label="$t('adminPanel.common.close')" @click="closeModals"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
@@ -450,7 +450,7 @@ onMounted(async () => {
           </label>
           <label class="field">
             <span class="field-label">{{ $t('usageLimit') }}</span>
-            <input v-model.number="form.usage_limit" type="number" min="0" placeholder="Unlimited" />
+            <input v-model.number="form.usage_limit" type="number" min="0" :placeholder="$t('uiUnlimited')" />
           </label>
           <label class="field">
             <span class="field-label">{{ $t('validFrom') }}</span>
@@ -472,7 +472,7 @@ onMounted(async () => {
         <div class="modal-actions">
           <button type="button" class="btn btn-ghost" @click="closeModals">{{ $t('cancel') }}</button>
           <button type="button" class="btn btn-primary" :disabled="isSubmitting" @click="showEdit ? submitEdit() : submitCreate()">
-            {{ showEdit ? 'Update' : 'Create' }}
+            {{ showEdit ? $t('uiUpdate') : $t('uiCreate') }}
           </button>
         </div>
       </div>
@@ -494,7 +494,7 @@ onMounted(async () => {
           </div>
           <div class="detail-card">
             <span class="detail-label">{{ $t('status') }}</span>
-            <span class="badge" :class="getBadgeClass(getStatus(selectedCoupon))">{{ getStatus(selectedCoupon) }}</span>
+            <span class="badge" :class="getBadgeClass(getStatus(selectedCoupon))">{{ term(getStatus(selectedCoupon)) }}</span>
           </div>
           <div class="detail-card">
             <span class="detail-label">{{ $t('discount') }}</span>
@@ -522,7 +522,7 @@ onMounted(async () => {
 
     <ConfirmModal
       v-model="showDeleteConfirm"
-      title="Delete Coupon"
+      :title="$t('deleteCoupon')"
       :message="deleteMessage"
       cancel-text="Cancel"
       confirm-text="Yes"
@@ -536,18 +536,18 @@ onMounted(async () => {
 .code-block {
   margin: 0;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: 4px;
   border: 1px solid var(--mp-border);
-  background: rgba(148, 163, 184, 0.08);
+  background: rgba(133, 138, 150, 0.08);
   overflow: auto;
   max-height: 52vh;
-  font-size: 12px;
+  font-size: 0.875rem;
 }
 
 .modal-body .field select {
   width: 100%;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: 4px;
   border: 1px solid var(--mp-border);
   background: #fff;
 }
@@ -560,8 +560,8 @@ onMounted(async () => {
 
 .detail-card {
   padding: 12px 14px;
-  border-radius: 12px;
-  background: #f8fafc;
+  border-radius: 4px;
+  background: #f7f7f9;
   border: 1px solid var(--mp-border);
 }
 
@@ -571,18 +571,16 @@ onMounted(async () => {
 
 .detail-label {
   display: block;
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #64748b;
+  font-size: 0.875rem;
+  color: #636874;
   margin-bottom: 4px;
 }
 
 .badge {
   display: inline-flex;
   padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.75rem;
+  border-radius: 4px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 </style>

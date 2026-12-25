@@ -20,11 +20,11 @@
 
 .lang-btn {
   padding: 8px 16px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d9dbe0;
   background: #ffffff;
   color: var(--ink-600);
-  border-radius: 8px;
-  font-size: 0.95rem;
+  border-radius: 4px;
+  font-size: 1rem;
   font-weight: 600;
   min-width: 96px;
   cursor: pointer;
@@ -32,13 +32,13 @@
 }
 
 .lang-btn:hover {
-  background: #eef5f7;
+  background: #eef1fc;
 }
 
 .lang-btn.active {
-  background: #2054e4;
+  background: #1639b8;
   color: #fff;
-  border-color: #1d4ed8;
+  border-color: #0f2a8f;
 }
 
 .settings-toast {
@@ -52,7 +52,7 @@
   min-width: 220px;
   max-width: min(92vw, 360px);
   padding: 14px 20px;
-  border-radius: 8px;
+  border-radius: 4px;
   border: 1px solid #bfe9d2;
   background: #ecfbf3;
   color: #136b44;
@@ -93,17 +93,17 @@
   align-items: center;
   gap: 8px;
   border: none;
-  border-radius: 8px;
+  border-radius: 4px;
   padding: 10px 16px;
-  background: #2563eb;
+  background: #1639b8;
   color: #ffffff;
-  box-shadow: 0 8px 18px rgba(29, 78, 216, 0.28);
+  box-shadow: none;
   transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 .creative-logout-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 12px 20px rgba(29, 78, 216, 0.34);
+  box-shadow: none;
   filter: brightness(1.03);
 }
 
@@ -115,10 +115,10 @@
   align-items: center;
   justify-content: center;
   background: rgba(255, 255, 255, 0.16);
-  font-size: 14px;
+  font-size: 1rem;
   font-weight: 700;
 }
 
 .logout-modal {
-  border-top: 4px solid #1d4ed8;
+  border-top: 4px solid #0f2a8f;
 }

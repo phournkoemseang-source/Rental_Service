@@ -1,0 +1,322 @@
+/*
+ * Shop owner area: one look for every section, light and dark.
+ * Same language as the home page: blue, a little yellow, ink rules, serif titles.
+ * Imported last by views/shop/DashboardLayout.vue. Colours come from the --o-* variables,
+ * so a rule here never needs a separate dark version.
+ */
+.page.owner.owner {
+  --o-bg: #f7f7f9;
+  --o-card: #fff;
+  --o-ink: #14161b;
+  --o-text: #3c4049;
+  --o-muted: #5a5f6b;
+  --o-line: #d9dbe0;
+  --o-rule: #14161b;
+  --o-blue: #1639b8;
+  --o-tint: #eef1fc;
+  --o-tint-text: #0f2a8f;
+  font-size: 1.0625rem;
+  background: var(--o-bg);
+}
+.page.owner.owner.dark-theme {
+  --o-bg: #14161b;
+  --o-card: #1d2026;
+  --o-ink: #f7f7f9;
+  --o-text: #d9dbe0;
+  --o-muted: #b3b7c1;
+  --o-line: #3c4049;
+  --o-rule: #858a96;
+  --o-blue: #2f56dc;
+  --o-tint: #1d2a55;
+  --o-tint-text: #ccd6f8;
+  --sd-muted: #b3b7c1;
+}
+
+/* ── Header: a real title on the left, small tools on the right ── */
+.page.owner .topbar { min-height: 84px; margin: 0; padding: 0 32px; background: var(--o-card); border-bottom: 1px solid var(--o-line); box-shadow: none; backdrop-filter: none; }
+.page.owner .topbar h1 { font-family: var(--font-serif); font-size: 1.75rem; font-weight: 400; line-height: 1.35; letter-spacing: 0; }
+.page.owner .topbar-desc { margin: 0; font-size: 1rem; color: var(--o-muted); }
+.page.owner .topbar-right { gap: 6px; margin-right: 0; }
+.page.owner .theme-toggle,
+.page.owner .bell-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--o-text); transform: none; }
+.page.owner .theme-toggle:hover,
+.page.owner .bell-btn:hover { background: var(--o-tint); color: var(--o-tint-text); }
+.page.owner .theme-toggle-icon,
+.page.owner .theme-toggle-icon svg,
+.page.owner .bell-icon svg { width: 21px; height: 21px; }
+.page.owner .user-dropdown { gap: 4px; padding: 3px 4px 3px 3px; margin-left: 6px; font: inherit; border-radius: 999px; }
+.page.owner .user-dropdown:hover { background: var(--o-tint); border-color: transparent; }
+.page.owner .user-dropdown .avatar { width: 40px; height: 40px; }
+.page.owner .user-dropdown-menu { width: 290px; }
+.page.owner .dropdown-item { min-height: 48px; font-size: 1rem; }
+
+/* ── Side menu ── */
+.page.owner .menu-item { gap: 14px; font-size: 1.0625rem; color: #e4e6ea; }
+.page.owner .menu-icon,
+.page.owner .menu-icon svg { width: 21px; height: 21px; }
+.page.owner .menu-icon { flex-basis: 21px; }
+@media (min-width: 769px) {
+  .page.owner .menu-item { min-height: 50px; margin-bottom: 2px; }
+  .page.owner:not(.sidebar-collapsed) .sidebar-toggle { top: 30px; right: 14px; background: transparent; border-color: transparent; color: #c3c6cd; box-shadow: none; }
+  .page.owner:not(.sidebar-collapsed) .sidebar-toggle:hover { background: rgba(255, 255, 255, 0.1); }
+}
+
+/* ── Every section sits on the same page, with the same margins ── */
+.page.owner .main > section { box-sizing: border-box; width: 100%; max-width: 1320px; margin: 0 auto; padding: 28px 32px 48px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.page.owner .main .bookings-page,
+.page.owner .main .payments-shell,
+.page.owner .main .reviews-container,
+.page.owner .main .coupons-page,
+.page.owner .main .owner-notifications,
+.page.owner .main .setting-page,
+.page.owner .main .setting-page .frame,
+.page.owner .main .setting-page .panel,
+.page.owner .main .setting-page .content-card { max-width: none; min-height: 0; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+
+/* ── Buttons, fields, tabs ── */
+.page.owner .main .primary,
+.page.owner .main .btn,
+.page.owner .main .guide-btn,
+.page.owner .main .action-btn,
+.page.owner .main .ghost-btn,
+.page.owner .main .see-more-btn { min-height: 46px; padding: 0 20px; border-radius: 4px; font-size: 1rem; font-weight: 600; box-shadow: none; }
+.page.owner .main .primary,
+.page.owner .main .btn-primary,
+.page.owner .main .guide-btn--primary { background: var(--o-blue); color: #fff; }
+.page.owner .main .see-more-btn,
+.page.owner .main .ghost-btn { border: 1px solid var(--o-line); background: var(--o-card); color: var(--o-ink); }
+.page.owner .main input:not([type='checkbox']):not([type='radio']):not([type='file']),
+.page.owner .main select { min-height: 48px; font-size: 1rem; }
+
+.page.owner .main .tabs-row,
+.page.owner .main .tabs-left,
+.page.owner .main .notification-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 0; background: transparent; }
+.page.owner .main .tab-btn,
+.page.owner .main .tab-pill { min-height: 46px; padding: 0 16px; border: 0; border-radius: 4px; background: transparent; color: var(--o-text); font-size: 1rem; font-weight: 600; box-shadow: none; }
+.page.owner .main .tab-btn:hover:not(.active),
+.page.owner .main .tab-pill:hover:not(.active) { background: var(--o-tint); color: var(--o-tint-text); }
+.page.owner .main .tab-btn.active,
+.page.owner .main .tab-pill.active { background: var(--o-blue); color: #fff; }
+
+/* ── Figures: one ruled row instead of floating boxes ── */
+.page.owner .main .stats-grid,
+.page.owner .main .stats.compact { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0 0 32px; border-top: 2px solid var(--o-rule); border-bottom: 1px solid var(--o-line); }
+.page.owner .main .stats-grid .stat-card,
+.page.owner .main .stats.compact .card { display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: flex-start; gap: 4px; min-height: 0; padding: 20px 20px 22px; border: 0; border-left: 1px solid var(--o-line); border-radius: 0; background: transparent; box-shadow: none; text-align: left; transform: none; }
+.page.owner .main .stats-grid .stat-card:first-child,
+.page.owner .main .stats.compact .card:first-child { padding-left: 0; border-left: 0; }
+.page.owner .main .stats-grid .stat-icon { display: none; }
+.page.owner .main .stats-grid .stat-content { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.page.owner .main .stats-grid .stat-label,
+.page.owner .main .stats.compact .card > span { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 1rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--o-muted); }
+.page.owner .main .stats-grid .stat-value,
+.page.owner .main .stats-grid .stat-number,
+.page.owner .main .stats.compact .card h3 { margin: 0; font-family: var(--font-sans); font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: var(--o-ink); }
+
+/* ── Tables ── */
+.page.owner .main .table-wrap,
+.page.owner .main .table-container,
+.page.owner .main .payments-panel,
+.page.owner .main .feedback-card,
+.page.owner .main .feedback-table { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.page.owner .main .feedback-card { padding: 0; }
+.page.owner .main table { border-top: 2px solid var(--o-rule); }
+@media (min-width: 769px) {
+  .page.owner .main table th { padding: 14px 12px; background: transparent; color: var(--o-muted); font-size: 0.95rem; font-weight: 600; letter-spacing: 0; text-transform: none; border-bottom: 1px solid var(--o-line); }
+  .page.owner .main table td { padding: 14px 12px; font-size: 1rem; color: var(--o-text); border-bottom: 1px solid var(--o-line); }
+}
+.page.owner .main .results-bar { padding: 0 0 16px; border: 0; background: transparent; }
+.page.owner .main .feedback-table-row { font-size: 1rem; border-radius: 0; background: transparent; }
+.page.owner .main .feedback-table-row.header { border-top: 2px solid var(--o-rule); }
+.page.owner .main .feedback-table-row.header * { font-size: 0.95rem; letter-spacing: 0; text-transform: none; color: var(--o-muted); }
+.page.owner .main .panel-top,
+.page.owner .main .coupons-page .top-line { display: flex; justify-content: flex-end; margin: 0 0 20px; padding: 0; border: 0; background: transparent; }
+.page.owner .main .filters { margin-bottom: 20px; }
+
+/* ── Bookings ── */
+.page.owner .main .bookings-panel { padding: 0; margin-bottom: 20px; border: 0; background: transparent; }
+.page.owner .main .booking-list-wrap { padding: 0; border: 0; border-top: 2px solid var(--o-rule); border-radius: 0; background: transparent; gap: 0; }
+.page.owner .main .booking-card { grid-template-columns: 220px minmax(0, 1fr) auto; gap: 24px; padding: 24px 0; border: 0; border-bottom: 1px solid var(--o-line); border-radius: 0; background: transparent; box-shadow: none; }
+.page.owner .main .booking-image { width: 220px; height: 165px; border-radius: 4px; box-shadow: none; }
+.page.owner .main .booking-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 6px 24px; font-size: 1.0625rem; }
+.page.owner .main .booking-info p { color: var(--o-ink); overflow-wrap: anywhere; }
+.page.owner .main .booking-info .meta-label { color: var(--o-muted); }
+.page.owner .main .booking-header,
+.page.owner .main .booking-info .action-buttons { grid-column: 1 / -1; }
+.page.owner .main .booking-header { margin-bottom: 4px; }
+.page.owner .main .booking-info .action-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.page.owner .main .booking-card .action-btn { width: auto; min-width: 0; margin: 0; }
+.page.owner .main .booking-card .btn-view,
+.page.owner .main .booking-card .btn-gold { border: 1px solid var(--o-line); background: var(--o-card); color: var(--o-ink); }
+.page.owner .main .vehicle-name { font-size: 1.5rem; font-weight: 400; }
+.page.owner .main .price-value { padding: 0; background: none; font-family: var(--font-sans); font-size: 1.5rem; font-weight: 700; color: var(--o-ink); }
+
+/* ── Notifications ── */
+.page.owner .main .notification-card { border-radius: 4px; background: var(--o-card); box-shadow: none; }
+
+/* ── Settings: groups on the page, not boxes inside boxes ── */
+.page.owner .main .setting-page { max-width: 920px; }
+.page.owner .main .form-grid { gap: 20px 24px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.page.owner .main .form-grid .field { padding: 0; border: 0; background: transparent; box-shadow: none; }
+.page.owner .main .settings-group-title { margin: 16px 0 0; padding-top: 18px; border-top: 2px solid var(--o-rule); font-family: var(--font-serif); font-size: 1.35rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--o-ink); }
+.page.owner .main .settings-card { margin-top: 36px; padding: 18px 0 0; border: 0; border-top: 2px solid var(--o-rule); border-radius: 0; background: transparent; box-shadow: none; }
+
+/* ── Details found while checking each page ── */
+.page.owner .main .stats.compact .card { flex-direction: column; justify-content: flex-start; }
+.page.owner .main .guide-banner { margin-bottom: 28px; }
+.page.owner .main .vehicle-thumb { display: block; width: 92px; height: 66px; object-fit: cover; border-radius: 4px; }
+.page.owner .main .vehicle-row-icon { display: none; }
+.page.owner .main .vehicle-table td:nth-child(2) { font-size: 1.0625rem; font-weight: 700; color: var(--o-ink); }
+.page.owner .main .vehicle-table td:nth-child(6) { font-weight: 600; color: var(--o-ink); }
+.page.owner .main .vehicle-table td button { width: 44px; height: 44px; }
+.page.owner .main .search-row { flex: 0 1 380px; }
+.page.owner .main .see-more-container { padding: 24px 0 0; }
+.page.owner .main .payments-shell .results-bar,
+.page.owner .main .payments-shell .payments-panel,
+.page.owner .main .payments-shell .payments-table tbody tr { background: transparent; }
+.page.owner .main .payments-shell .results-bar { align-items: center; padding: 0 0 16px; border: 0; }
+.page.owner .main .payments-shell .results-count { padding: 0; background: none; font-size: 1.0625rem; color: var(--o-ink); }
+.page.owner .main .reviews-container .tab-navigation { padding: 0; margin-bottom: 24px; border: 0; background: transparent; box-shadow: none; }
+.page.owner .main .reviews-container .search-bar { flex: 0 1 340px; }
+.page.owner .main .reviews-container .feedback-table { border: 0; border-radius: 0; background: transparent; }
+.page.owner .main .reviews-container .feedback-table-row { padding-left: 0; padding-right: 0; margin: 0; border-bottom: 1px solid var(--o-line); background: transparent; }
+.page.owner .main .owner-notifications .notification-card__duration { color: var(--o-tint-text); font-weight: 600; }
+.page.owner .main .owner-notifications .notification-card__avatar { overflow: hidden; }
+.page.owner .main .owner-notifications .toggle-read { min-height: 40px; }
+.page.owner .main .settings-card__head h3 { font-family: var(--font-serif); font-size: 1.35rem; font-weight: 400; }
+.page.owner .main .mine { max-width: none; padding: 0; }
+.page.owner.dark-theme .sidebar .menu-item { color: #d9dbe0; }
+.page.owner.dark-theme .sidebar .menu-item.active { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.page.owner.dark-theme .sidebar .logout-item { color: #fda4a4; }
+.page.owner.dark-theme .topbar .theme-toggle,
+.page.owner.dark-theme .topbar .bell-btn { border: 0; background: transparent; color: var(--o-text); }
+.page.owner.dark-theme .topbar .theme-toggle:hover,
+.page.owner.dark-theme .topbar .bell-btn:hover { background: var(--o-tint); }
+.page.owner.dark-theme .topbar { background: var(--o-card); border-color: var(--o-line); box-shadow: none; }
+.page.owner.dark-theme .topbar .lang-switcher__btn { color: var(--o-text); }
+.page.owner.dark-theme .topbar .lang-switcher__btn--active { background: var(--o-tint); color: #fff; }
+.page.owner.dark-theme .main table td { color: var(--o-text); }
+
+.page.owner .topbar .notification-count { top: 0; right: 0; min-width: 20px; padding: 0 5px; font-size: 0.8125rem; line-height: 20px; text-align: center; }
+.page.owner .main .owner-notifications .notification-card__avatar img { border-radius: 50%; }
+.page.owner .main .reviews-container .reviews-table-wrapper .feedback-table-row::after { display: none; }
+
+.page.owner.dark-theme .sidebar .menu-label { color: inherit; }
+.page.owner.dark-theme .main .front p,
+.page.owner.dark-theme .main .front h2 { color: #fff; }
+.page.owner.dark-theme .main .shop-dashboard .guide-card,
+.page.owner.dark-theme .main .shop-dashboard .action-card,
+.page.owner.dark-theme .main .shop-dashboard .activity-list,
+.page.owner.dark-theme .main > section,
+.page.owner.dark-theme .main .vehicle-table,
+.page.owner.dark-theme .main .table-container,
+.page.owner.dark-theme .main .coupons-page,
+.page.owner.dark-theme .main .coupons-page .top-line,
+.page.owner.dark-theme .main .coupons-page table tr,
+.page.owner.dark-theme .main .vehicle-table table,
+.page.owner.dark-theme .main .vehicle-table table th,
+.page.owner.dark-theme .main .vehicle-table table tr { background: transparent; box-shadow: none; }
+.page.owner .main .coupon-action { box-shadow: none; width: 44px; height: 44px; }
+.page.owner .main .owner-notifications .notification-card__avatar { border-radius: 50%; background: none; }
+.page.owner .main .reviews-container .feedback-table { padding: 0; }
+.page.owner .main .reviews-container .feedback-table::before { display: none; }
+
+.page.owner.dark-theme .main .shop-dashboard .guide-step.is-next { background: transparent; }
+@media (min-width: 769px) {
+  .page.owner.sidebar-collapsed .sidebar { padding-top: 72px; }
+  .page.owner.sidebar-collapsed .sidebar-toggle { top: 24px; right: 26px; }
+}
+@media (min-width: 769px) and (max-width: 1100px) {
+  .page.owner .main .booking-card { grid-template-columns: 170px minmax(0, 1fr); }
+  .page.owner .main .booking-image { width: 170px; height: 130px; }
+  .page.owner .main .booking-info { grid-column: 2; grid-row: 1; }
+  .page.owner .main .booking-price { grid-column: 2; grid-row: 1; align-self: start; justify-self: end; }
+  .page.owner .main .booking-header { padding-right: 100px; }
+}
+
+.page.owner .topbar .user-dropdown-menu .dropdown-item { color: var(--o-ink); }
+.page.owner .topbar .user-dropdown-menu .dropdown-item:hover { background: var(--o-tint); color: var(--o-tint-text); }
+.page.owner .add-vehicle-header .close-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; padding: 0; font-size: 1.6rem; line-height: 1; }
+.page.owner .add-vehicle-header .close-btn svg { width: 22px; height: 22px; flex: none; }
+
+.page.owner.dark-theme .main .setting-page .field .shop-status-badge { color: #4ade80; background: rgba(22, 163, 74, 0.18); }
+.page.owner.dark-theme .main .setting-page .field .shop-status-badge.is-inactive { color: var(--o-text); background: var(--o-line); }
+
+/* ── Phones and tablets ── */
+@media (max-width: 1100px) {
+  .page.owner .main .booking-info { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 768px) {
+  .page.owner .topbar { min-height: 64px; padding: 0 8px 0 16px; }
+  .page.owner .topbar h1 { font-size: 1.4rem; }
+  .page.owner .topbar-right { gap: 0; }
+  .page.owner .main > section { padding: 20px 16px 32px; }
+  .page.owner .menu-item { gap: 4px; }
+  .page.owner .menu-label { font-size: 0.8125rem; }
+  .page.owner .main .stats-grid,
+  .page.owner .main .stats.compact { grid-template-columns: 1fr 1fr; margin-bottom: 24px; }
+  .page.owner .main .stats-grid .stat-card,
+  .page.owner .main .stats.compact .card { padding: 14px 12px 16px; }
+  .page.owner .main .stats-grid .stat-card:nth-child(odd),
+  .page.owner .main .stats.compact .card:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .page.owner .main .stats-grid .stat-card:nth-child(n + 3),
+  .page.owner .main .stats.compact .card:nth-child(n + 3) { border-top: 1px solid var(--o-line); }
+  .page.owner .main .stats-grid .stat-value,
+  .page.owner .main .stats-grid .stat-number,
+  .page.owner .main .stats.compact .card h3 { font-size: 1.7rem; }
+  .page.owner .main .booking-card { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .page.owner .main .booking-image { width: 100%; height: 190px; }
+  .page.owner .main .vehicle-thumb { width: 96px; height: 76px; }
+  .page.owner .main .search-row,
+  .page.owner .main .reviews-container .search-bar { flex: 1 1 100%; }
+  .page.owner .main .booking-price { justify-content: flex-start; order: 0; }
+  .page.owner .topbar h1 { white-space: normal; line-height: 1.25; }
+  .page.owner .main .booking-card { grid-template-columns: minmax(0, 1fr) auto; }
+  .page.owner .main .booking-image,
+  .page.owner .main .booking-info { grid-column: 1 / -1; }
+  .page.owner .main .booking-info { grid-row: 2; }
+  .page.owner .main .booking-price { grid-column: 2; grid-row: 2; align-self: start; }
+  .page.owner .main .booking-header { padding-right: 96px; }
+  .page.owner .main .owner-notifications .notification-card__meta { flex-direction: row; justify-content: space-between; }
+  .page.owner .main .vehicle-table table,
+  .page.owner .main .coupons-table { border-top: 0; }
+  .page.owner .main .vehicle-table tbody,
+  .page.owner .main .coupons-table tbody { border-top: 2px solid var(--o-rule); }
+
+  /* Payments: who and what on the left, how much and paid or not on the right */
+  .page.owner .main .payments-shell .payments-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; margin: 0; padding: 16px 0; border: 0; border-bottom: 1px solid var(--o-line); border-radius: 0; box-shadow: none; }
+  .page.owner .main .payments-shell .payments-table tbody tr td { display: block; min-height: 0; padding: 0; border: 0; text-align: left; }
+  .page.owner .main .payments-shell .payments-table tbody tr td::before { display: none; }
+  .page.owner .main .payments-shell .payments-table tbody tr td:nth-child(2) { display: none; }
+  .page.owner .main .payments-shell .payments-table tbody tr td:nth-child(1):not([colspan]) { grid-area: 3 / 2; align-self: center; text-align: right; }
+  .page.owner .main .payments-shell .payments-table tbody tr td .select-checkbox { width: 24px; height: 24px; }
+  .page.owner .main .payments-shell .payments-table tbody tr td:nth-child(3) { grid-area: 1 / 1; }
+  .page.owner .main .payments-shell .payments-table tbody tr td:nth-child(4) { grid-area: 2 / 1; }
+  .page.owner .main .payments-shell .payments-table tbody tr td:nth-child(5) { grid-area: 2 / 2; text-align: right; }
+  .page.owner .main .payments-shell .payments-table tbody tr td:nth-child(6) { grid-area: 1 / 2; text-align: right; font-size: 1.2rem; font-weight: 700; }
+  .page.owner .main .payments-shell .payments-table tbody tr td:nth-child(7) { grid-area: 3 / 1; margin-top: 4px; }
+  .page.owner .main .payments-shell .payments-table tbody tr td[colspan] { display: block; grid-area: 1 / 1 / 2 / -1; text-align: center; }
+  .page.owner .main .payments-shell .table-container { padding: 0; border-top: 2px solid var(--o-rule); }
+  .page.owner .main .payments-shell .payments-table { border-top: 0; }
+  .page.owner .main .payments-shell .payments-table tbody { padding: 0; }
+  .page.owner .main .payments-shell .results-bar { flex-direction: row; justify-content: space-between; }
+
+  /* Coupons: code and discount first, edit and delete always in reach */
+  .page.owner .main .coupons-table { display: block; min-width: 0; }
+  .page.owner .main .coupons-table thead { display: none; }
+  .page.owner .main .coupons-table tbody { display: block; }
+  .page.owner .main .coupons-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--o-line); }
+  .page.owner .main .coupons-table td { display: block; padding: 0; border: 0; }
+  .page.owner .main .coupons-table td.empty-state { grid-column: 1 / -1; padding: 24px 0; }
+  .page.owner .main .coupons-table .id-cell,
+  .page.owner .main .coupons-table .shop-name-cell,
+  .page.owner .main .coupons-table .date-cell { display: none; }
+  .page.owner .main .coupons-table .code-cell { grid-area: 1 / 1; font-size: 1.2rem; font-weight: 700; }
+  .page.owner .main .coupons-table .percent-cell { grid-area: 2 / 1; }
+  .page.owner .main .coupons-table .amount-cell { grid-area: 3 / 1; }
+  .page.owner .main .coupons-table .date-cell + .date-cell { display: block; grid-area: 4 / 1; }
+  .page.owner .main .coupons-table .date-cell::before { content: attr(data-label) ': '; }
+  .page.owner .main .coupons-table td:has(> .no-data) { display: none; }
+  .page.owner .main .coupons-table .status-cell { grid-area: 1 / 2; }
+  .page.owner .main .coupons-table .actions-cell { grid-area: 2 / 2 / 5 / 3; }
+}

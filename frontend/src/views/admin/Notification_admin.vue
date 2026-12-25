@@ -1,11 +1,6 @@
 <template>
   <section class="admin-notifications-page">
     <header class="admin-notifications-page__header">
-      <div>
-        <p class="eyebrow">{{ $t('notifications') }}</p>
-        <h1>{{ $t('systemActivity') }}</h1>
-        <p class="subhead">{{ $t('receiveRealTimeUpdatesWhenUsersRegisterShopsGoLiveOrReportsLandSoYouCanManageThePlatformWithConfidence') }}</p>
-      </div>
       <div class="admin-notifications-page__header-actions">
         <div class="unread-pill" aria-live="polite">
           <span class="unread-pill__count">{{ unreadCountLabel }}</span>
@@ -24,7 +19,7 @@
           v-model="searchText"
           class="notification-search__input"
           type="search"
-          placeholder="Search notifications (title, message, type)"
+          :placeholder="$t('uiSearchNotificationsTitleMessageType')"
         />
         <button v-if="hasSearchTerm" type="button" class="ghost-pill ghost-pill--mini" @click="clearSearch">{{ $t('clear') }}</button>
       </div>
@@ -50,7 +45,7 @@
           :class="{ active: activeCategory === option.value }"
           @click="activeCategory = option.value"
         >
-          {{ option.label }}
+          {{ term(option.label) }}
         </button>
       </div>
     </div>
@@ -86,7 +81,7 @@
             <span v-if="item.status === 'unread'" class="status-dot" />
           </div>
           <div class="notification-card__body">
-            <p class="notification-card__title">Notification from {{ senderName(item) }}</p>
+            <p class="notification-card__title">{{ $t('notificationFrom', { name: senderName(item) }) }}</p>
             <p class="notification-card__text">{{ notificationDetailText(item) }}</p>
             <div class="notification-card__meta">
               <span>{{ formatRelativeTime(item.timestamp) }}</span>
@@ -96,7 +91,7 @@
           </template>
           <div v-if="canToggleView" class="notification-list__actions">
             <button type="button" class="ghost-pill" @click="toggleNotificationView">
-              {{ showAllNotifications ? 'See less' : 'See more' }}
+              {{ showAllNotifications ? $t('uiSeeLess') : $t('seeMore') }}
             </button>
           </div>
         </div>
@@ -141,7 +136,7 @@
             </option>
           </select>
           <span class="platform-popup__selector-hint">
-            {{ platformOptionsForType.length ? 'Use the dropdown to find the right recipient.' : 'No recipients available yet.' }}
+            {{ platformOptionsForType.length ? $t('uiUseTheDropdownToFindTheRightRecipient') : $t('uiNoRecipientsAvailableYet') }}
           </span>
         </div>
       </div>
@@ -151,7 +146,7 @@
           v-model="platformTitle"
           type="text"
           maxlength="128"
-          placeholder="E.g. Welcome to the platform"
+          :placeholder="$t('uiEgWelcomeToThePlatform')"
         />
         <small class="platform-popup__helper">{{ $t('keepItShortAimFor57WordsSoRecipientsCanScanQuickly') }}</small>
       </label>
@@ -160,7 +155,7 @@
         <textarea
           v-model="platformMessage"
           rows="4"
-          placeholder="Enter the details you want to share."
+          :placeholder="$t('uiEnterTheDetailsYouWantToShare')"
         ></textarea>
         <small class="platform-popup__helper">{{ $t('shareTheKeyUpdatesAndNextStepsRecipientsWillSeeThisInTheirInbox') }}</small>
       </label>
@@ -177,7 +172,7 @@
           :disabled="!canSendPlatformMessage || isSendingInfo"
           @click="handlePlatformSendClick"
         >
-          {{ isSendingInfo ? 'Sending…' : 'Send' }}
+          {{ isSendingInfo ? $t('uiSending') : $t('uiSend') }}
         </button>
       </div>
     </div>
@@ -229,6 +224,8 @@
 </template>
 
 <script setup>
+defineOptions({ inheritAttrs: false })
+import { localDate, term, timeAgo } from '@/utils/localize'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useNotifications } from '@/composables/useNotifications'
@@ -242,6 +239,9 @@ import {
 } from '@/utils/notificationHelpers'
 import { useAdminStore } from '@/stores/adminStore'
 import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const toast = useToast()
 const {
@@ -453,8 +453,8 @@ function matchesCategory(item) {
 
 const unreadCountLabel = computed(() => {
   const unread = unreadCount.value || 0
-  if (unread === 0) return 'You have no unread notifications'
-  return unread === 1 ? '1 unread notification' : `${unread} unread notifications`
+  if (unread === 0) return t('noUnreadNotifications')
+  return t('unreadNotificationCount', { count: unread }, unread)
 })
 
 const MAX_VISIBLE_NOTIFICATIONS = 4
@@ -491,20 +491,12 @@ function isWithinNewWindow(timestamp) {
 }
 
 
-const formatRelativeTime = (timestamp) => {
-  const value = Number(new Date(timestamp))
-  if (!Number.isFinite(value)) return 'Just now'
-  const diff = Date.now() - value
-  if (diff < 60000) return 'Moments ago'
-  if (diff < 3600000) return `${Math.round(diff / 60000)} min ago`
-  if (diff < 86400000) return `${Math.round(diff / 3600000)} hr ago`
-  return `${Math.round(diff / 86400000)} day${Math.round(diff / 86400000) === 1 ? '' : 's'} ago`
-}
+const formatRelativeTime = timeAgo
 
 const formatFullDate = (timestamp) => {
   const value = Number(new Date(timestamp))
   if (!Number.isFinite(value)) return '—'
-  return new Date(value).toLocaleString('en-US', {
+  return localDate(new Date(value), {
     dateStyle: 'medium',
     timeStyle: 'short'
   })
@@ -601,7 +593,7 @@ const canSendPlatformMessage = computed(
 
 const handlePlatformSendClick = async () => {
   if (!selectedPlatformRecipient.value) {
-    toast.info('Select a recipient before sending an update.')
+    toast.info(t('msgSelectARecipientBeforeSendingAnUpdate'))
     return
   }
   const recipient = selectedPlatformRecipient.value
@@ -617,7 +609,7 @@ const handlePlatformSendClick = async () => {
   }
 
   if (!payload.title || !payload.message) {
-    toast.error('Please provide a title and message.')
+    toast.error(t('msgPleaseProvideATitleAndMessage'))
     return
   }
 
@@ -630,7 +622,7 @@ const handlePlatformSendClick = async () => {
     loadNotifications(null, { include_all: true })
     platformPopupVisible.value = false
   } catch (err) {
-    toast.error(err?.response?.data?.message || err?.message || 'Failed to send information.')
+    toast.error(err?.response?.data?.message || err?.message || t('msgFailedToSendInformation'))
   } finally {
     isSendingInfo.value = false
   }
@@ -711,10 +703,8 @@ watch(
 }
 
 .eyebrow {
-  font-size: 0.65rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: #64748b;
+  font-size: 0.875rem;
+  color: #636874;
   margin: 0 0 2px;
 }
 
@@ -722,12 +712,12 @@ watch(
   font-size: 1.2rem;
   font-weight: 700;
   margin: 0;
-  color: #0f172a;
+  color: #14161b;
 }
 
 .subhead {
-  font-size: 0.78rem;
-  color: #64748b;
+  font-size: 0.9375rem;
+  color: #636874;
   margin: 2px 0 0;
   max-width: 32rem;
 }
@@ -740,17 +730,17 @@ watch(
 
 .unread-pill {
   background: #fff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d9dbe0;
   border-radius: 999px;
   padding: 4px 12px;
   font-weight: 600;
-  font-size: 0.75rem;
-  color: #334155;
+  font-size: 0.875rem;
+  color: #3c4049;
   white-space: nowrap;
 }
 
 .unread-pill__count {
-  color: #2563eb;
+  color: #1639b8;
 }
 
 /* ─── Toolbar ────────────────────────────────────────────────── */
@@ -769,22 +759,22 @@ watch(
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: #fff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d9dbe0;
   transition: border-color 0.15s ease;
 }
 
 .notification-search:focus-within {
-  border-color: #2563eb;
+  border-color: #1639b8;
 }
 
 .notification-search__input {
   border: none;
   flex: 1;
-  font-size: 0.78rem;
+  font-size: 0.9375rem;
   background: transparent;
-  color: #1e293b;
+  color: #23262d;
 }
 
 .notification-search__input:focus {
@@ -792,8 +782,8 @@ watch(
 }
 
 .notification-search i {
-  color: #94a3b8;
-  font-size: 0.75rem;
+  color: #858a96;
+  font-size: 0.875rem;
 }
 
 /* ─── Tabs / Filters ─────────────────────────────────────────── */
@@ -809,35 +799,33 @@ watch(
 }
 
 .category-filters__label {
-  font-size: 0.7rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  color: #64748b;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  color: #636874;
   margin-right: 4px;
 }
 
 .category-chip {
   background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 999px;
+  border: 1px solid #d9dbe0;
+  border-radius: 4px;
   padding: 4px 12px;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
-  color: #64748b;
+  color: #636874;
   transition: all 0.12s ease;
 }
 
 .category-chip:hover {
-  border-color: #2563eb;
-  color: #2563eb;
+  border-color: #1639b8;
+  color: #1639b8;
 }
 
 .category-chip.active {
-  border-color: #2563eb;
-  background: #eff6ff;
-  color: #2563eb;
+  border-color: #1639b8;
+  background: #eef1fc;
+  color: #1639b8;
   font-weight: 600;
 }
 
@@ -855,18 +843,18 @@ watch(
 }
 
 .notification-list__actions .ghost-pill {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   padding: 5px 14px;
 }
 
 .empty-state {
   padding: 24px 16px;
-  border-radius: 12px;
+  border-radius: 4px;
   background: #fff;
   text-align: center;
-  color: #94a3b8;
-  font-size: 0.82rem;
-  border: 1px dashed #e2e8f0;
+  color: #858a96;
+  font-size: 0.9375rem;
+  border: 1px dashed #d9dbe0;
 }
 
 .empty-state.error {
@@ -877,28 +865,28 @@ watch(
 /* ─── Notification Card ──────────────────────────────────────── */
 .notification-card {
   background: #fff;
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 10px 14px;
   display: grid;
   grid-template-columns: 36px 1fr;
   gap: 10px;
   align-items: flex-start;
-  border: 1px solid #f1f5f9;
+  border: 1px solid #f1f2f4;
   transition: all 0.15s ease;
 }
 
 .notification-card:hover {
-  border-color: #e2e8f0;
+  border-color: #d9dbe0;
   background: #fafbfc;
 }
 
 .notification-card.unread {
-  border-color: #dbeafe;
+  border-color: #dde3f9;
   background: #f8faff;
 }
 
 .notification-card.unread:hover {
-  border-color: #bfdbfe;
+  border-color: #bcc8f2;
 }
 
 .notification-card--clickable {
@@ -910,13 +898,13 @@ watch(
   height: 36px;
   min-width: 36px;
   border-radius: 50%;
-  background: #eff6ff;
+  background: #eef1fc;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 0.75rem;
-  color: #1d4ed8;
+  font-size: 0.875rem;
+  color: #0f2a8f;
   overflow: hidden;
   position: relative;
 }
@@ -946,21 +934,21 @@ watch(
 
 .notification-card__title {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: 0.9375rem;
   font-weight: 600;
-  color: #1e293b;
+  color: #23262d;
   line-height: 1.3;
 }
 
 .notification-card.unread .notification-card__title {
   font-weight: 700;
-  color: #0f172a;
+  color: #14161b;
 }
 
 .notification-card__text {
   margin: 2px 0 0;
-  color: #64748b;
-  font-size: 0.75rem;
+  color: #636874;
+  font-size: 0.875rem;
   line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -970,33 +958,33 @@ watch(
 
 .notification-card__meta {
   margin-top: 3px;
-  font-size: 0.68rem;
-  color: #94a3b8;
+  font-size: 0.875rem;
+  color: #858a96;
 }
 
 /* ─── Shared Buttons ─────────────────────────────────────────── */
 .ghost-pill {
   background: transparent;
-  border: 1px solid #e2e8f0;
-  border-radius: 999px;
+  border: 1px solid #d9dbe0;
+  border-radius: 4px;
   padding: 5px 12px;
   cursor: pointer;
   font-weight: 600;
-  font-size: 0.72rem;
-  color: #64748b;
+  font-size: 0.875rem;
+  color: #636874;
   transition: all 0.12s ease;
   font-family: inherit;
 }
 
 .ghost-pill:hover:not(:disabled) {
-  border-color: #2563eb;
-  color: #2563eb;
+  border-color: #1639b8;
+  color: #1639b8;
 }
 
 .ghost-pill.active {
-  background: #eff6ff;
-  border-color: #2563eb;
-  color: #2563eb;
+  background: #eef1fc;
+  border-color: #1639b8;
+  color: #1639b8;
 }
 
 .ghost-pill:disabled {
@@ -1006,16 +994,16 @@ watch(
 
 .ghost-pill--mini {
   padding: 3px 10px;
-  font-size: 0.68rem;
+  font-size: 0.875rem;
 }
 
 .primary-pill {
-  background: #2563eb;
+  background: #1639b8;
   color: #fff;
   border: none;
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 7px 16px;
-  font-size: 0.78rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease;
@@ -1030,7 +1018,7 @@ watch(
 }
 
 .primary-pill:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: #0f2a8f;
 }
 
 .primary-pill:disabled {
@@ -1055,7 +1043,7 @@ watch(
 .platform-popup {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.4);
+  background: rgba(20, 22, 27, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1065,10 +1053,10 @@ watch(
 
 .platform-popup__panel {
   background: #fff;
-  border-radius: 14px;
+  border-radius: 6px;
   padding: 20px;
   width: min(440px, 100%);
-  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 20px 40px rgba(20, 22, 27, 0.25);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1083,25 +1071,25 @@ watch(
 
 .platform-popup__title {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #14161b;
 }
 
 .platform-popup__subtitle {
   margin: 2px 0 0;
-  font-size: 0.75rem;
-  color: #64748b;
+  font-size: 0.875rem;
+  color: #636874;
 }
 
 .platform-popup__close {
   border: none;
   background: transparent;
-  font-size: 1rem;
-  color: #94a3b8;
+  font-size: 1.0625rem;
+  color: #858a96;
   padding: 2px;
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: 4px;
   width: 28px;
   height: 28px;
   display: grid;
@@ -1109,18 +1097,18 @@ watch(
 }
 
 .platform-popup__close:hover {
-  background: #f1f5f9;
-  color: #475569;
+  background: #f1f2f4;
+  color: #4c505b;
 }
 
 .platform-popup__summary {
-  font-size: 0.75rem;
-  color: #64748b;
+  font-size: 0.875rem;
+  color: #636874;
   margin: 0;
-  background: #f8fafc;
-  border-radius: 8px;
+  background: #f7f7f9;
+  border-radius: 4px;
   padding: 10px 12px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d9dbe0;
   line-height: 1.4;
 }
 
@@ -1132,31 +1120,29 @@ watch(
 
 .platform-popup__selector-card {
   background: #fff;
-  border-radius: 8px;
+  border-radius: 4px;
   padding: 8px 10px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d9dbe0;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
 .platform-popup__selector-label {
-  font-size: 0.65rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #94a3b8;
+  font-size: 0.875rem;
+  color: #858a96;
   font-weight: 600;
 }
 
 .platform-popup__select {
-  border: 1px solid #e2e8f0;
-  font-size: 0.78rem;
+  border: 1px solid #d9dbe0;
+  font-size: 0.9375rem;
   padding: 6px 8px;
-  border-radius: 6px;
-  background: #f8fafc;
+  border-radius: 4px;
+  background: #f7f7f9;
   appearance: none;
   width: 100%;
-  color: #1e293b;
+  color: #23262d;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2394a3b8' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 8px center;
@@ -1169,8 +1155,8 @@ watch(
 }
 
 .platform-popup__selector-hint {
-  font-size: 0.65rem;
-  color: #94a3b8;
+  font-size: 0.875rem;
+  color: #858a96;
   line-height: 1.3;
 }
 
@@ -1181,27 +1167,27 @@ watch(
 }
 
 .platform-popup__field > span {
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  color: #64748b;
+  color: #636874;
 }
 
 .platform-popup__field input,
 .platform-popup__field textarea {
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  border: 1px solid #d9dbe0;
+  border-radius: 4px;
   padding: 8px 10px;
-  font-size: 0.82rem;
+  font-size: 0.9375rem;
   font-family: inherit;
-  background: #f8fafc;
+  background: #f7f7f9;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .platform-popup__field input:focus,
 .platform-popup__field textarea:focus {
   outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+  border-color: #1639b8;
+  box-shadow: 0 0 0 2px rgba(22, 57, 184, 0.1);
   background: #fff;
 }
 
@@ -1211,8 +1197,8 @@ watch(
 }
 
 .platform-popup__helper {
-  font-size: 0.68rem;
-  color: #94a3b8;
+  font-size: 0.875rem;
+  color: #858a96;
   margin: 0;
 }
 
@@ -1226,19 +1212,19 @@ watch(
 
 .platform-popup__actions button {
   padding: 6px 16px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-weight: 600;
-  font-size: 0.78rem;
+  font-size: 0.9375rem;
 }
 
 .primary-pill.platform-popup__send {
-  background: #2563eb;
+  background: #1639b8;
   color: #fff;
   border: none;
 }
 
 .primary-pill.platform-popup__send:disabled {
-  background: #93c5fd;
+  background: #9db0ec;
 }
 
 .ghost-pill.platform-popup__cancel {
@@ -1255,7 +1241,7 @@ watch(
 .notification-detail-modal {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.5);
+  background: rgba(20, 22, 27, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1265,10 +1251,10 @@ watch(
 
 .notification-detail-modal__panel {
   background: #fff;
-  border-radius: 14px;
+  border-radius: 6px;
   padding: 20px;
   width: min(480px, 100%);
-  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.3);
+  box-shadow: 0 20px 40px rgba(20, 22, 27, 0.3);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1283,25 +1269,25 @@ watch(
 
 .notification-detail-modal__title {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #14161b;
 }
 
 .notification-detail-modal__subtitle {
   margin: 2px 0 0;
-  font-size: 0.75rem;
-  color: #64748b;
+  font-size: 0.875rem;
+  color: #636874;
 }
 
 .notification-detail-modal__close {
   border: none;
   background: transparent;
-  color: #94a3b8;
-  font-size: 0.9rem;
+  color: #858a96;
+  font-size: 1rem;
   padding: 2px;
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: 4px;
   width: 28px;
   height: 28px;
   display: grid;
@@ -1309,21 +1295,21 @@ watch(
 }
 
 .notification-detail-modal__close:hover {
-  background: #f1f5f9;
-  color: #475569;
+  background: #f1f2f4;
+  color: #4c505b;
 }
 
 .notification-detail-modal__meta {
   display: flex;
   gap: 12px;
-  font-size: 0.72rem;
-  color: #94a3b8;
+  font-size: 0.875rem;
+  color: #858a96;
 }
 
 .notification-detail-modal__body {
   margin: 0;
-  color: #334155;
-  font-size: 0.82rem;
+  color: #3c4049;
+  font-size: 0.9375rem;
   line-height: 1.5;
   white-space: pre-wrap;
 }
@@ -1335,31 +1321,29 @@ watch(
 }
 
 .detail-extra-card {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  background: #f7f7f9;
+  border: 1px solid #d9dbe0;
+  border-radius: 4px;
   padding: 8px 10px;
 }
 
 .detail-extra-label {
-  font-size: 0.62rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #94a3b8;
+  font-size: 0.875rem;
+  color: #858a96;
   display: block;
   margin-bottom: 2px;
   font-weight: 600;
 }
 
 .detail-extra-card strong {
-  font-size: 0.78rem;
-  color: #1e293b;
+  font-size: 0.9375rem;
+  color: #23262d;
 }
 
 .detail-extra-card p {
   margin: 2px 0 0;
-  font-size: 0.75rem;
-  color: #64748b;
+  font-size: 0.875rem;
+  color: #636874;
 }
 
 .notification-detail-modal__actions {
@@ -1369,7 +1353,7 @@ watch(
 }
 
 .notification-detail-modal__goto {
-  font-size: 0.78rem;
+  font-size: 0.9375rem;
   padding: 7px 16px;
 }
 

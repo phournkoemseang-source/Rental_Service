@@ -1,4 +1,5 @@
 <script setup>
+import { localDate, term } from '@/utils/localize'
 import { API_BASE } from '@/services/apiBase'
 import { computed, onBeforeUnmount, onMounted, ref, useAttrs, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
@@ -7,8 +8,10 @@ import api from '../../services/api.js'
 import { useNotifications } from '../../composables/useNotifications'
 import userService from '../../services/userService.js'
 import { useAdminStore } from '../../stores/adminStore.js'
-import { CAMBODIA_TIMEZONE, cambodiaDateTimeLabel, cambodiaYear } from '../../utils/cambodiaTime.js'
+import { CAMBODIA_TIMEZONE, cambodiaDateTimeLabel } from '../../utils/cambodiaTime.js'
 import '../../css/DashboardAdmin.css'
+import '../../css/admin-modern.css' // last: the look of every admin page
+import BrandLogo from '@/components/BrandLogo.vue'
 import ConfirmModal from '../../components/ConfirmModal.vue'
 import LanguageSwitcher from '../../components/LanguageSwitcher.vue'
 
@@ -22,7 +25,6 @@ const adminStore = useAdminStore()
 const { t } = useI18n()
 
 // Professional Logo path from public folder
-const logoUrl = '/Images/logo-removebg.png'
 
 const searchQuery = ref('')
 const showLogoutConfirm = ref(false)
@@ -38,6 +40,7 @@ const navItems = computed(() => [
   { label: t('navBookingManagement'), to: '/admin/bookings', icon: 'fa-regular fa-calendar-check' },
   { label: t('navCategories'), to: '/admin/categories', icon: 'fa-solid fa-tags' },
   { label: t('navCities'), to: '/admin/cities', icon: 'fa-solid fa-location-dot' },
+  { label: t('coupons'), to: '/admin/coupons', icon: 'fa-solid fa-ticket' },
   { label: t('navFinancials'), to: '/admin/financials', icon: 'fa-solid fa-dollar-sign' },
   { label: t('navReports'), to: '/admin/reports', icon: 'fa-solid fa-chart-column' },
   { label: t('navNotifications'), to: '/admin/notifications', icon: 'fa-regular fa-bell' },
@@ -55,7 +58,6 @@ const currentUser = computed(() => {
   return userService.getCurrentUser()
 })
 const adminName = computed(() => currentUser.value?.name || 'Admin')
-const adminRole = computed(() => (currentUser.value?.role || 'Admin').toString().toUpperCase())
 const isAdmin = computed(() => {
   const u = currentUser.value || {}
   if (u.is_admin === true) return true
@@ -76,6 +78,27 @@ const adminProfilePicture = computed(() => {
   const stored = localStorage.getItem('user_profile_picture') || ''
   const path = user.profile_picture || user.avatar_url || stored || ''
   return userService.getAvatarUrl(path) || null
+})
+
+// The page title lives in the header, so the pages do not repeat it.
+const PAGE_HEADS = {
+  'admin-dashboard': ['adminDashboard', 'adminDashboardDesc'],
+  'admin-shops': ['shopManagement', 'manageVerifyAndMonitorAllRegisteredRentalShops'],
+  'admin-users': ['userManagement', 'managePlatformParticipantsMonitorActivityAndRegulateAccess'],
+  'admin-vehicles': ['vehicleManagement', 'manageFleetInventoryAcrossAllShops'],
+  'admin-bookings': ['bookingManagement', 'viewAndMonitorAllCustomerRentalBookingsAcrossThePlatform'],
+  'admin-categories': ['categoryManagement2', 'manageVehicleCategoriesUsedAcrossTheSystem'],
+  'admin-cities': ['cityManagement2', 'manageSupportedCitiesUsedForShopsAndFiltering'],
+  'admin-coupons': ['couponManagement', 'createAndManageDiscountCoupons'],
+  'admin-financials': ['navFinancials', 'adminProcessPayouts'],
+  'admin-reports': ['navReports'],
+  'admin-notifications': ['navNotifications', 'systemActivity'],
+  'admin-settings': ['AdminSettings'],
+  'admin-profile': ['updateProfile', 'manageYourPersonalInformationAndPublicProfileDetails'],
+}
+const pageHead = computed(() => {
+  const [title, desc] = PAGE_HEADS[route.name] || ['navDashboard']
+  return { title: t(title), desc: desc ? t(desc) : '' }
 })
 
 const activePath = computed(() => route.path)
@@ -137,10 +160,10 @@ const getAvatarInitials = (item) => {
 const formatPopupTime = (timestamp) => {
   const value = Number(new Date(timestamp))
   if (!Number.isFinite(value)) return ''
-  return new Intl.DateTimeFormat('en-US', {
+  return localDate(value, {
     dateStyle: 'short',
     timeStyle: 'short'
-  }).format(value)
+  })
 }
 
 const canManageReadState = (item) => item?.role === 'admin'
@@ -163,7 +186,11 @@ const handleMarkAllNotificationsRead = async () => {
   }
 }
 
+const showUserMenu = ref(false)
+const userMenuRef = ref(null)
+
 const handleDocumentClick = (event) => {
+  if (showUserMenu.value && !userMenuRef.value?.contains(event.target)) showUserMenu.value = false
   if (!showNotificationsPopup.value) return
   if (
     notificationButtonRef.value?.contains(event.target) ||
@@ -317,7 +344,6 @@ onBeforeUnmount(() => {
 })
 
 const cambodiaClockLabel = computed(() => cambodiaDateTimeLabel(new Date(nowTick.value)))
-const cambodiaCurrentYear = computed(() => cambodiaYear(new Date(nowTick.value)))
 </script>
 
 <template>
@@ -325,12 +351,7 @@ const cambodiaCurrentYear = computed(() => cambodiaYear(new Date(nowTick.value))
     <div class="admin-app" :class="{ 'is-admin': isAdmin }">
       <aside class="admin-sidebar">
          <div class="admin-brand">
-           <div class="brand-badge" aria-hidden="true">
-             <img class="brand-logo" :src="logoUrl" alt="Chong Choul" />
-           </div>
-           <div class="brand-text">
-             <span class="brand-name">Chong <span class="brand-cyan">Choul</span></span>
-           </div>
+           <BrandLogo :size="190" plate />
          </div>
 
         <nav class="admin-nav">
@@ -339,6 +360,8 @@ const cambodiaCurrentYear = computed(() => cambodiaYear(new Date(nowTick.value))
             :key="item.to"
             :to="item.to"
             class="admin-nav-item"
+            :title="item.label"
+            :aria-label="item.label"
             :class="{ active: isActive(item.to) }"
           >
             <i :class="item.icon" aria-hidden="true"></i>
@@ -354,6 +377,10 @@ const cambodiaCurrentYear = computed(() => cambodiaYear(new Date(nowTick.value))
 
       <div class="admin-main">
         <header class="admin-topbar">
+          <div class="topbar-titles">
+            <h1>{{ pageHead.title }}</h1>
+            <p v-if="pageHead.desc">{{ pageHead.desc }}</p>
+          </div>
           <form v-if="shouldShowSearch" class="topbar-search" role="search" @submit.prevent="onSearchSubmit">
             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
             <input
@@ -367,11 +394,6 @@ const cambodiaCurrentYear = computed(() => cambodiaYear(new Date(nowTick.value))
           <div class="topbar-actions">
             <!-- Language Toggle -->
             <LanguageSwitcher />
-            <div class="topbar-time" :title="t('adminPanel.layout.cambodiaTime', { tz: CAMBODIA_TIMEZONE })">
-              <span class="topbar-time-year">{{ cambodiaCurrentYear }}</span>
-              <span class="dot">•</span>
-              <span class="topbar-time-clock">{{ cambodiaClockLabel }}</span>
-            </div>
             <div class="topbar-notifications" ref="notificationButtonRef">
               <button
                 type="button"
@@ -432,16 +454,32 @@ const cambodiaCurrentYear = computed(() => cambodiaYear(new Date(nowTick.value))
               </div>
             </div>
 
-              <div class="topbar-user">
-                <div class="user-meta">
-                  <div class="user-name">{{ adminName }}</div>
-                  <div class="user-status">{{ adminRole }}</div>
-                </div>
-                <div class="user-avatar" :aria-label="adminName">
-                  <img v-if="adminProfilePicture" :src="adminProfilePicture" :alt="`${adminName} avatar`" />
+            <div ref="userMenuRef" class="topbar-user">
+              <button
+                type="button"
+                class="user-trigger"
+                :title="adminName"
+                :aria-label="adminName"
+                :aria-expanded="showUserMenu"
+                @click="showUserMenu = !showUserMenu"
+              >
+                <span class="user-avatar">
+                  <img v-if="adminProfilePicture" :src="adminProfilePicture" alt="" />
                   <span v-else>{{ adminInitials }}</span>
+                </span>
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+              </button>
+              <div v-if="showUserMenu" class="user-menu" @click="showUserMenu = false">
+                <div class="user-menu__who">
+                  <strong>{{ adminName }}</strong>
+                  <span>{{ currentUser?.email }}</span>
+                  <small>{{ t('adminPanel.layout.cambodiaTime', { tz: cambodiaClockLabel }) }}</small>
                 </div>
+                <RouterLink to="/admin/profile"><i class="fa-regular fa-user" aria-hidden="true"></i>{{ t('updateProfile') }}</RouterLink>
+                <RouterLink to="/admin/settings"><i class="fa-solid fa-gear" aria-hidden="true"></i>{{ t('navSettings') }}</RouterLink>
+                <button type="button" @click="showLogoutConfirm = true"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>{{ t('logout') }}</button>
               </div>
+            </div>
           </div>
         </header>
 
@@ -471,14 +509,6 @@ const cambodiaCurrentYear = computed(() => cambodiaYear(new Date(nowTick.value))
 </template>
 
 <style scoped>
-.brand-logo {
-  width: 46px;
-  height: 46px;
-  object-fit: contain;
-  display: block;
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
-}
-
 .topbar-notifications {
   position: relative;
 }
@@ -489,7 +519,7 @@ const cambodiaCurrentYear = computed(() => cambodiaYear(new Date(nowTick.value))
   position: absolute;
   top: 4px;
   right: 4px;
-  font-size: 0.65rem;
+  font-size: 0.875rem;
   min-width: 18px;
   padding: 0 6px;
   border-radius: 999px;
@@ -505,10 +535,10 @@ const cambodiaCurrentYear = computed(() => cambodiaYear(new Date(nowTick.value))
   right: 0;
   width: 420px;
   background: #ffffff;
-  border-radius: 18px;
+  border-radius: 6px;
   padding: 0.85rem;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 24px 50px rgba(15, 23, 42, 0.25);
+  border: 1px solid #d9dbe0;
+  box-shadow: 0 24px 50px rgba(20, 22, 27, 0.25);
   z-index: 30;
   display: flex;
   flex-direction: column;
@@ -518,12 +548,12 @@ const cambodiaCurrentYear = computed(() => cambodiaYear(new Date(nowTick.value))
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: #eff6ff;
+  background: #eef1fc;
   display: grid;
   place-items: center;
   font-weight: 700;
-  color: #1d4ed8;
-  font-size: 0.9rem;
+  color: #0f2a8f;
+  font-size: 1rem;
   position: relative;
   overflow: hidden;
   flex-shrink: 0;
@@ -550,8 +580,8 @@ const cambodiaCurrentYear = computed(() => cambodiaYear(new Date(nowTick.value))
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.85rem;
-  color: #334155;
+  font-size: 0.9375rem;
+  color: #3c4049;
   font-weight: 600;
 }
 .notifications-popup__content {
@@ -563,7 +593,7 @@ const cambodiaCurrentYear = computed(() => cambodiaYear(new Date(nowTick.value))
   width: 6px;
 }
 .notifications-popup__content::-webkit-scrollbar-thumb {
-  background: rgba(37, 99, 235, 0.35);
+  background: rgba(22, 57, 184, 0.35);
   border-radius: 999px;
 }
 .notifications-popup__list {
@@ -580,30 +610,30 @@ const cambodiaCurrentYear = computed(() => cambodiaYear(new Date(nowTick.value))
   gap: 0.5rem;
   align-items: flex-start;
   padding: 10px 8px;
-  border-radius: 16px;
+  border-radius: 6px;
   background: #ffffff;
-  border: 1px solid rgba(37, 99, 235, 0.15);
-  box-shadow: 0 12px 25px rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(22, 57, 184, 0.15);
+  box-shadow: 0 12px 25px rgba(20, 22, 27, 0.08);
 }
 .notifications-popup__title {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 600;
-  color: #0f172a;
+  color: #14161b;
 }
 .notifications-popup__message {
   margin: 0.2rem 0;
-  font-size: 0.85rem;
-  color: #475569;
+  font-size: 0.9375rem;
+  color: #4c505b;
 }
 .notifications-popup__time {
-  font-size: 0.75rem;
-  color: #64748b;
+  font-size: 0.875rem;
+  color: #636874;
 }
 .notifications-popup__empty {
   text-align: center;
-  color: #64748b;
-  font-size: 0.85rem;
+  color: #636874;
+  font-size: 0.9375rem;
   padding: 0.75rem 0;
 }
 .notifications-popup__empty.error {
@@ -614,18 +644,18 @@ const cambodiaCurrentYear = computed(() => cambodiaYear(new Date(nowTick.value))
   justify-content: flex-end;
 }
 .link-btn {
-  font-size: 0.85rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: #16a34a;
 }
 .ghost-pill--mini {
-  border-radius: 999px;
-  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  border: 1px solid #c3c6cd;
   background: transparent;
   padding: 0.35rem 0.75rem;
-  font-size: 0.7rem;
+  font-size: 0.875rem;
   cursor: pointer;
-  color: #334155;
+  color: #3c4049;
 }
 .ghost-pill--mini:disabled {
   opacity: 0.6;
