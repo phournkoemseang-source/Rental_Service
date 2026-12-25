@@ -10,8 +10,9 @@ return new class extends Migration
     {
         Schema::table('vehicles', function (Blueprint $table) {
             $table->string('rider_details')->nullable()->after('transmission');
-            $table->decimal('insurance_fee', 10, 2)->nullable()->after('rider_details');
-            $table->decimal('taxes_fee', 10, 2)->nullable()->after('insurance_fee');
+            // TiDB cannot place a column after one added in the same statement.
+            $table->decimal('insurance_fee', 10, 2)->nullable();
+            $table->decimal('taxes_fee', 10, 2)->nullable();
         });
     }
 

@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->string('job_title')->nullable()->after('role');
-            $table->text('bio')->nullable()->after('job_title');
+            // TiDB cannot place a column after one added in the same statement.
+            $table->text('bio')->nullable();
         });
     }
 
