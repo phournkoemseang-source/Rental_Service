@@ -2,7 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\AccessToken;
+use App\Support\FastMySqlConnector;
+use App\Support\TableColumns;
+use Illuminate\Database\Events\MigrationsEnded;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -11,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind('db.connector.mysql', FastMySqlConnector::class);
     }
 
     /**
@@ -19,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Sanctum::usePersonalAccessTokenModel(AccessToken::class);
+        Event::listen(MigrationsEnded::class, fn () => TableColumns::forget());
     }
 }

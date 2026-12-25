@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Support\TableColumns;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Shop;
@@ -284,7 +285,7 @@ class BookingController extends Controller
 
             // Check if shop_id column exists in bookings table
             try {
-                $hasShopId = \Illuminate\Support\Facades\Schema::hasColumn('bookings', 'shop_id');
+                $hasShopId = TableColumns::has('bookings', 'shop_id');
                 if ($hasShopId) {
                     $query->whereIn('shop_id', $shopIds);
                 } else {
@@ -417,7 +418,7 @@ class BookingController extends Controller
             
             // Get bookings for these shops with related data
               $bookings = Booking::whereIn('shop_id', $shops)
-                  ->with(['vehicle.shop', 'user', 'bookingStatusLogs', 'payment', 'rating'])
+                  ->with(['vehicle.shop', 'shop', 'user', 'bookingStatusLogs', 'payment', 'rating'])
                   ->orderBy('created_at', 'desc')
                   ->get();
             

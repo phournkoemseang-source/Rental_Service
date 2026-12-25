@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { logoutUser } from '@/services/auth'
 import api, { vehicleApi } from '@/services/api'
+import { readSavedList, saveList } from '@/utils/savedLists'
 import CommonFooter from '@/components/CommonFooter.vue'
 import UserNavbar from '@/components/UserNavbar.vue'
 import MobileCustomerLayout from '@/components/MobileCustomerLayout.vue'
@@ -552,35 +553,44 @@ const provinceVehicles = computed(() => {
 
 const availableVehiclesCount = computed(() => provinceVehicles.value.filter(v => String(v.status || '').toLowerCase() === 'available').length)
 
+const showShops = (list) => {
+  shops.value = list.map((shop) => normalizeShop(shop)).filter((shop) => shop.status === 'active')
+}
+
 const loadShops = async () => {
-  isLoading.value = true
+  const saved = readSavedList('shops')
+  if (saved) showShops(saved)
+  isLoading.value = !saved
   dataError.value = ''
 
   try {
     const response = await api.get('/shops', { params: { active_only: true, per_page: 500 } })
-    shops.value = parseArrayPayload(response.data)
-      .map((shop) => normalizeShop(shop))
-      .filter((shop) => shop.status === 'active')
+    const list = parseArrayPayload(response.data)
+    showShops(list)
+    saveList('shops', list)
 
     if (!isAllMode.value && !shops.value.some((shop) => normalizeProvinceName(shop.province) === normalizeProvinceName(selectedProvince.value))) {
       selectedProvince.value = shops.value[0]?.province || ALL_PROVINCES_KEY
       provinceQuery.value = isAllMode.value ? '' : selectedProvince.value
     }
   } catch {
-    dataError.value = t('loadShopsFailed')
+    if (!saved) dataError.value = t('loadShopsFailed')
   } finally {
     isLoading.value = false
   }
 }
 
 const loadVehicles = async () => {
-  isLoadingVehicles.value = true
+  const saved = readSavedList('vehicles')
+  if (saved) vehicles.value = saved.map(normalizeVehicle)
+  isLoadingVehicles.value = !saved
   try {
     const response = await vehicleApi.getAll({ per_page: 500 })
     const data = parseArrayPayload(response.data)
     vehicles.value = data.map(normalizeVehicle)
+    saveList('vehicles', data)
   } catch {
-    vehicles.value = []
+    if (!saved) vehicles.value = []
   } finally {
     isLoadingVehicles.value = false
   }

@@ -272,11 +272,12 @@ onMounted(() => {
   // Load all dashboard data in a single unified call (shop → vehicles → bookings → payments)
   loadDashboardData().catch(() => {});
 
-  // Load notifications on mount, then poll silently every 15s for updates
+  // Load notifications on mount, then check every minute while the page is visible
   loadNotifications().catch(() => {});
   notificationPollTimer = setInterval(() => {
+    if (document.hidden) return;
     loadNotifications(null, {}, { silent: true }).catch(() => {});
-  }, 15000);
+  }, 60000);
 });
 
 onBeforeUnmount(() => {
@@ -568,6 +569,12 @@ const loadDashboardData = async (skipLoading = false) => {
   if (!skipLoading) isLoadingDashboard.value = true;
   dashboardError.value = null;
   try {
+    // Bookings and payments don't need the shop first, so ask for them right away.
+    const bookingsRequest = api.get("/shop-bookings");
+    const paymentsRequest = api.get("/shop-payments");
+    bookingsRequest.catch(() => {});
+    paymentsRequest.catch(() => {});
+
     // Step 1: Resolve shop first — everything depends on it
     try {
       await initializeShopData();
@@ -635,7 +642,7 @@ const loadDashboardData = async (skipLoading = false) => {
     // Step 3: Fetch bookings (requires shop)
     if (hasShop) {
       try {
-        const response = await api.get("/shop-bookings");
+        const response = await bookingsRequest;
         bookings.value = response.data || [];
       } catch (error) {
         console.error("Error fetching shop bookings:", error);
@@ -646,7 +653,7 @@ const loadDashboardData = async (skipLoading = false) => {
     // Step 4: Fetch payments (requires shop)
     if (hasShop) {
       try {
-        const response = await api.get("/shop-payments");
+        const response = await paymentsRequest;
         const data = response.data || [];
         payments.value = Array.isArray(data) ? data : data.data || [];
       } catch (error) {

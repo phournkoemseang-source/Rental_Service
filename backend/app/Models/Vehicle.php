@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
-use Illuminate\Support\Facades\Schema;
+use App\Support\TableColumns;
 use Illuminate\Support\Str;
 
 class Vehicle extends Model
@@ -27,7 +27,7 @@ class Vehicle extends Model
     {
         static $createdColumn = null;
         if ($createdColumn === null) {
-            $columns = Schema::getColumnListing($this->getTable());
+            $columns = TableColumns::of($this->getTable());
             $createdColumn = in_array('created_at', $columns, true) ? 'created_at' : 'create_at';
         }
 
@@ -38,7 +38,7 @@ class Vehicle extends Model
     {
         static $updatedColumn = null;
         if ($updatedColumn === null) {
-            $columns = Schema::getColumnListing($this->getTable());
+            $columns = TableColumns::of($this->getTable());
             $updatedColumn = in_array('updated_at', $columns, true) ? 'updated_at' : 'update_at';
         }
 

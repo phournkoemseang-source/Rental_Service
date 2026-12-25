@@ -6,7 +6,7 @@ use App\Http\Controllers\Api\Concerns\ShopContext;
 use App\Http\Controllers\Controller;
 use App\Models\Coupon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
+use App\Support\TableColumns;
 use Illuminate\Validation\Rule;
 
 class CouponController extends Controller
@@ -163,7 +163,7 @@ class CouponController extends Controller
 
     protected function hasShopColumn(): bool
     {
-        return Schema::hasColumn('coupons', 'shop_id');
+        return TableColumns::has('coupons', 'shop_id');
     }
 
     public function check(Request $request)

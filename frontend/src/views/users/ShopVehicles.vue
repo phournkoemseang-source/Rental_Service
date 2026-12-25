@@ -155,6 +155,7 @@ const fetchVehicles = async ({ silent = false } = {}) => {
   }
 
   try {
+    const bookingsReady = fetchActiveBookings()
     const response = await vehicleApi.getAll({ shop_id: shopId.value, per_page: 500 })
     const data = response.data.data || response.data || []
     vehicles.value = (Array.isArray(data) ? data : [])
@@ -162,7 +163,7 @@ const fetchVehicles = async ({ silent = false } = {}) => {
       .map(normalizeVehicle)
     error.value = ''
 
-    await fetchActiveBookings()
+    await bookingsReady
   } catch {
     if (!silent) error.value = t('loadVehiclesFailed')
   } finally {

@@ -7,7 +7,7 @@ use App\Http\Resources\VehicleResource;
 use App\Models\Booking;
 use App\Models\Vehicle;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
+use App\Support\TableColumns;
 use Illuminate\Support\Facades\Log;
 
 class VehicleController extends Controller
@@ -16,7 +16,7 @@ class VehicleController extends Controller
     {
         $query = Vehicle::with('shop');
 
-        if (Schema::hasTable('ratings')) {
+        if ((TableColumns::of('ratings') !== [])) {
             $query->withAvg('ratings', 'rating')->withCount('ratings');
         }
 
@@ -25,7 +25,7 @@ class VehicleController extends Controller
 
     private function filterVehicleDataBySchema(array $data): array
     {
-        $allowed = Schema::getColumnListing('vehicles');
+        $allowed = TableColumns::of('vehicles');
         return array_intersect_key($data, array_flip($allowed));
     }
 
@@ -33,7 +33,7 @@ class VehicleController extends Controller
     {
         static $columns = null;
         if ($columns === null) {
-            $columns = Schema::getColumnListing('vehicles');
+            $columns = TableColumns::of('vehicles');
         }
 
         return in_array($column, $columns, true);

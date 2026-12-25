@@ -1,8 +1,18 @@
 import { fileURLToPath, URL } from 'node:url'
 
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
+
+// Let the browser open the connection to the API while the page is still loading.
+const preconnectApi = () => ({
+  name: 'preconnect-api',
+  transformIndexHtml(_, { server }) {
+    const url = loadEnv(server ? 'development' : 'production', process.cwd()).VITE_API_BASE_URL
+    if (!url?.startsWith('http')) return
+    return [{ tag: 'link', attrs: { rel: 'preconnect', href: new URL(url).origin, crossorigin: true }, injectTo: 'head-prepend' }]
+  },
+})
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -42,6 +52,7 @@ export default defineConfig({
   },
   plugins: [
     vue(),
+    preconnectApi(),
     tailwindcss(),
   ],
   resolve: {

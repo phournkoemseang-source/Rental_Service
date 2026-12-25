@@ -328,6 +328,7 @@ import { API_ORIGIN } from '@/services/apiBase'
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { readSavedList, saveList } from '@/utils/savedLists'
 import api, { vehicleApi, cityApi } from '@/services/api'
 import '@/css/HomeView.css'
 import { provinceName } from '@/utils/provinces'
@@ -440,32 +441,38 @@ const getVehicleImage = (v) => {
   return resolveImageUrl(v.image_url_full || fromPhotos || v.image_url || '')
 }
 
+const listFrom = (response) => {
+  const data = response.data?.data || response.data || []
+  return Array.isArray(data) ? data : []
+}
+
+const showLists = (shopList, vehicleList, cityList) => {
+  shops.value = shopList.filter(s => s.status === 'active' || !s.status)
+  shopTotal.value = shops.value.length
+  vehicles.value = vehicleList
+  vehicleTotal.value = vehicleList.length
+  cities.value = cityList
+}
+
 // Fetch real data
 const fetchData = async () => {
-  isLoading.value = true
   error.value = ''
+  const saved = ['shops', 'vehicles', 'cities'].map(readSavedList)
+  const hasSaved = saved.every(Boolean)
+  if (hasSaved) showLists(...saved)
+  isLoading.value = !hasSaved
   try {
     const [shopsRes, vehiclesRes, citiesRes] = await Promise.all([
       api.get('/shops', { params: { per_page: 500 } }),
       vehicleApi.getAll({ per_page: 500 }),
       cityApi.getAll()
     ])
-
-    // Shops
-    const shopsData = shopsRes.data?.data || shopsRes.data || []
-    shops.value = Array.isArray(shopsData) ? shopsData.filter(s => s.status === 'active' || !s.status) : []
-    shopTotal.value = shops.value.length
-
-    // Vehicles
-    const vehiclesData = vehiclesRes.data?.data || vehiclesRes.data || []
-    vehicles.value = Array.isArray(vehiclesData) ? vehiclesData : []
-    vehicleTotal.value = totalFromResponse(vehiclesRes, vehicles.value)
-
-    // Cities
-    const citiesData = citiesRes.data?.data || citiesRes.data || []
-    cities.value = Array.isArray(citiesData) ? citiesData : []
+    const lists = [shopsRes, vehiclesRes, citiesRes].map(listFrom)
+    showLists(...lists)
+    vehicleTotal.value = totalFromResponse(vehiclesRes, lists[1])
+    ;['shops', 'vehicles', 'cities'].forEach((name, i) => saveList(name, lists[i]))
   } catch (err) {
-    error.value = err?.response ? t('homeLoadFailed') : t('errorNetwork')
+    if (!hasSaved) error.value = err?.response ? t('homeLoadFailed') : t('errorNetwork')
   } finally {
     isLoading.value = false
   }

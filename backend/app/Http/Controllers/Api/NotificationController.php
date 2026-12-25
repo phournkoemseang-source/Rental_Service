@@ -11,7 +11,7 @@ use App\Models\User;
 use App\Services\NotificationService;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
+use App\Support\TableColumns;
 use Illuminate\Validation\ValidationException;
 
 class NotificationController extends Controller
@@ -20,7 +20,7 @@ class NotificationController extends Controller
 
     public function index(Request $request)
     {
-        if (!Schema::hasTable('notifications')) {
+        if (!TableColumns::of('notifications')) {
             return response()->json([]);
         }
 
@@ -51,7 +51,7 @@ class NotificationController extends Controller
             });
         }
 
-        if ($shopId && Schema::hasColumn('notifications', 'shop_id')) {
+        if ($shopId && TableColumns::has('notifications', 'shop_id')) {
             $userShopIds = $this->getShopIdsFromUser($request);
             if (!empty($userShopIds) && !in_array($shopId, $userShopIds)) {
                 return response()->json([]);
@@ -87,7 +87,7 @@ class NotificationController extends Controller
 
     public function markAllAsRead(Request $request)
     {
-        if (!Schema::hasTable('notifications')) {
+        if (!TableColumns::of('notifications')) {
             return response()->json(['updated' => 0]);
         }
 
@@ -106,7 +106,7 @@ class NotificationController extends Controller
                 $builder->orWhere('role', $user->role);
             }
         });
-        if (Schema::hasColumn('notifications', 'shop_id')) {
+        if (TableColumns::has('notifications', 'shop_id')) {
             if ($shopId) {
                 $query->where('shop_id', $shopId);
             }

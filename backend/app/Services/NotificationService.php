@@ -9,7 +9,7 @@ use App\Models\NotificationRecord;
 use App\Models\Payment;
 use App\Models\Shop;
 use App\Models\User;
-use Illuminate\Support\Facades\Schema;
+use App\Support\TableColumns;
 
 class NotificationService
 {
@@ -383,8 +383,8 @@ class NotificationService
         }
 
         static::$shopIdColumnExists =
-            Schema::hasTable(static::TABLE_NAME) &&
-            Schema::hasColumn(static::TABLE_NAME, 'shop_id');
+            (TableColumns::of(static::TABLE_NAME) !== []) &&
+            TableColumns::has(static::TABLE_NAME, 'shop_id');
 
         return static::$shopIdColumnExists;
     }
@@ -395,7 +395,7 @@ class NotificationService
             return static::$notificationsTableExists;
         }
 
-        static::$notificationsTableExists = Schema::hasTable(static::TABLE_NAME);
+        static::$notificationsTableExists = (TableColumns::of(static::TABLE_NAME) !== []);
 
         return static::$notificationsTableExists;
     }

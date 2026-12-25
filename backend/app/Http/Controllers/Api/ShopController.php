@@ -11,13 +11,15 @@ use App\Services\NotificationService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Schema;
+use App\Support\TableColumns;
 
 class ShopController extends Controller
 {
     public function index(Request $request)
     {
-        $shops = Shop::with(['owner:id,name,email,phone', 'city']);
+        $shops = Shop::with(['owner:id,name,email,phone', 'city'])
+            ->withCount(['vehicles', 'ratings'])
+            ->withAvg('ratings', 'rating');
         
         // Filter to only show shops that have at least one payment
         if ($request->boolean('has_payment', false)) {
@@ -30,15 +32,10 @@ class ShopController extends Controller
 
         // Manually add img_url_full to ensure it's included
         $shopsWithImages = $shops->map(function ($shop) use ($request) {
-            // Calculate rating from Rating table based on shop_id
-            $shopRatings = Rating::where('shop_id', $shop->id)->get();
-            
-            // Only include rating and total_reviews if there are ratings for this shop
-            $hasRatings = $shopRatings->isNotEmpty();
-            $rating = $hasRatings ? round($shopRatings->avg('rating'), 1) : null;
-            $totalReviews = $hasRatings ? $shopRatings->count() : null;
-
-            $vehicleCount = \App\Models\Vehicle::where('shop_id', $shop->id)->count();
+            $hasRatings = $shop->ratings_count > 0;
+            $rating = $hasRatings ? round((float) $shop->ratings_avg_rating, 1) : null;
+            $totalReviews = $hasRatings ? (int) $shop->ratings_count : null;
+            $vehicleCount = (int) $shop->vehicles_count;
 
             return [
                 'id' => $shop->id,
@@ -570,7 +567,7 @@ class ShopController extends Controller
     {
         static $cache = [];
         if (!array_key_exists($column, $cache)) {
-            $cache[$column] = Schema::hasColumn('shops', $column);
+            $cache[$column] = TableColumns::has('shops', $column);
         }
         return $cache[$column];
     }

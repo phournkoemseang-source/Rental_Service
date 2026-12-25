@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Schema;
+use App\Support\TableColumns;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
@@ -24,7 +24,7 @@ class User extends Authenticatable
         static $hasLastLoginColumn = null;
 
         if ($hasLastLoginColumn === null) {
-            $hasLastLoginColumn = Schema::hasColumn((new static())->getTable(), 'last_login');
+            $hasLastLoginColumn = TableColumns::has((new static())->getTable(), 'last_login');
         }
 
         return $hasLastLoginColumn;
@@ -34,7 +34,7 @@ class User extends Authenticatable
     {
         static $createdColumn = null;
         if ($createdColumn === null) {
-            $columns = Schema::getColumnListing($this->getTable());
+            $columns = TableColumns::of($this->getTable());
             $createdColumn = in_array('created_at', $columns, true) ? 'created_at' : 'create_at';
         }
 
@@ -45,7 +45,7 @@ class User extends Authenticatable
     {
         static $updatedColumn = null;
         if ($updatedColumn === null) {
-            $columns = Schema::getColumnListing($this->getTable());
+            $columns = TableColumns::of($this->getTable());
             $updatedColumn = in_array('updated_at', $columns, true) ? 'updated_at' : 'update_at';
         }
 

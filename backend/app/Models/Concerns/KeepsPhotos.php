@@ -64,10 +64,18 @@ trait KeepsPhotos
             Log::warning("Photo {$path} is too large to keep in the database.");
             return;
         }
-        StoredFile::create([
-            'path' => $path,
-            'mime' => $disk->mimeType($path) ?: 'application/octet-stream',
-            'data' => $disk->get($path),
-        ]);
+        // Photo bytes are not text, so send them separately from the query.
+        $pdo = StoredFile::query()->getConnection()->getPdo();
+        $isMySql = $pdo->getAttribute(\PDO::ATTR_DRIVER_NAME) === 'mysql';
+        $isMySql && $pdo->setAttribute(\PDO::ATTR_EMULATE_PREPARES, false);
+        try {
+            StoredFile::create([
+                'path' => $path,
+                'mime' => $disk->mimeType($path) ?: 'application/octet-stream',
+                'data' => $disk->get($path),
+            ]);
+        } finally {
+            $isMySql && $pdo->setAttribute(\PDO::ATTR_EMULATE_PREPARES, true);
+        }
     }
 }
